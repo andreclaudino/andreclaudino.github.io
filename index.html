@@ -1315,10 +1315,34 @@ html[data-theme="dark"] .project__link {
         "@id": "https://andreclaudino.com/#articles",
         "name": "Articles by André Claudino",
         "itemListOrder": "https://schema.org/ItemListOrderDescending",
-        "numberOfItems": 12,
+        "numberOfItems": 14,
         "itemListElement": [
           {
             "@type": "ListItem", "position": 1,
+            "item": {
+              "@type": "BlogPosting",
+              "headline": "GTA 6 Streams a City Without Loading Screens. Your Feature Store Should Too.",
+              "datePublished": "2026-11",
+              "inLanguage": "en",
+              "author": { "@id": "https://andreclaudino.com/#person" },
+              "url": "https://www.linkedin.com/pulse/gta-6-streams-city-without-loading-screens-your-feature-claudino-3aknf/",
+              "sameAs": "https://medium.com/@andrelgcclaudino/what-gta-6s-predictive-streaming-teaches-about-feature-prefetching-90fd1ffa0610"
+            }
+          },
+          {
+            "@type": "ListItem", "position": 2,
+            "item": {
+              "@type": "BlogPosting",
+              "headline": "GTA 6 Is CPU-Bound. Your Services Are Too (And Nobody Profiles Them).",
+              "datePublished": "2026-11",
+              "inLanguage": "en",
+              "author": { "@id": "https://andreclaudino.com/#person" },
+              "url": "https://www.linkedin.com/pulse/gta-6-cpu-bound-your-services-too-nobody-profiles-them-andr%25C3%25A9-claudino-y4wqf/",
+              "sameAs": "https://medium.com/@andrelgcclaudino/why-gta-6-is-cpu-bound-and-what-it-teaches-us-about-task-scheduling-ec408e787ca4"
+            }
+          },
+          {
+            "@type": "ListItem", "position": 3,
             "item": {
               "@type": "BlogPosting",
               "headline": "GTA 6 Just Shipped a 180ms Latency Lesson for Engineers",
@@ -1330,7 +1354,7 @@ html[data-theme="dark"] .project__link {
             }
           },
           {
-            "@type": "ListItem", "position": 2,
+            "@type": "ListItem", "position": 4,
             "item": {
               "@type": "BlogPosting",
               "headline": "GTA 6 Is CPU-Bound. LLMs Are GPU-Bound. Both Are Wrong About Inference.",
@@ -1342,7 +1366,7 @@ html[data-theme="dark"] .project__link {
             }
           },
           {
-            "@type": "ListItem", "position": 3,
+            "@type": "ListItem", "position": 5,
             "item": {
               "@type": "BlogPosting",
               "headline": "Real-Time Feature Engineering in a Lakehouse: Consistency, Freshness and Cost",
@@ -1354,7 +1378,7 @@ html[data-theme="dark"] .project__link {
             }
           },
           {
-            "@type": "ListItem", "position": 4,
+            "@type": "ListItem", "position": 6,
             "item": {
               "@type": "BlogPosting",
               "headline": "Kubernetes GPU Autoscaling: Getting the Right Accelerator at the Right Time",
@@ -1366,7 +1390,7 @@ html[data-theme="dark"] .project__link {
             }
           },
           {
-            "@type": "ListItem", "position": 5,
+            "@type": "ListItem", "position": 7,
             "item": {
               "@type": "BlogPosting",
               "headline": "Small Language Models: Fine-Tuning the Work That Never Needed a Frontier Model",
@@ -1378,7 +1402,7 @@ html[data-theme="dark"] .project__link {
             }
           },
           {
-            "@type": "ListItem", "position": 6,
+            "@type": "ListItem", "position": 8,
             "item": {
               "@type": "BlogPosting",
               "headline": "Model Registry & Lineage: The Control Plane for Shipping Models",
@@ -1390,7 +1414,7 @@ html[data-theme="dark"] .project__link {
             }
           },
           {
-            "@type": "ListItem", "position": 7,
+            "@type": "ListItem", "position": 9,
             "item": {
               "@type": "BlogPosting",
               "headline": "ML Cost Optimization: The FinOps Levers That Actually Move the Bill",
@@ -1401,7 +1425,7 @@ html[data-theme="dark"] .project__link {
             }
           },
           {
-            "@type": "ListItem", "position": 8,
+            "@type": "ListItem", "position": 10,
             "item": {
               "@type": "BlogPosting",
               "headline": "AIOps Observability: Making AI Systems Explain Themselves in Production",
@@ -1412,7 +1436,7 @@ html[data-theme="dark"] .project__link {
             }
           },
           {
-            "@type": "ListItem", "position": 9,
+            "@type": "ListItem", "position": 11,
             "item": {
               "@type": "BlogPosting",
               "headline": "Kubernetes ML Platform: Orchestration Patterns That Keep the Bill Down",
@@ -1423,7 +1447,7 @@ html[data-theme="dark"] .project__link {
             }
           },
           {
-            "@type": "ListItem", "position": 10,
+            "@type": "ListItem", "position": 12,
             "item": {
               "@type": "BlogPosting",
               "headline": "LLM Agents in Production: Evals, Cost, and the Failure Modes Nobody Demos",
@@ -1434,7 +1458,7 @@ html[data-theme="dark"] .project__link {
             }
           },
           {
-            "@type": "ListItem", "position": 11,
+            "@type": "ListItem", "position": 13,
             "item": {
               "@type": "BlogPosting",
               "headline": "Rust for Machine Learning: Why It's Time (and Where It Wins)",
@@ -1445,7 +1469,7 @@ html[data-theme="dark"] .project__link {
             }
           },
           {
-            "@type": "ListItem", "position": 12,
+            "@type": "ListItem", "position": 14,
             "item": {
               "@type": "BlogPosting",
               "headline": "The MLOps Production Checklist: What an MLOps Engineer Actually Ships",
@@ -2181,6 +2205,18 @@ flowchart LR
 
       <div class="grid grid--2" style="margin-top:26px">
         <article class="card">
+          <span class="card__icon">📦</span>
+          <h3 class="card__title">GTA 6 Streams a City Without Loading Screens. Your Feature Store Should Too.</h3>
+          <p>GTA 6 hides a huge city behind predictive streaming. The same pattern keeps a feature store from serving yesterday's data: predict from events, cache hot, set TTL by freshness SLO, and degrade gracefully when the guess is wrong.</p>
+          <p><a href="https://www.linkedin.com/pulse/gta-6-streams-city-without-loading-screens-your-feature-claudino-3aknf/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/what-gta-6s-predictive-streaming-teaches-about-feature-prefetching-90fd1ffa0610" target="_blank" rel="noopener">Medium ↗</a> · Nov 2026</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">⚙️</span>
+          <h3 class="card__title">GTA 6 Is CPU-Bound. Your Services Are Too (And Nobody Profiles Them).</h3>
+          <p>Digital Foundry watched GTA 6 fall from 30 fps into the 20s when NPCs reacted to a gunshot. That is a scheduler problem, and the same queue hides in most services. Separate critical work from background work, bound the queue, and measure run-queue latency.</p>
+          <p><a href="https://www.linkedin.com/pulse/gta-6-cpu-bound-your-services-too-nobody-profiles-them-andr%25C3%25A9-claudino-y4wqf/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/why-gta-6-is-cpu-bound-and-what-it-teaches-us-about-task-scheduling-ec408e787ca4" target="_blank" rel="noopener">Medium ↗</a> · Nov 2026</p>
+        </article>
+        <article class="card">
           <span class="card__icon">⏱️</span>
           <h3 class="card__title">GTA 6 Just Shipped a 180ms Latency Lesson for Engineers</h3>
           <p>Digital Foundry measured roughly 180 ms between a button press and the response on screen. That is not a rendering problem, it is an end-to-end latency problem — and it is the same one your checkout API has. From the six hops that make up the number to p99 versus the average, latency budgets in milliseconds, and drawing your own gateway-to-client path with one span per hop.</p>
@@ -2342,7 +2378,7 @@ flowchart LR
 
   <footer class="footer">
     <div class="container footer__inner">
-      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-11-26a</span></span>
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-11-30a</span></span>
       <span class="footer__links">
         <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
