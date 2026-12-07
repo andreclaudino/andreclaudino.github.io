@@ -1496,3 +1496,74 @@ html[data-theme="dark"] .project__link {
 .home-actions__row {
   margin-top: 0;
 }
+
+/* ---------- Article cards with covers ---------- */
+.card--post {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.card__cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1200 / 627;
+  object-fit: cover;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-soft);
+}
+
+.card--post .card__body {
+  padding: 18px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.card--post .card__title {
+  margin-top: 10px;
+}
+
+.card--post .card__foot {
+  margin-top: auto !important;
+  padding-top: 12px;
+}
+
+.article__elsewhere {
+  margin-top: 18px;
+  font-size: 14px;
+  color: var(--fg-subtle);
+}
+
+.linkcard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-elevated);
+  color: var(--fg);
+  text-decoration: none;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.linkcard:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.linkcard strong {
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+
+.linkcard span {
+  font-size: 14px;
+  color: var(--fg-muted);
+}
+
+.card__body .pill {
+  align-self: flex-start;
+}

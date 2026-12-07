@@ -25,10 +25,10 @@ SITE = "https://andreclaudino.com"
 KB = pathlib.Path.home() / "Documentos" / "Curriculos" / "database" / "content" / "articles"
 ASSETS_OUT = ROOT / "assets" / "articles"
 
-PILLARS = ["ML Engineering", "MLOps", "Rust+ML", "GenAI/LLMs", "Infra/Data", "AIOps", "FinOps", "GTA 6"]
+PILLARS = ["ML Engineering", "MLOps", "Rust+ML", "GenAI/LLMs", "Infra/Data", "AIOps", "FinOps", "Systems"]
 ICONS = {
     "ML Engineering": "🧪", "MLOps": "⚙️", "Rust+ML": "🦀", "GenAI/LLMs": "💬",
-    "Infra/Data": "☸️", "AIOps": "🔭", "FinOps": "💸", "GTA 6": "🎮",
+    "Infra/Data": "☸️", "AIOps": "🔭", "FinOps": "💸", "Systems": "🧩",
 }
 
 
@@ -162,12 +162,17 @@ def card(a, compact=False):
         links.append(f'<a href="{esc(a["medium"])}" target="_blank" rel="noopener">Medium ↗</a>')
     date = datetime.date.fromisoformat(a["date"]).strftime("%b %Y")
     badge = "" if a.get("published", True) else f'<span class="pill pill--draft">Publishing {datetime.date.fromisoformat(a["date"]).strftime("%d %b")}</span>'
-    return f"""        <article class="card" data-pillar="{esc(a['pillar'])}">
-          <span class="card__icon">{ICONS.get(a['pillar'], '📝')}</span>
-          <span class="pill pill--sm">{esc(a['pillar'])}</span>{badge}
-          <h3 class="card__title"><a class="card__link" href="/articles/{a['slug']}/">{esc(a['title'])}</a></h3>
-          <p>{esc(a['summary'])}</p>
-          <p class="card__foot"><a href="/articles/{a['slug']}/">Read the article →</a> · {date}</p>
+    cover = ""
+    if (ASSETS_OUT / f"{a['slug']}-cover.png").exists():
+        cover = f'<img class="card__cover" src="/assets/articles/thumbs/{a["slug"]}-cover.png" alt="" loading="lazy" width="720" height="376" />'
+    return f"""        <article class="card card--post" data-pillar="{esc(a['pillar'])}">
+          {cover}
+          <div class="card__body">
+            <span class="pill pill--sm">{esc(a['pillar'])}</span>{badge}
+            <h3 class="card__title"><a class="card__link" href="/articles/{a['slug']}/">{esc(a['title'])}</a></h3>
+            <p>{esc(a['summary'])}</p>
+            <p class="card__foot"><a href="/articles/{a['slug']}/">Read the article →</a> · {date}</p>
+          </div>
         </article>"""
 
 
@@ -210,6 +215,7 @@ def build_article(a, prev=None, nxt=None):
           <h2>Building something like this?</h2>
           <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
           <p><a class="btn btn--primary" href="/contact/">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+          <p class="article__elsewhere">Open source: <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a> · <a href="https://neurono-ml.github.io/typed-lm/" target="_blank" rel="noopener">typed-lm</a> · <a href="https://neurono-ml.github.io/sciencekit/" target="_blank" rel="noopener">sciencekit</a></p>
         </div>
       </footer>
     </article>"""
@@ -344,6 +350,31 @@ def build_work():
     </section>
     {partial("stats")}
     {projects}
+    <section class="section reveal" id="elsewhere">
+      <span class="section__eyebrow">Elsewhere</span>
+      <h2>Profiles and project sites</h2>
+      <p class="section__lead">Where the code, the docs and the releases live.</p>
+      <div class="grid grid--3" style="margin-top:24px">
+        <a class="linkcard" href="https://github.com/andreclaudino" target="_blank" rel="noopener">
+          <strong>GitHub · andreclaudino</strong><span>Profile, repositories and experiments</span>
+        </a>
+        <a class="linkcard" href="https://github.com/neurono-ml" target="_blank" rel="noopener">
+          <strong>GitHub · neurono-ml</strong><span>Rust-first ML and LLM tooling</span>
+        </a>
+        <a class="linkcard" href="https://neurono-ml.github.io/typed-lm/" target="_blank" rel="noopener">
+          <strong>typed-lm docs</strong><span>Typed LLM routing in Rust</span>
+        </a>
+        <a class="linkcard" href="https://neurono-ml.github.io/sciencekit/" target="_blank" rel="noopener">
+          <strong>sciencekit docs</strong><span>scikit-learn in Rust</span>
+        </a>
+        <a class="linkcard" href="https://crates.io/crates/serde-onnx" target="_blank" rel="noopener">
+          <strong>serde-onnx on crates.io</strong><span>Serde-first ONNX IR</span>
+        </a>
+        <a class="linkcard" href="https://indie-sync.pages.dev/" target="_blank" rel="noopener">
+          <strong>IndieSync</strong><span>Audiobook and podcast production</span>
+        </a>
+      </div>
+    </section>
     <section class="section reveal">
       <div class="cta">
         <h2 class="cta__title">Need something built?</h2>
@@ -414,6 +445,18 @@ def copy_assets():
         dst = ASSETS_OUT / f.name
         if not dst.exists() or f.stat().st_mtime > dst.stat().st_mtime:
             shutil.copy2(f, dst)
+    make_thumbs()
+
+
+def make_thumbs():
+    thumbs = ASSETS_OUT / "thumbs"
+    thumbs.mkdir(exist_ok=True)
+    for cover in ASSETS_OUT.glob("*-cover.png"):
+        dst = thumbs / cover.name
+        if dst.exists() and dst.stat().st_mtime >= cover.stat().st_mtime:
+            continue
+        subprocess.run(["convert", str(cover), "-resize", "720x", "-strip", "-quality", "82", str(dst)],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def build_sitemap(articles):

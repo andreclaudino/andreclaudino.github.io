@@ -35,6 +35,7 @@ resume/index.html               generated resume page
 assets/site.css                 shared styles for every page
 assets/site.js                  consent, theme, nav, reveal, counters, Mermaid
 assets/articles/                article covers and diagrams
+assets/articles/thumbs/         resized covers for cards (720px, generated at build)
 assets/vendor/mermaid.min.js    diagram renderer (local, no CDN)
 assets/favicon.svg              gradient "AC" mark
 assets/og-image.png             1200x630 social card (Open Graph / Twitter)
