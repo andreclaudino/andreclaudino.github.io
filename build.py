@@ -25,10 +25,10 @@ SITE = "https://andreclaudino.com"
 KB = pathlib.Path.home() / "Documentos" / "Curriculos" / "database" / "content" / "articles"
 ASSETS_OUT = ROOT / "assets" / "articles"
 
-PILLARS = ["ML Engineering", "MLOps", "Rust+ML", "GenAI/LLMs", "Infra/Data", "AIOps", "FinOps", "Systems"]
+PILLARS = ["ML Engineering", "MLOps", "Rust+ML", "GenAI/LLMs", "Infra/Data", "AIOps", "FinOps", "Performance Engineering"]
 ICONS = {
     "ML Engineering": "🧪", "MLOps": "⚙️", "Rust+ML": "🦀", "GenAI/LLMs": "💬",
-    "Infra/Data": "☸️", "AIOps": "🔭", "FinOps": "💸", "Systems": "🧩",
+    "Infra/Data": "☸️", "AIOps": "🔭", "FinOps": "💸", "Performance Engineering": "⚡",
 }
 
 

@@ -113,7 +113,7 @@
       <p class="section__lead">Field notes on machine learning engineering, LLM systems, data and the infrastructure that makes them survive production. Every piece is published here and mirrored on LinkedIn and Medium.</p>
       <div class="filterbar">
         <button class="chip chip--filter is-active" type="button" data-filter="all">All</button>
-        <button class="chip chip--filter" type="button" data-filter="ML Engineering">ML Engineering</button><button class="chip chip--filter" type="button" data-filter="MLOps">MLOps</button><button class="chip chip--filter" type="button" data-filter="Rust+ML">Rust+ML</button><button class="chip chip--filter" type="button" data-filter="GenAI/LLMs">GenAI/LLMs</button><button class="chip chip--filter" type="button" data-filter="Infra/Data">Infra/Data</button><button class="chip chip--filter" type="button" data-filter="AIOps">AIOps</button><button class="chip chip--filter" type="button" data-filter="FinOps">FinOps</button><button class="chip chip--filter" type="button" data-filter="Systems">Systems</button>
+        <button class="chip chip--filter" type="button" data-filter="ML Engineering">ML Engineering</button><button class="chip chip--filter" type="button" data-filter="MLOps">MLOps</button><button class="chip chip--filter" type="button" data-filter="Rust+ML">Rust+ML</button><button class="chip chip--filter" type="button" data-filter="GenAI/LLMs">GenAI/LLMs</button><button class="chip chip--filter" type="button" data-filter="Infra/Data">Infra/Data</button><button class="chip chip--filter" type="button" data-filter="AIOps">AIOps</button><button class="chip chip--filter" type="button" data-filter="FinOps">FinOps</button><button class="chip chip--filter" type="button" data-filter="Performance Engineering">Performance Engineering</button>
       </div>
     </section>
     <section class="section">
@@ -127,19 +127,19 @@
             <p class="card__foot"><a href="/articles/finetuning-70b-vs-distill-3b/">Read the article →</a> · Dec 2026</p>
           </div>
         </article>
-        <article class="card card--post" data-pillar="Systems">
+        <article class="card card--post" data-pillar="Performance Engineering">
           <img class="card__cover" src="/assets/articles/thumbs/gta6-ml-serving-slms-cover.png" alt="" loading="lazy" width="720" height="376" />
           <div class="card__body">
-            <span class="pill pill--sm">Systems</span>
+            <span class="pill pill--sm">Performance Engineering</span>
             <h3 class="card__title"><a class="card__link" href="/articles/gta6-ml-serving-slms/">GTA 6 Doesn&#x27;t Run LLM NPCs. Your Serving Bill Probably Does.</a></h3>
             <p>Launch week assumed every GTA 6 NPC was an LLM. Digital Foundry&#x27;s data says the crowds are CPU-bound and right-sized for a 33.3 ms budget. The same discipline — small models on defined tasks, continuous batching, difficulty-based routing, cost as a frame budget — cuts serving bills without cutting quality.</p>
             <p class="card__foot"><a href="/articles/gta6-ml-serving-slms/">Read the article →</a> · Dec 2026</p>
           </div>
         </article>
-        <article class="card card--post" data-pillar="Systems">
+        <article class="card card--post" data-pillar="Performance Engineering">
           <img class="card__cover" src="/assets/articles/thumbs/gta6-aiops-observability-at-scale-cover.png" alt="" loading="lazy" width="720" height="376" />
           <div class="card__body">
-            <span class="pill pill--sm">Systems</span>
+            <span class="pill pill--sm">Performance Engineering</span>
             <h3 class="card__title"><a class="card__link" href="/articles/gta6-aiops-observability-at-scale/">GTA 6 Has 39 Million Players. Your Dashboard Cannot Watch Them All.</a></h3>
             <p>39 million players hit PS5 in four days and every server dashboard stayed green. Observability at that scale is not collecting more telemetry: one SLI per journey, no high-cardinality labels, deliberate sampling, honest percentiles, burn-rate paging, and AI that correlates while humans own the action.</p>
             <p class="card__foot"><a href="/articles/gta6-aiops-observability-at-scale/">Read the article →</a> · Dec 2026</p>
@@ -154,19 +154,19 @@
             <p class="card__foot"><a href="/articles/aiops-llm-incident-response/">Read the article →</a> · Dec 2026</p>
           </div>
         </article>
-        <article class="card card--post" data-pillar="Systems">
+        <article class="card card--post" data-pillar="Performance Engineering">
           <img class="card__cover" src="/assets/articles/thumbs/gta6-cpu-bottleneck-scheduling-cover.png" alt="" loading="lazy" width="720" height="376" />
           <div class="card__body">
-            <span class="pill pill--sm">Systems</span>
+            <span class="pill pill--sm">Performance Engineering</span>
             <h3 class="card__title"><a class="card__link" href="/articles/gta6-cpu-bottleneck-scheduling/">GTA 6 Is CPU-Bound. Your Services Are Too (And Nobody Profiles Them).</a></h3>
             <p>Digital Foundry watched GTA 6 fall from 30 fps into the 20s when NPCs reacted to a gunshot. That is a scheduler problem, and the same queue hides in most services. Separate critical work from background work, bound the queue, and measure run-queue latency.</p>
             <p class="card__foot"><a href="/articles/gta6-cpu-bottleneck-scheduling/">Read the article →</a> · Nov 2026</p>
           </div>
         </article>
-        <article class="card card--post" data-pillar="Systems">
+        <article class="card card--post" data-pillar="Performance Engineering">
           <img class="card__cover" src="/assets/articles/thumbs/gta6-predictive-streaming-cover.png" alt="" loading="lazy" width="720" height="376" />
           <div class="card__body">
-            <span class="pill pill--sm">Systems</span>
+            <span class="pill pill--sm">Performance Engineering</span>
             <h3 class="card__title"><a class="card__link" href="/articles/gta6-predictive-streaming/">GTA 6 Streams a City Without Loading Screens. Your Feature Store Should Too.</a></h3>
             <p>GTA 6 hides a huge city behind predictive streaming. The same pattern keeps a feature store from serving yesterday&#x27;s data: predict from events, cache hot, set TTL by freshness SLO, and degrade gracefully when the guess is wrong.</p>
             <p class="card__foot"><a href="/articles/gta6-predictive-streaming/">Read the article →</a> · Nov 2026</p>
@@ -181,19 +181,19 @@
             <p class="card__foot"><a href="/articles/finops-gpu-cost-optimization/">Read the article →</a> · Nov 2026</p>
           </div>
         </article>
-        <article class="card card--post" data-pillar="Systems">
+        <article class="card card--post" data-pillar="Performance Engineering">
           <img class="card__cover" src="/assets/articles/thumbs/gta6-180ms-latency-cover.png" alt="" loading="lazy" width="720" height="376" />
           <div class="card__body">
-            <span class="pill pill--sm">Systems</span>
+            <span class="pill pill--sm">Performance Engineering</span>
             <h3 class="card__title"><a class="card__link" href="/articles/gta6-180ms-latency/">GTA 6 Just Shipped a 180ms Latency Lesson for Engineers</a></h3>
             <p>Digital Foundry measured roughly 180 ms between a button press and the response on screen. That is not a rendering problem, it is an end-to-end latency problem — and it is the same one your checkout API has. From the six hops that make up the number to p99 versus the average, latency budgets in milliseconds, and drawing your own gateway-to-client path with one span per hop.</p>
             <p class="card__foot"><a href="/articles/gta6-180ms-latency/">Read the article →</a> · Nov 2026</p>
           </div>
         </article>
-        <article class="card card--post" data-pillar="Systems">
+        <article class="card card--post" data-pillar="Performance Engineering">
           <img class="card__cover" src="/assets/articles/thumbs/gta6-cpu-vs-gpu-llm-inference-cover.png" alt="" loading="lazy" width="720" height="376" />
           <div class="card__body">
-            <span class="pill pill--sm">Systems</span>
+            <span class="pill pill--sm">Performance Engineering</span>
             <h3 class="card__title"><a class="card__link" href="/articles/gta6-cpu-vs-gpu-llm-inference/">GTA 6 Is CPU-Bound. LLMs Are GPU-Bound. Both Are Wrong About Inference.</a></h3>
             <p>A game that sold US$ 3.79B on day one runs at 30 FPS because its CPU, not its GPU, ran out of time. The same mistake happens in ML teams buying bigger GPUs for memory-bound decode.</p>
             <p class="card__foot"><a href="/articles/gta6-cpu-vs-gpu-llm-inference/">Read the article →</a> · Nov 2026</p>
