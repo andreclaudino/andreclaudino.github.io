@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<rect width="1200" height="760" fill="#06120E"/>
+<circle cx="1150" cy="30" r="230" fill="#34D399" opacity="0.10"/>
+<text x="60" y="82" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="42" font-weight="800" fill="#EAFBF3">The 180 ms path, hop by hop</text>
+<line x1="70" y1="199" x2="70" y2="640" stroke="#34D399" stroke-width="4" opacity="0.45"/>
+<text x="60" y="122" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9FC9B6">GTA 6 measured end to end: thumb to photon, not favourite component to favourite component</text>
+<rect x="96" y="170" width="1010" height="58" rx="14" fill="#34D399" opacity="0.20"/>
+<text x="128" y="207" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#EAFBF3">No single hop owns the 180 ms. The path does.</text>
+<text x="128" y="225" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#9FC9B6">the whole path, in the order the wait happens</text>
+<circle cx="70" cy="199" r="17" fill="#34D399"/>
+<text x="70" y="205" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#06120E" text-anchor="middle">→</text>
+<rect x="96" y="240" width="1010" height="50" rx="14" fill="#34D399" opacity="0.11"/>
+<text x="128" y="263" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#EAFBF3">1. Input polling</text>
+<text x="128" y="289" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#9FC9B6">press waits for the next poll</text>
+<circle cx="70" cy="265" r="17" fill="#34D399"/>
+<text x="70" y="271" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#06120E" text-anchor="middle">1</text>
+<rect x="96" y="302" width="1010" height="50" rx="14" fill="#34D399" opacity="0.20"/>
+<text x="128" y="325" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#EAFBF3">2. CPU simulation</text>
+<text x="128" y="351" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#9FC9B6">NPCs, traffic, physics</text>
+<circle cx="70" cy="327" r="17" fill="#34D399"/>
+<text x="70" y="333" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#06120E" text-anchor="middle">2</text>
+<rect x="96" y="364" width="1010" height="50" rx="14" fill="#34D399" opacity="0.11"/>
+<text x="128" y="387" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#EAFBF3">3. Render submit</text>
+<text x="128" y="413" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#9FC9B6">CPU hands one frame to the GPU</text>
+<circle cx="70" cy="389" r="17" fill="#34D399"/>
+<text x="70" y="395" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#06120E" text-anchor="middle">3</text>
+<rect x="96" y="426" width="1010" height="50" rx="14" fill="#34D399" opacity="0.20"/>
+<text x="128" y="449" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#EAFBF3">4. GPU render</text>
+<text x="128" y="475" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#9FC9B6">RTGI on every platform</text>
+<circle cx="70" cy="451" r="17" fill="#34D399"/>
+<text x="70" y="457" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#06120E" text-anchor="middle">4</text>
+<rect x="96" y="488" width="1010" height="50" rx="14" fill="#34D399" opacity="0.11"/>
+<text x="128" y="511" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#EAFBF3">5. Display pipeline</text>
+<text x="128" y="537" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#9FC9B6">panel response + TV processing</text>
+<circle cx="70" cy="513" r="17" fill="#34D399"/>
+<text x="70" y="519" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#06120E" text-anchor="middle">5</text>
+<rect x="96" y="550" width="1010" height="50" rx="14" fill="#34D399" opacity="0.20"/>
+<text x="128" y="573" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#EAFBF3">6. Capture chain</text>
+<text x="128" y="599" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#9FC9B6">the measurement's own hardware</text>
+<circle cx="70" cy="575" r="17" fill="#34D399"/>
+<text x="70" y="581" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#06120E" text-anchor="middle">6</text>
+<rect x="96" y="612" width="1010" height="56" rx="14" fill="#22D3EE" opacity="0.26"/>
+<text x="128" y="638" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="25" font-weight="700" fill="#EAFBF3">Your path: Gateway → Service → Cache → DB → Client</text>
+<text x="128" y="664" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#9FC9B6">span each hop, page on p99</text>
+<circle cx="70" cy="640" r="17" fill="#22D3EE"/>
+<text x="70" y="646" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#06120E" text-anchor="middle">★</text>
+</svg>

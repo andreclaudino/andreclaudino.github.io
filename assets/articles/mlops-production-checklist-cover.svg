@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="627" viewBox="0 0 1200 627">
+<rect width="1200" height="627" fill="#EFF6FF"/>
+<circle cx="1160" cy="-30" r="300" fill="#2563EB" opacity="0.14"/>
+<circle cx="-40" cy="667" r="240" fill="#06B6D4" opacity="0.14"/>
+<rect x="80" y="92" width="280" height="54" rx="27" fill="#2563EB" opacity="0.16"/>
+<text x="102" y="128" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="700" fill="#2563EB" text-anchor="start">MLOPS</text>
+<text x="80" y="300" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="800" fill="#0F172A" text-anchor="start">The MLOps Production</text>
+<text x="80" y="386" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="800" fill="#0F172A" text-anchor="start">Checklist: What an MLOps</text>
+<text x="80" y="472" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="800" fill="#0F172A" text-anchor="start">Engineer Actually Ships</text>
+<text x="80" y="545" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="normal" fill="#475569" text-anchor="start">@andreclaudino · MLOps &amp; AI Platform</text>
+</svg>

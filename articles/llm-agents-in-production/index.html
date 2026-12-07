@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LLM Agents in Production: Evals, Cost, and the Failure Modes Nobody Demos</title>
+  <meta name="description" content="What separates an agent demo from an agent product: eval suites, per-task cost budgets, and the failure modes that only appear under real traffic." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/llm-agents-in-production/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="LLM Agents in Production: Evals, Cost, and the Failure Modes Nobody Demos" />
+  <meta property="og:description" content="What separates an agent demo from an agent product: eval suites, per-task cost budgets, and the failure modes that only appear under real traffic." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/llm-agents-in-production/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "LLM Agents in Production: Evals, Cost, and the Failure Modes Nobody Demos",
+    "description": "What it actually takes to run LLM agents in production: evals as a gate, cost as an architecture decision, tool contracts, observability, and human-in-the-loop. A field guide grounded in numbers from real platforms.",
+    "image": "https://andreclaudino.com/assets/articles/llm-agents-in-production-cover.png",
+    "datePublished": "2026-10-15",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/llm-agents-in-production/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>GenAI/LLMs</span></nav>
+      <header class="article__head">
+        <span class="pill">GenAI/LLMs</span>
+        <h1 class="article__title">LLM Agents in Production: Evals, Cost, and the Failure Modes Nobody Demos</h1>
+        <p class="article__lead">What it actually takes to run LLM agents in production: evals as a gate, cost as an architecture decision, tool contracts, observability, and human-in-the-loop. A field guide grounded in numbers from real platforms.</p>
+        <p class="article__meta">15 Oct 2026 · 5 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/llm-agents-production-evals-cost-failure-modes-nobody-andr%C3%A9-claudino-l5xvf/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/llm-agents-in-production-evals-cost-and-the-failure-modes-nobody-demos-bf0d2db10366" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/llm-agents-in-production-cover.png" alt="LLM Agents in Production: Evals, Cost, and the Failure Modes Nobody Demos" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<h2 id="a-demo-answers.-production-fails-quietly.">A demo answers. Production fails quietly.</h2>
+<p>A demo shows an agent answering a question. Production shows the same agent answering the <em>wrong</em> question with total confidence, calling a tool it shouldn’t, and doing it on your cloud bill. A hallucination doesn’t throw a 500. It hands your customer the wrong number and smiles.</p>
+<p>The gap between the two is almost never the model. It is everything around it: <strong>evals that gate changes, tool boundaries, traces, cost controls, and a rollback path.</strong> That engineering is where most agent projects die, and it is the part nobody demos.</p>
+<figure>
+<img src="/assets/articles/llm-agents-in-production-diagram.png" alt="The production agent loop: constrained tools and a trace-to-eval gate" />
+<figcaption aria-hidden="true">The production agent loop: constrained tools and a trace-to-eval gate</figcaption>
+</figure>
+<h2 id="evals-before-scale-not-after">1. Evals before scale, not after</h2>
+<p>You cannot improve what you cannot measure, and you cannot measure a non-deterministic system with a single pass/fail. <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic’s 2026 guidance</a> frames an eval as four parts: a <strong>task</strong>, a <strong>trial</strong>, a <strong>grader</strong>, and the <strong>transcript/trace</strong> the agent produced.</p>
+<p>Practical rules that survived contact with production:</p>
+<ul>
+<li><strong>Build a golden set first.</strong> <a href="https://mlflow.org/articles/integrating-evaluation-into-ai-workflows-2026-guide/">MLflow’s 2026 guide</a> suggests starting with <strong>50–200</strong> curated examples, then treating that dataset as a <em>living asset</em>: every production failure becomes a new case.</li>
+<li><strong>Grade the trajectory, not just the answer.</strong> Tool calls, retries and stopped steps are part of the result. An agent that “gets the right answer” after an unauthorized API call is not passing.</li>
+<li><strong>Version prompts like code.</strong> A prompt is an artifact with a diff and a history, not a string buried three layers deep.</li>
+<li><strong>Gate deployment on evals.</strong> If a change can reach users without passing the golden set, you do not have evals. You have a dashboard.</li>
+</ul>
+<p>One caveat worth internalizing: agents are stochastic, so a single eval run can give <em>false confidence</em>. Averaging runs is not enough either; you need to reason about the spread before you claim “we improved”.</p>
+<h2 id="cost-is-an-architecture-decision">2. Cost is an architecture decision</h2>
+<p>The bill is not a finance problem. It is a systems design problem, and it is decided long before the invoice.</p>
+<ul>
+<li><strong>Route by difficulty.</strong> Send easy requests to small models and escalate only when needed. <a href="https://github.com/lm-sys/routellm">Public benchmarks</a> (RouteLLM, ICLR 2025) report up to <strong>~85% cost reduction while retaining ~95% of GPT-4-level quality</strong> on selected model pairs.</li>
+<li><strong>Fine-tune domain SLMs.</strong> A small model trained for one narrow task routinely replaces a frontier model for that task. Industry write-ups in 2026 put self-hosted small models at <strong>~90% cheaper</strong> for high-volume, repetitive work (<a href="https://inworld.ai/resources/consumer-ai-stack">Inworld, 2026</a>).</li>
+<li><strong>Cache and gate at the proxy.</strong> A gateway with caching, ACLs and per-team quotas changes the unit economics and the security posture at the same time.</li>
+<li><strong>Measure your own platform.</strong> On a real GenAI analytics platform, domain SLMs plus routing cut analytics/LLM cost by <strong>~77%</strong>. The headline came from architecture, not from prompt golf.</li>
+</ul>
+<blockquote>
+<p>Rule of thumb: match the model to the task’s difficulty, then prove it with your own numbers.</p>
+</blockquote>
+<h2 id="tools-are-the-blast-radius">3. Tools are the blast radius</h2>
+<p>When an agent gets something wrong, the damage is proportional to what its tools can <em>do</em>. Treat every tool as an API with real permissions.</p>
+<ul>
+<li><strong>Standardize on MCP.</strong> The <a href="https://modelcontextprotocol.io/">Model Context Protocol</a> makes tools reusable across agents and hosts instead of rewritten per framework.</li>
+<li><strong>Constrain by construction.</strong> Scoped credentials, read-only by default, no free-form SQL or shell, and a human gate on destructive actions.</li>
+<li><strong>Enforce schema contracts.</strong> Never let raw model output touch business logic. Validate with a strict schema (e.g., Pydantic), drop anything outside it, and retry deterministically.</li>
+<li><strong>Validate tool <em>outputs</em>, not only inputs.</strong> Agents fail on malformed data far more often than on bad prompts.</li>
+</ul>
+<p>A useful mental test from the testing community: <strong>stop testing the text and test the blast radius.</strong> A wrong chatbot answer is embarrassing; an unauthorized API call with live credentials is an incident. OWASP names the root cause directly: excessive agency, giving an agent more tools, permissions or autonomy than the task requires (<a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">OWASP Top 10 for LLM Applications</a>).</p>
+<h2 id="observability-for-systems-that-dont-behave">4. Observability for systems that don’t behave</h2>
+<p>You cannot debug a non-deterministic system from logs that only capture the final output.</p>
+<ul>
+<li><strong>Trace every step.</strong> Instrument with <a href="https://opentelemetry.io/">OpenTelemetry</a>: each model call, tool call, retrieval and retry becomes a span with inputs and outputs.</li>
+<li><strong>Close the loop.</strong> <a href="https://www.braintrust.dev/articles/agent-observability-complete-guide-2026">Braintrust’s 2026 observability guide</a> makes the point bluntly: production failures should become eval cases, and eval cases should gate the next deployment. Traces feed evals; evals feed the gate.</li>
+<li><strong>Watch guardrails at runtime.</strong> Grounding checks against verified context, citation checks, and schema-drift alarms catch the failure modes that unit tests never see.</li>
+</ul>
+<h2 id="human-in-the-loop-where-it-counts">5. Human-in-the-loop where it counts</h2>
+<p>For high-stakes decisions, the agent should be a <strong>reviewer and an accelerator, not the final authority.</strong> On an automated real-estate appraisal workflow, moving humans into a reviewer role (behind an evaluation gate) shrank the end-to-end process to minutes <em>without</em> giving up accountability. The same pattern applies to anything regulated, financial, or irreversible.</p>
+<h2 id="what-actually-moves-the-needle">What actually moves the needle</h2>
+<p>The wins in production agents are unglamorous:</p>
+<ul>
+<li>An autonomous LLM analytics agent took executive reporting from <strong>~3 weeks to immediate access</strong>, because the tools were constrained and the outputs were traceable, not because the prompt was clever.</li>
+<li>Cost dropped <strong>~77%</strong> through routing, caching and small domain models. A design change.</li>
+<li>Reliability came from <strong>evals that gate deploys</strong>, not from a bigger model.</li>
+</ul>
+<p>The uncomfortable takeaway: if your agent has no golden set, no tool contracts, and no traces, you don’t have a production agent. You have a demo with a bill.</p>
+<h2 id="your-turn">Your turn</h2>
+<p>Where does your agent stack break first: <strong>evals, tool permissions, or observability?</strong> Drop your answer in the comments; I’ll share the failure pattern I see most often.</p>
+<p>If this was useful: <strong>react</strong>, <strong>save it</strong> for your next design review, and <strong>share</strong> it with the engineer who owns your agent’s blast radius. Follow for more on GenAI engineering in production.</p>
+<p>Building agent routing in Rust? <a href="https://github.com/neurono-ml/typed-lm">typed-lm</a> is open source. Contributions and a ⭐ on the repo are welcome.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic, <em>Demystifying evals for AI agents</em>, 2026</a>: eval as task / trial / grader / transcript, and outcome checks over final text.</li>
+<li><a href="https://mlflow.org/articles/integrating-evaluation-into-ai-workflows-2026-guide/">MLflow, <em>Integrating Evaluation into AI Workflows</em>, 2026</a>: golden datasets start at 50–200 hand-labeled examples and grow from production failures.</li>
+<li><a href="https://www.braintrust.dev/articles/agent-observability-complete-guide-2026">Braintrust, <em>Agent observability: the complete guide for 2026</em></a>: traces become eval cases, and eval cases gate deployment in CI.</li>
+<li><a href="https://github.com/lm-sys/routellm">RouteLLM, lm-sys, ICLR 2025</a> (<a href="https://arxiv.org/abs/2406.18665">paper</a>): up to ~85% cost reduction on MT-Bench at ~95% of GPT-4 quality.</li>
+<li><a href="https://inworld.ai/resources/consumer-ai-stack">Inworld, <em>The Consumer AI Stack</em>, Q2 2026</a>: self-hosted small models 50–90% cheaper than API inference at high volume.</li>
+<li><a href="https://modelcontextprotocol.io/">Model Context Protocol</a>: open standard for connecting agents to tools and data.</li>
+<li><a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">OWASP Top 10 for LLM Applications</a>: excessive agency, the tool-permission blast radius.</li>
+<li>Own production experience: SLM + routing cost reduction (~77%); appraisal workflow reduced to minutes with human review.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/typed-lm">typed-lm</a> — typed, single-forward-pass LLM routing in Rust (the cost lever from §2, as a library); <a href="https://github.com/neurono-ml/sciencekit">sciencekit</a> · <a href="https://neurono-ml.github.io/sciencekit/">docs site</a> — scikit-learn reimplemented in Rust; <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a> · <a href="https://crates.io/crates/serde-onnx">crates.io</a> — serde-first ONNX IR; <a href="https://github.com/neurono-ml/k8s-maestro">k8s-maestro</a> · <a href="https://crates.io/crates/k8s-maestro">crates.io</a> — type-safe Kubernetes workflows.</li>
+<li><strong>Product:</strong> <a href="https://indie-sync.pages.dev/">IndieSync</a> — AI-assisted audiobook/podcast production.</li>
+<li><a href="/articles/mlops-production-checklist/">The MLOps Production Checklist</a></li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/kubernetes-ml-platform/"><span>Newer</span><strong>Kubernetes ML Platform: Orchestration Patterns That Keep the Bill Down</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/rust-for-machine-learning/"><span>Older</span><strong>Rust for Machine Learning: Why It&#x27;s Time (and Where It Wins)</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

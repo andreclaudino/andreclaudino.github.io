@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Typed LLM Routing in Rust: Cut Cost Without Cutting Quality</title>
+  <meta name="description" content="Treat LLM routing as a typed classification problem instead of an LLM call: one forward pass through a small classifier in Rust, a typed label, and escalation only when confidence is low." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/rust-typed-llm-routing/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Typed LLM Routing in Rust: Cut Cost Without Cutting Quality" />
+  <meta property="og:description" content="Treat LLM routing as a typed classification problem instead of an LLM call: one forward pass through a small classifier in Rust, a typed label, and escalation only when confidence is low." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/rust-typed-llm-routing/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Typed LLM Routing in Rust: Cut Cost Without Cutting Quality",
+    "description": "Treat LLM routing as a typed classification problem, not an LLM call. Why a single-forward-pass router in Rust is the cheapest reliable way to send easy requests to small models.",
+    "image": "https://andreclaudino.com/assets/articles/rust-typed-llm-routing-cover.png",
+    "datePublished": "2026-11-10",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/rust-typed-llm-routing/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>Rust+ML</span></nav>
+      <header class="article__head">
+        <span class="pill">Rust+ML</span>
+        <h1 class="article__title">Typed LLM Routing in Rust: Cut Cost Without Cutting Quality</h1>
+        <p class="article__lead">Treat LLM routing as a typed classification problem, not an LLM call. Why a single-forward-pass router in Rust is the cheapest reliable way to send easy requests to small models.</p>
+        <p class="article__meta">10 Nov 2026 · 4 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/typed-llm-routing-rust-cut-cost-without-cutting-quality-claudino-q4iof/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/typed-llm-routing-in-rust-cut-cost-without-cutting-quality-2045ee92dab4" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/rust-typed-llm-routing-cover.png" alt="Typed LLM Routing in Rust: Cut Cost Without Cutting Quality" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<figure>
+<img src="/assets/articles/rust-typed-llm-routing-diagram.png" alt="How this breaks down" />
+<figcaption aria-hidden="true">How this breaks down</figcaption>
+</figure>
+<h2 id="the-most-expensive-way-to-save-money">The most expensive way to save money</h2>
+<p>Teams decide to “route requests to cheaper models” and then — almost reflexively — implement the router <em>with another LLM</em>. Now every request pays for a frontier call to decide which frontier call to avoid. The savings evaporate into the decision itself. I have watched a routing layer become a new cost center for exactly this reason.</p>
+<p>Routing is not a reasoning task. It is a <strong>classification task</strong>: given a request, predict which model tier will satisfy it. Done right, routing is one small forward pass — and if that router is written in Rust, it is one of the cheapest, most predictable components in your entire stack. That is the idea behind <a href="https://github.com/neurono-ml/typed-lm">typed-lm</a>.</p>
+<h2 id="routing-is-a-classification-problem">Routing is a classification problem</h2>
+<p>Reframe the problem and the engineering becomes obvious:</p>
+<ul>
+<li><strong>Input:</strong> the request (prompt, features, or an embedding).</li>
+<li><strong>Output:</strong> a <em>typed</em> decision — a model tier, a routing label, a confidence.</li>
+<li><strong>Constraint:</strong> the router must cost a rounding error compared to the models it selects.</li>
+</ul>
+<p>The moment you write the output as an LLM-generated string, you have added latency, tokens, a parse step, and a new failure mode. A typed output is a plain enum: matchable, testable, and cheap.</p>
+<h2 id="typed-routing-one-forward-pass-no-llm-call">Typed routing: one forward pass, no LLM call</h2>
+<p>The design that works:</p>
+<ol type="1">
+<li><strong>Encode the request</strong> into a compact feature or embedding.</li>
+<li><strong>Run a single forward pass</strong> through a small classifier — no autoregressive decoding, no prompt, no token tax.</li>
+<li><strong>Emit a typed label</strong> (e.g. <code>Small</code>, <code>Medium</code>, <code>Frontier</code>) plus a confidence.</li>
+<li><strong>Fall through to escalation</strong> when confidence is low. Cheap is the default; frontier is the exception.</li>
+</ol>
+<p>Because it is a forward pass, latency is bounded and roughly constant. Because the label is typed, the routing decision is impossible to mis-parse — the type system rejects nonsense at compile time.</p>
+<h2 id="why-rust-for-the-router">Why Rust for the router</h2>
+<p>The router sits on the critical path of <em>every</em> request, so its properties matter more, not less:</p>
+<ul>
+<li><strong>No GC pauses</strong> — a routing decision that occasionally spikes defeats its purpose.</li>
+<li><strong>Small and embeddable</strong> — one static binary next to the gateway or the serving tier.</li>
+<li><strong>Zero-copy between stages</strong> — borrow the embedding instead of copying it per request.</li>
+<li><strong>Composable with the inference stack</strong> — the same Rust process can run the router and, where relevant, the small model itself, using Candle (<a href="https://github.com/neurono-ml/typed-lm">typed-lm</a> is built on it).</li>
+</ul>
+<h2 id="train-in-python-serve-in-rust">Train in Python, serve in Rust</h2>
+<p>This is the same split that works everywhere else in ML:</p>
+<ul>
+<li><strong>Training stays in Python.</strong> Frameworks, notebooks, the fast research loop.</li>
+<li><strong>Export the router</strong> through ONNX/Safetensors.</li>
+<li><strong>Serve in Rust</strong> — decode with <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a>, run the forward pass, emit the typed label.</li>
+<li><strong>Version the router like a model,</strong> because it is one. Its decisions gate user-visible quality.</li>
+</ul>
+<h2 id="the-economics-with-real-numbers">The economics, with real numbers</h2>
+<p>Routing only counts if the numbers are honest. The public evidence:</p>
+<ul>
+<li><strong>RouteLLM (2024–2026)</strong> reports up to <strong>~85% cost reduction while retaining ~95% of GPT-4-level quality</strong> on selected model pairs — the strongest argument that routing is a real lever, not a theory.</li>
+<li><strong>Inworld (2026)</strong> estimates a routing-vs-non-routing cost difference on the order of <strong>$200k–$400k per month</strong> (report estimate at their scale).</li>
+<li><strong>SLM industry reports (2026)</strong> put self-hosted small models at roughly <strong>~90% cheaper</strong> than frontier models for high-volume, repetitive work.</li>
+<li><strong>My own platform:</strong> domain SLMs plus intent-based routing cut analytics/LLM cost by <strong>~77%</strong>.</li>
+</ul>
+<p>The pattern is consistent: route by difficulty, default to cheap, escalate deliberately.</p>
+<h2 id="failure-modes-and-guardrails">Failure modes and guardrails</h2>
+<ul>
+<li><strong>Silent quality drift.</strong> A router optimized for cost will happily send too much to the small model. Gate promotions on evals, and monitor quality per route — not only in aggregate.</li>
+<li><strong>Confidence collapse.</strong> If every request comes back low-confidence, you have rebuilt the frontier tax with extra steps. Tune the threshold against a held-out set.</li>
+<li><strong>Underestimating the tail.</strong> A router that is fast on average but slow at p99 is a liability. Watch the tail.</li>
+<li><strong>Treating routing as static.</strong> Traffic shifts. Retrain and re-version the router like any other model.</li>
+</ul>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>Routing is classification, not reasoning — never spend an LLM call to decide an LLM call.</li>
+<li>A typed, single-forward-pass router is cheap, bounded, and parse-proof by construction.</li>
+<li>Rust makes the decision-path properties explicit: no GC, small binary, zero-copy stages.</li>
+<li>Train the router in Python, serve it in Rust, and prove the win with evals and your own numbers.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>RouteLLM / model-routing benchmarks, 2024–2026 (~85% cost reduction at ~95% of GPT-4-level quality on selected pairs).</li>
+<li>Inworld, 2026 (routing vs non-routing cost difference ~$200k–$400k/month — report estimate).</li>
+<li>SLM industry reports, 2026 (self-hosted small models ~90% cheaper at high volume for repetitive work).</li>
+<li>Own production experience: domain SLMs + intent routing cut analytics/LLM cost by ~77%.</li>
+<li><code>typed-lm</code> — typed, single-forward-pass LLM routing in Rust (project documentation).</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/typed-lm">typed-lm</a> — typed, single-forward-pass LLM routing in Rust; <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a> · <a href="https://crates.io/crates/serde-onnx">crates.io</a> — serde-first ONNX IR; <a href="https://github.com/neurono-ml/sciencekit">sciencekit</a> · <a href="https://neurono-ml.github.io/sciencekit/">docs site</a> — scikit-learn reimplemented in Rust.</li>
+<li><a href="/articles/rust-for-machine-learning/">Rust for Machine Learning</a> — the pillar guide.</li>
+<li><a href="/articles/rust-onnx-zero-copy-inference/">Rust ONNX Zero-Copy Inference</a> — the serving path.</li>
+<li><a href="/articles/llm-agents-in-production/">LLM Agents in Production</a></li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/genai-rag-in-production/"><span>Newer</span><strong>RAG in Production: Retrieval Is Data Engineering, Not a Prompt Trick</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/rust-onnx-zero-copy-inference/"><span>Older</span><strong>Rust ONNX Zero-Copy Inference: Shipping Models Without the C/C++ Tax</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

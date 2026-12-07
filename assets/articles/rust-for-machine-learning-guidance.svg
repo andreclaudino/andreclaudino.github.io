@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="860" viewBox="0 0 1200 860">
+<rect width="1200" height="860" fill="#FAFAF9"/>
+<text x="60" y="78" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="800" fill="#111827" text-anchor="start">Practical guidance: when to port to Rust</text>
+<text x="60" y="118" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="normal" fill="#57534E" text-anchor="start">A repeatable sequence, from measurement to expansion.</text>
+<defs><marker id="a" markerWidth="12" markerHeight="12" refX="9" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#57534E"/></marker></defs>
+<rect x="90" y="180" width="1020" height="86" rx="16" fill="#F97316" opacity="0.16"/>
+<text x="150" y="232" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="600" fill="#111827" text-anchor="start">Keep training in Python: leave the research loop where it belongs.</text>
+<circle cx="66" cy="223" r="18" fill="#F97316"/>
+<text x="66" y="232" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="middle">1</text>
+<line x1="600" y1="266" x2="600" y2="284" stroke="#57534E" stroke-width="3" marker-end="url(#a)"/>
+<rect x="90" y="288" width="1020" height="86" rx="16" fill="#F97316" opacity="0.1"/>
+<text x="150" y="340" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="600" fill="#111827" text-anchor="start">Measure first: find the real bottleneck on the hot path.</text>
+<circle cx="66" cy="331" r="18" fill="#F97316"/>
+<text x="66" y="340" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="middle">2</text>
+<line x1="600" y1="374" x2="600" y2="392" stroke="#57534E" stroke-width="3" marker-end="url(#a)"/>
+<rect x="90" y="396" width="1020" height="86" rx="16" fill="#F97316" opacity="0.16"/>
+<text x="150" y="448" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="600" fill="#111827" text-anchor="start">Port only that path to Rust (serving, scoring, parsing).</text>
+<circle cx="66" cy="439" r="18" fill="#F97316"/>
+<text x="66" y="448" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="middle">3</text>
+<line x1="600" y1="482" x2="600" y2="500" stroke="#57534E" stroke-width="3" marker-end="url(#a)"/>
+<rect x="90" y="504" width="1020" height="86" rx="16" fill="#F97316" opacity="0.1"/>
+<text x="150" y="556" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="600" fill="#111827" text-anchor="start">Interoperate via ONNX or Safetensors, do not reimplement the world.</text>
+<circle cx="66" cy="547" r="18" fill="#F97316"/>
+<text x="66" y="556" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="middle">4</text>
+<line x1="600" y1="590" x2="600" y2="608" stroke="#57534E" stroke-width="3" marker-end="url(#a)"/>
+<rect x="90" y="612" width="1020" height="86" rx="16" fill="#F97316" opacity="0.16"/>
+<text x="150" y="664" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="600" fill="#111827" text-anchor="start">Own the boundary: design the Python/Rust interface deliberately.</text>
+<circle cx="66" cy="655" r="18" fill="#F97316"/>
+<text x="66" y="664" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="middle">5</text>
+<line x1="600" y1="698" x2="600" y2="716" stroke="#57534E" stroke-width="3" marker-end="url(#a)"/>
+<rect x="90" y="720" width="1020" height="86" rx="16" fill="#F97316" opacity="0.1"/>
+<text x="150" y="772" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="600" fill="#111827" text-anchor="start">Prove the win on the bottleneck, then expand outward.</text>
+<circle cx="66" cy="763" r="18" fill="#F97316"/>
+<text x="66" y="772" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="middle">6</text>
+</svg>

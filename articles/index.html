@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Articles · André Claudino</title>
+  <meta name="description" content="Articles on machine learning engineering, LLM systems, data and infrastructure." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Articles · André Claudino" />
+  <meta property="og:description" content="Articles on machine learning engineering, LLM systems, data and infrastructure." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <section class="page-head">
+      <span class="section__eyebrow">Writing</span>
+      <h1 class="page-title">Articles</h1>
+      <p class="section__lead">Field notes on machine learning engineering, LLM systems, data and the infrastructure that makes them survive production. Every piece is published here and mirrored on LinkedIn and Medium.</p>
+      <div class="filterbar">
+        <button class="chip chip--filter is-active" type="button" data-filter="all">All</button>
+        <button class="chip chip--filter" type="button" data-filter="ML Engineering">ML Engineering</button><button class="chip chip--filter" type="button" data-filter="MLOps">MLOps</button><button class="chip chip--filter" type="button" data-filter="Rust+ML">Rust+ML</button><button class="chip chip--filter" type="button" data-filter="GenAI/LLMs">GenAI/LLMs</button><button class="chip chip--filter" type="button" data-filter="Infra/Data">Infra/Data</button><button class="chip chip--filter" type="button" data-filter="AIOps">AIOps</button><button class="chip chip--filter" type="button" data-filter="FinOps">FinOps</button><button class="chip chip--filter" type="button" data-filter="GTA 6">GTA 6</button>
+      </div>
+    </section>
+    <section class="section">
+      <div class="grid grid--2" id="post-grid">
+        <article class="card" data-pillar="ML Engineering">
+          <span class="card__icon">🧪</span>
+          <span class="pill pill--sm">ML Engineering</span><span class="pill pill--draft">Publishing 09 Dec</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/finetuning-70b-vs-distill-3b/">You Fine-Tuned a 70B. Now Pay for It Forever.</a></h3>
+          <p>The eval passed. Then the invoice arrived. Why fine-tuning a 70B is a procurement decision and distilling into a 3B is the engineering one, with the memory and token math.</p>
+          <p class="card__foot"><a href="/articles/finetuning-70b-vs-distill-3b/">Read the article →</a> · Dec 2026</p>
+        </article>
+        <article class="card" data-pillar="GTA 6">
+          <span class="card__icon">🎮</span>
+          <span class="pill pill--sm">GTA 6</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/gta6-ml-serving-slms/">GTA 6 Doesn&#x27;t Run LLM NPCs. Your Serving Bill Probably Does.</a></h3>
+          <p>Launch week assumed every GTA 6 NPC was an LLM. Digital Foundry&#x27;s data says the crowds are CPU-bound and right-sized for a 33.3 ms budget. The same discipline — small models on defined tasks, continuous batching, difficulty-based routing, cost as a frame budget — cuts serving bills without cutting quality.</p>
+          <p class="card__foot"><a href="/articles/gta6-ml-serving-slms/">Read the article →</a> · Dec 2026</p>
+        </article>
+        <article class="card" data-pillar="GTA 6">
+          <span class="card__icon">🎮</span>
+          <span class="pill pill--sm">GTA 6</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/gta6-aiops-observability-at-scale/">GTA 6 Has 39 Million Players. Your Dashboard Cannot Watch Them All.</a></h3>
+          <p>39 million players hit PS5 in four days and every server dashboard stayed green. Observability at that scale is not collecting more telemetry: one SLI per journey, no high-cardinality labels, deliberate sampling, honest percentiles, burn-rate paging, and AI that correlates while humans own the action.</p>
+          <p class="card__foot"><a href="/articles/gta6-aiops-observability-at-scale/">Read the article →</a> · Dec 2026</p>
+        </article>
+        <article class="card" data-pillar="AIOps">
+          <span class="card__icon">🔭</span>
+          <span class="pill pill--sm">AIOps</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/aiops-llm-incident-response/">AIOps Incident Response for LLM Systems: From Silent Failure to Closed Loop</a></h3>
+          <p>LLM incidents rarely fail fast — they answer wrong, quietly. A practical incident-response playbook for AI systems: trace-first triage, turning incidents into eval cases, AI-assisted investigations with human accountability, and executable runbooks.</p>
+          <p class="card__foot"><a href="/articles/aiops-llm-incident-response/">Read the article →</a> · Dec 2026</p>
+        </article>
+        <article class="card" data-pillar="GTA 6">
+          <span class="card__icon">🎮</span>
+          <span class="pill pill--sm">GTA 6</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/gta6-cpu-bottleneck-scheduling/">GTA 6 Is CPU-Bound. Your Services Are Too (And Nobody Profiles Them).</a></h3>
+          <p>Digital Foundry watched GTA 6 fall from 30 fps into the 20s when NPCs reacted to a gunshot. That is a scheduler problem, and the same queue hides in most services. Separate critical work from background work, bound the queue, and measure run-queue latency.</p>
+          <p class="card__foot"><a href="/articles/gta6-cpu-bottleneck-scheduling/">Read the article →</a> · Nov 2026</p>
+        </article>
+        <article class="card" data-pillar="GTA 6">
+          <span class="card__icon">🎮</span>
+          <span class="pill pill--sm">GTA 6</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/gta6-predictive-streaming/">GTA 6 Streams a City Without Loading Screens. Your Feature Store Should Too.</a></h3>
+          <p>GTA 6 hides a huge city behind predictive streaming. The same pattern keeps a feature store from serving yesterday&#x27;s data: predict from events, cache hot, set TTL by freshness SLO, and degrade gracefully when the guess is wrong.</p>
+          <p class="card__foot"><a href="/articles/gta6-predictive-streaming/">Read the article →</a> · Nov 2026</p>
+        </article>
+        <article class="card" data-pillar="FinOps">
+          <span class="card__icon">💸</span>
+          <span class="pill pill--sm">FinOps</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/finops-gpu-cost-optimization/">GPU Cost Optimization: Getting More Work Out of Every Accelerator</a></h3>
+          <p>Why GPU cost is a utilization problem, not a procurement one — right-sizing accelerators, preemptible capacity with checkpointing, batching and quantization, fleet sharing, and measuring GPU cost as a</p>
+          <p class="card__foot"><a href="/articles/finops-gpu-cost-optimization/">Read the article →</a> · Nov 2026</p>
+        </article>
+        <article class="card" data-pillar="GTA 6">
+          <span class="card__icon">🎮</span>
+          <span class="pill pill--sm">GTA 6</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/gta6-180ms-latency/">GTA 6 Just Shipped a 180ms Latency Lesson for Engineers</a></h3>
+          <p>Digital Foundry measured roughly 180 ms between a button press and the response on screen. That is not a rendering problem, it is an end-to-end latency problem — and it is the same one your checkout API has. From the six hops that make up the number to p99 versus the average, latency budgets in milliseconds, and drawing your own gateway-to-client path with one span per hop.</p>
+          <p class="card__foot"><a href="/articles/gta6-180ms-latency/">Read the article →</a> · Nov 2026</p>
+        </article>
+        <article class="card" data-pillar="GTA 6">
+          <span class="card__icon">🎮</span>
+          <span class="pill pill--sm">GTA 6</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/gta6-cpu-vs-gpu-llm-inference/">GTA 6 Is CPU-Bound. LLMs Are GPU-Bound. Both Are Wrong About Inference.</a></h3>
+          <p>A game that sold US$ 3.79B on day one runs at 30 FPS because its CPU, not its GPU, ran out of time. The same mistake happens in ML teams buying bigger GPUs for memory-bound decode.</p>
+          <p class="card__foot"><a href="/articles/gta6-cpu-vs-gpu-llm-inference/">Read the article →</a> · Nov 2026</p>
+        </article>
+        <article class="card" data-pillar="Infra/Data">
+          <span class="card__icon">☸️</span>
+          <span class="pill pill--sm">Infra/Data</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/infra-realtime-features-lakehouse/">Real-Time Feature Engineering in a Lakehouse: Consistency, Freshness and Cost</a></h3>
+          <p>Train/serve skew is the silent bug of real-time ML: the offline model that scored well and the online one that meets customers are two different models. The fix is consistency engineering — event time versus processing time, watermarks, one definition materialized twice, streaming ingest into the lakehouse through a broker, feature freshness as a cost dial, and feature stores that serve, version and trace every value.</p>
+          <p class="card__foot"><a href="/articles/infra-realtime-features-lakehouse/">Read the article →</a> · Nov 2026</p>
+        </article>
+        <article class="card" data-pillar="Infra/Data">
+          <span class="card__icon">☸️</span>
+          <span class="pill pill--sm">Infra/Data</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/infra-kubernetes-gpu-autoscaling/">Kubernetes GPU Autoscaling: Getting the Right Accelerator at the Right Time</a></h3>
+          <p>GPUs are expensive, scarce, slow to provision and stateful, so GPU autoscaling is a stack, not a controller: HPA/VPA, KEDA on queue depth, the node provisioner, scale-to-zero with a warm pool for tail latency, spot plus checkpointing, MIG and time-slicing, gang scheduling and quotas, and utilization as an SLO.</p>
+          <p class="card__foot"><a href="/articles/infra-kubernetes-gpu-autoscaling/">Read the article →</a> · Nov 2026</p>
+        </article>
+        <article class="card" data-pillar="GenAI/LLMs">
+          <span class="card__icon">💬</span>
+          <span class="pill pill--sm">GenAI/LLMs</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/genai-slm-fine-tuning/">Small Language Models: Fine-Tuning the Work That Never Needed a Frontier Model</a></h3>
+          <p>Most production LLM traffic is narrow: classification, extraction, summarization, routing. Why specialists win on cost and latency, how to draw a task boundary, the data work that decides whether fine-tuning pays off, LoRA/PEFT loops, evals beyond loss, and serving plus routing.</p>
+          <p class="card__foot"><a href="/articles/genai-slm-fine-tuning/">Read the article →</a> · Nov 2026</p>
+        </article>
+        <article class="card" data-pillar="GenAI/LLMs">
+          <span class="card__icon">💬</span>
+          <span class="pill pill--sm">GenAI/LLMs</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/genai-rag-in-production/">RAG in Production: Retrieval Is Data Engineering, Not a Prompt Trick</a></h3>
+          <p>The answer can never be better than the retrieval that fed it. Golden sets and Recall@K, structure-aware chunking, reranking, grounding and citation checks, retrieval evals that gate deploys, plus the freshness and permissions nobody wants to own.</p>
+          <p class="card__foot"><a href="/articles/genai-rag-in-production/">Read the article →</a> · Nov 2026</p>
+        </article>
+        <article class="card" data-pillar="Rust+ML">
+          <span class="card__icon">🦀</span>
+          <span class="pill pill--sm">Rust+ML</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/rust-typed-llm-routing/">Typed LLM Routing in Rust: Cut Cost Without Cutting Quality</a></h3>
+          <p>Treat LLM routing as a typed classification problem instead of an LLM call: one forward pass through a small classifier in Rust, a typed label, and escalation only when confidence is low.</p>
+          <p class="card__foot"><a href="/articles/rust-typed-llm-routing/">Read the article →</a> · Nov 2026</p>
+        </article>
+        <article class="card" data-pillar="Rust+ML">
+          <span class="card__icon">🦀</span>
+          <span class="pill pill--sm">Rust+ML</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/rust-onnx-zero-copy-inference/">Rust ONNX Zero-Copy Inference: Shipping Models Without the C/C++ Tax</a></h3>
+          <p>How to run ONNX models in Rust with a typed IR and zero-copy paths: no FFI boundary, no C/C++ dependency, predictable latency. A practical guide to the modern Rust inference stack.</p>
+          <p class="card__foot"><a href="/articles/rust-onnx-zero-copy-inference/">Read the article →</a> · Nov 2026</p>
+        </article>
+        <article class="card" data-pillar="MLOps">
+          <span class="card__icon">⚙️</span>
+          <span class="pill pill--sm">MLOps</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/mlops-continuous-training/">Continuous Training ML: Keeping Models Fresh Without Shipping Regressions</a></h3>
+          <p>Models decay from launch day. Schedule, event and drift triggers, the four gated stages from data to promotion, and how to retrain routinely without turning every deploy into a gamble.</p>
+          <p class="card__foot"><a href="/articles/mlops-continuous-training/">Read the article →</a> · Nov 2026</p>
+        </article>
+        <article class="card" data-pillar="FinOps">
+          <span class="card__icon">💸</span>
+          <span class="pill pill--sm">FinOps</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/ml-cost-optimization-finops/">ML Cost Optimization: The FinOps Levers That Actually Move the Bill</a></h3>
+          <p>Model right-sizing, serving-path optimization, elastic infrastructure and cost governance. Every lever traced to a source or to first-person production experience.</p>
+          <p class="card__foot"><a href="/articles/ml-cost-optimization-finops/">Read the article →</a> · Oct 2026</p>
+        </article>
+        <article class="card" data-pillar="MLOps">
+          <span class="card__icon">⚙️</span>
+          <span class="pill pill--sm">MLOps</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/mlops-model-registry-lineage/">Model Registry &amp; Lineage: The Control Plane for Shipping Models</a></h3>
+          <p>Versioning and aliases, lineage from dataset to endpoint, promotion gates and retirement. The control plane that makes every model decision reversible and every incident explainable.</p>
+          <p class="card__foot"><a href="/articles/mlops-model-registry-lineage/">Read the article →</a> · Oct 2026</p>
+        </article>
+        <article class="card" data-pillar="AIOps">
+          <span class="card__icon">🔭</span>
+          <span class="pill pill--sm">AIOps</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/aiops-observability/">AIOps Observability: Making AI Systems Explain Themselves in Production</a></h3>
+          <p>Tracing agents end to end with OpenTelemetry, monitoring quality, drift and cost, and closing the feedback loop from traces to evals to deploys.</p>
+          <p class="card__foot"><a href="/articles/aiops-observability/">Read the article →</a> · Oct 2026</p>
+        </article>
+        <article class="card" data-pillar="Infra/Data">
+          <span class="card__icon">☸️</span>
+          <span class="pill pill--sm">Infra/Data</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/kubernetes-ml-platform/">Kubernetes ML Platform: Orchestration Patterns That Keep the Bill Down</a></h3>
+          <p>Platform patterns for ML workloads on Kubernetes: capacity classes, autoscaling, spot and scheduling choices that hold the line on spend.</p>
+          <p class="card__foot"><a href="/articles/kubernetes-ml-platform/">Read the article →</a> · Oct 2026</p>
+        </article>
+        <article class="card" data-pillar="GenAI/LLMs">
+          <span class="card__icon">💬</span>
+          <span class="pill pill--sm">GenAI/LLMs</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/llm-agents-in-production/">LLM Agents in Production: Evals, Cost, and the Failure Modes Nobody Demos</a></h3>
+          <p>What separates an agent demo from an agent product: eval suites, per-task cost budgets, and the failure modes that only appear under real traffic.</p>
+          <p class="card__foot"><a href="/articles/llm-agents-in-production/">Read the article →</a> · Oct 2026</p>
+        </article>
+        <article class="card" data-pillar="Rust+ML">
+          <span class="card__icon">🦀</span>
+          <span class="pill pill--sm">Rust+ML</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/rust-for-machine-learning/">Rust for Machine Learning: Why It&#x27;s Time (and Where It Wins)</a></h3>
+          <p>Where Rust pays off in ML systems: hot-path feature pipelines, data engine throughput and memory-bound workloads, with benchmark charts.</p>
+          <p class="card__foot"><a href="/articles/rust-for-machine-learning/">Read the article →</a> · Oct 2026</p>
+        </article>
+        <article class="card" data-pillar="MLOps">
+          <span class="card__icon">⚙️</span>
+          <span class="pill pill--sm">MLOps</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/mlops-production-checklist/">The MLOps Production Checklist: What an MLOps Engineer Actually Ships</a></h3>
+          <p>A field checklist for reproducibility, CI/CT/CD, model registries and lineage, serving, monitoring, retraining and cost. The ownership map for a model that ships.</p>
+          <p class="card__foot"><a href="/articles/mlops-production-checklist/">Read the article →</a> · Oct 2026</p>
+        </article>
+      </div>
+      <p class="empty" id="post-empty" hidden>No articles in this pillar yet.</p>
+    </section>
+    <script>
+      (function () {
+        var grid = document.getElementById("post-grid");
+        var empty = document.getElementById("post-empty");
+        document.querySelectorAll(".chip--filter").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            document.querySelectorAll(".chip--filter").forEach(function (b) { b.classList.remove("is-active"); });
+            btn.classList.add("is-active");
+            var f = btn.getAttribute("data-filter");
+            var shown = 0;
+            grid.querySelectorAll(".card").forEach(function (c) {
+              var ok = f === "all" || c.getAttribute("data-pillar") === f;
+              c.hidden = !ok; if (ok) shown++;
+            });
+            empty.hidden = shown !== 0;
+          });
+        });
+      })();
+    </script>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

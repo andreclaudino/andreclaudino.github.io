@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">
+<rect width="1200" height="100%" fill="#FAFAF9"/>
+<text x="60" y="72" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="800" fill="#111827" text-anchor="start">DataFusion (Comet) vs Apache Spark, TPC-DS @ 1 TB</text>
+<text x="60" y="112" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="normal" fill="#57534E" text-anchor="start">All 99 queries, Spark 4.2.0 vs Comet 1.1.0. Lower is better.</text>
+<text x="60" y="150" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="normal" fill="#57534E" text-anchor="start">Source: Apache DataFusion Comet, 2026 (r6i.24xlarge EKS, S3).</text>
+<text x="120" y="250" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="800" fill="#111827" text-anchor="start">Relative total runtime</text>
+<rect x="120" y="300.0" width="90" height="200.0" rx="8" fill="#2563EB"/>
+<text x="165.0" y="286.0" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="800" fill="#111827" text-anchor="middle">1.8x</text>
+<text x="165.0" y="530" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#111827" text-anchor="middle">Spark 4.2</text>
+<rect x="310" y="388.9" width="90" height="111.1" rx="8" fill="#F97316"/>
+<text x="355.0" y="374.8888888888889" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="800" fill="#111827" text-anchor="middle">1.0x</text>
+<text x="355.0" y="530" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#111827" text-anchor="middle">Comet (DataFusion)</text>
+<text x="120" y="590" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#F97316" text-anchor="start">~1.8x faster, ~45% lower cost</text>
+<text x="660" y="250" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="800" fill="#111827" text-anchor="start">Relative cost</text>
+<rect x="660" y="300.0" width="90" height="200.0" rx="8" fill="#2563EB"/>
+<text x="705.0" y="286.0" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="800" fill="#111827" text-anchor="middle">100%</text>
+<text x="705.0" y="530" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#111827" text-anchor="middle">Spark 4.2</text>
+<rect x="850" y="390.0" width="90" height="110.0" rx="8" fill="#F97316"/>
+<text x="895.0" y="376.0" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="800" fill="#111827" text-anchor="middle">55%</text>
+<text x="895.0" y="530" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#111827" text-anchor="middle">Comet (DataFusion)</text>
+</svg>

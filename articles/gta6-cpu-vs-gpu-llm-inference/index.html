@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GTA 6 Is CPU-Bound. LLMs Are GPU-Bound. Both Are Wrong About Inference.</title>
+  <meta name="description" content="A game that sold US$ 3.79B on day one runs at 30 FPS because its CPU, not its GPU, ran out of time. The same mistake happens in ML teams buying bigger GPUs for memory-bound decode." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/gta6-cpu-vs-gpu-llm-inference/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="GTA 6 Is CPU-Bound. LLMs Are GPU-Bound. Both Are Wrong About Inference." />
+  <meta property="og:description" content="A game that sold US$ 3.79B on day one runs at 30 FPS because its CPU, not its GPU, ran out of time. The same mistake happens in ML teams buying bigger GPUs for memory-bound decode." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/gta6-cpu-vs-gpu-llm-inference/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "GTA 6 Is CPU-Bound. LLMs Are GPU-Bound. Both Are Wrong About Inference.",
+    "description": "A game that sold US$ 3.79B on day one runs at 30 FPS because its CPU, not its GPU, ran out of time. The same mistake happens in ML teams buying bigger GPUs for memory-bound decode.",
+    "image": "https://andreclaudino.com/assets/articles/gta6-cpu-vs-gpu-llm-inference-cover.png",
+    "datePublished": "2026-11-25",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/gta6-cpu-vs-gpu-llm-inference/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>GTA 6</span></nav>
+      <header class="article__head">
+        <span class="pill">GTA 6</span>
+        <h1 class="article__title">GTA 6 Is CPU-Bound. LLMs Are GPU-Bound. Both Are Wrong About Inference.</h1>
+        <p class="article__lead">A game that sold US$ 3.79B on day one runs at 30 FPS because its CPU, not its GPU, ran out of time. The same mistake happens in ML teams buying bigger GPUs for memory-bound decode.</p>
+        <p class="article__meta">25 Nov 2026 · 7 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/gta-6-cpu-bound-llms-gpu-bound-both-wrong-inference-andr%25C3%25A9-claudino-nu4wf/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/gta-6-cpus-and-gpus-why-training-needs-a-gpu-but-inference-often-doesnt-c11fb24df0af" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/gta6-cpu-vs-gpu-llm-inference-cover.png" alt="GTA 6 Is CPU-Bound. LLMs Are GPU-Bound. Both Are Wrong About Inference." loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<p><strong>LinkedIn title:</strong> GTA 6 Is CPU-Bound. LLMs Are GPU-Bound. Both Are Wrong About Inference. <strong>Medium title:</strong> GTA 6, CPUs and GPUs: Why Training Needs a GPU but Inference Often Doesn’t <strong>Blog H1:</strong> GTA 6 vs LLM Inference: When GPU Is Wrong and CPU Is Right <strong>Slug:</strong> <code>gta6-cpu-vs-gpu-llm-inference</code> <strong>Cover theme:</strong> <code>neon-violet</code> (rotation 15)</p>
+<figure>
+<img src="/assets/articles/gta6-cpu-vs-gpu-llm-inference-diagram.png" alt="Bottleneck map" />
+<figcaption aria-hidden="true">Bottleneck map</figcaption>
+</figure>
+<h2 id="a-game-sold-3.79-billion-dollars-on-day-one-and-it-runs-at-30-fps-because-a-processor-from-2020-said-so">A game sold 3.79 billion dollars on day one — and it runs at 30 FPS because a processor from 2020 said so</h2>
+<p>You don’t need to play GTA 6 to understand this story. Picture a city the size of a real metropolis: thousands of pedestrians, traffic, weather, phones ringing, shop windows, police chases — all happening at once, with no loading screens. That is Vice City. Rockstar spent 13 years and roughly <strong>US$ 1.4 billion</strong> building it. It launched on <strong>19 November 2026</strong> and took in <strong>US$ 3.79 billion on day one</strong> — the biggest media launch ever recorded.</p>
+<p>Then the technical reviews landed. And the headline was not “beautiful graphics”. It was: <strong>the game is limited by the CPU, not the GPU.</strong></p>
+<p>Now here is the part that should bother anyone who runs ML systems in production: we make the same mistake every day. We see “AI” and buy a GPU. We see “slow inference” and buy a bigger GPU. GTA 6 just showed us, at a scale of 39 million players, why that intuition is wrong.</p>
+<figure>
+<img src="/assets/articles/gta6-cpu-vs-gpu-llm-inference-frame-budget.png" alt="Frame budget chart" />
+<figcaption aria-hidden="true">Frame budget chart</figcaption>
+</figure>
+<h2 id="what-actually-happened-in-vice-city-explained-for-non-gamers">What actually happened in Vice City (explained for non-gamers)</h2>
+<p>A game is a loop. Every frame — every still image that becomes video — the console has about <strong>33 milliseconds</strong> to do <em>everything</em>: read the controller, decide what hundreds of characters do, simulate physics, draw the world, and send the result to the TV. At 30 frames per second, that 33 ms is a hard budget. Miss it and the game stutters.</p>
+<p>Digital Foundry’s launch analysis (November 2026) did something simple and revealing. In one test, a character walks through a crowded airport and the game holds a clean 30 FPS. Then the character fires a gun into the air. Dozens of NPCs suddenly switch from “walking around” to more complex AI routines — running for exits, reacting, searching for cover. The frame rate <strong>dives into the 20s and stays there</strong>.</p>
+<p>Nothing got more visually difficult. The GPU had headroom. The <strong>CPU</strong> ran out of time.</p>
+<p>Their conclusion: the console CPUs (Zen 2 based silicon designed around 2020) are the wall. A 40 FPS mode would cut the budget from <strong>33.3 ms to 25 ms per frame</strong> — and that would require cutting traffic, crowds or physics. Rockstar themselves said the 30 FPS target was chosen early as a balance between visuals, simulation and gameplay. They also said input lag was “significantly lower than in GTA V and RDR2” — they optimised the <em>whole path</em>, not just the pretty part.</p>
+<p><strong>Apply it:</strong> this is exactly a production ML system. A request arrives, your model serves it, and one “background” behaviour — a feature lookup, a retry, a cold cache — pushes you past your latency SLO. The expensive part is rarely the one you expected.</p>
+<h2 id="two-bottlenecks-one-bad-mental-model">Two bottlenecks, one bad mental model</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What people assume</th>
+<th>What is actually limiting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GTA 6 stuck at 30 FPS</td>
+<td>“Not enough GPU”</td>
+<td>CPU simulation of crowds and NPCs</td>
+</tr>
+<tr>
+<td>LLM training slow</td>
+<td>“Need more data”</td>
+<td>Compute: dense matmuls, high arithmetic intensity</td>
+</tr>
+<tr>
+<td>LLM chat feels laggy</td>
+<td>“Need a bigger GPU”</td>
+<td>Memory bandwidth: weights + KV cache streamed per token</td>
+</tr>
+</tbody>
+</table>
+<p>The mental model that fixes all three: <strong>is your workload limited by arithmetic, or by moving bytes?</strong> In computer science this is called <em>arithmetic intensity</em> — FLOPs performed per byte read from memory. Above the “roofline” ridge point you are compute-bound; below it you are memory-bound. The remedy for one does not help the other.</p>
+<figure>
+<img src="/assets/articles/gta6-cpu-vs-gpu-llm-inference-roofline.png" alt="Roofline comparison" />
+<figcaption aria-hidden="true">Roofline comparison</figcaption>
+</figure>
+<h2 id="prefill-vs-decode-one-request-two-completely-different-machines">Prefill vs decode: one request, two completely different machines</h2>
+<p>An LLM request has two phases that behave nothing alike.</p>
+<p><strong>Prefill</strong> reads your whole prompt at once. Every token is processed in parallel, matrices are dense, tensor cores stay busy. This is <strong>compute-bound</strong>. More TFLOPs genuinely means faster prompt processing — buying an accelerator for this phase is not controversial.</p>
+<p><strong>Decode</strong> generates one token at a time. For <em>every single token</em>, the GPU reads the full model weights plus the KV cache from high-bandwidth memory, then does a comparatively tiny amount of math. Arithmetic intensity collapses below the roofline ridge point. The GPU’s compute units sit idle, waiting for data. Decode is <strong>memory-bandwidth-bound</strong>.</p>
+<p>This is not a simplifying assumption. A 2026 GPU-level study from IBM Research and the Barcelona Supercomputing Center (arXiv:2503.08311) profiled attention kernels and found they stay deep in the memory-bound regime at <strong>every batch size tested</strong> — with <strong>more than 50% of cycles stalled waiting for data</strong> at maximum batch. The widely repeated claim that “large batches make inference compute-bound” does not survive measurement.</p>
+<p><strong>Apply it:</strong> before you choose hardware, profile the phase. Training and prefill want FLOPs. Interactive decode wants bandwidth. Those are different purchases.</p>
+<h2 id="why-training-wants-a-gpu-and-why-inference-often-doesnt">Why training wants a GPU — and why inference often doesn’t</h2>
+<p><strong>Training</strong> is the easy case. Gradients over large, static batches are dense matrix multiplications with very high arithmetic intensity. You want maximum FLOPs, fast interconnects, and enough memory for optimizer states. Tensor cores were built for exactly this.</p>
+<p><strong>Inference</strong> is where intuition breaks. If you serve a small or quantized model at low concurrency, decode is limited by how fast you can stream weights and KV cache — not by peak FLOPs. Three consequences:</p>
+<ol type="1">
+<li><strong>Bandwidth beats TFLOPs for interactive serving.</strong> H200’s 4.8 TB/s helps decode more than H100’s 3.35 TB/s even though their compute specs match (GMICould, 2026).</li>
+<li><strong>Quantization attacks the real bottleneck.</strong> FP16 → FP8/INT8 weights, GQA/MQA and quantized KV cache all reduce the bytes you move per token.</li>
+<li><strong>A CPU can win.</strong> A Rust + ONNX path with zero-copy inference avoids FFI overhead and can deliver single-digit to low-double-digit millisecond latency without an accelerator — the same pattern I described in <em>Rust ONNX Zero-Copy Inference</em>. And the work that never needed a frontier model is usually the work that never needed a frontier GPU either (<em>Small Language Models: The Work That Never Needed a Frontier Model</em>).</li>
+</ol>
+<h2 id="the-kv-cache-math-you-should-actually-do">The KV-cache math you should actually do</h2>
+<p>KV cache per request scales roughly as:</p>
+<p><code>2 × layers × kv_heads × head_dim × sequence_length × bytes_per_element</code></p>
+<p>For Llama-2-70B (80 layers, 8 KV heads, 128 head dimension, FP16), that is about <strong>0.4 GB per request at 4K context</strong> and <strong>3.2 GB at 32K context</strong> (GMICould, 2026; sourced estimates, not measurements from my own systems). Add roughly <strong>140 GB</strong> of FP16 weights, and batch 32 at 4K no longer fits into an 80 GB H100. Context length — not model size alone — breaks your capacity plan.</p>
+<p><strong>Apply it:</strong> compute your KV budget at <em>peak</em> batch and <em>peak</em> context, not the average. Then choose: quantize the cache, shorten context, or replicate smaller model instances. The arXiv study found model replication improved throughput <strong>33.7% for OPT-1.3B</strong> by overlapping GPU operations instead of hoarding one giant batch.</p>
+<figure>
+<img src="/assets/articles/gta6-cpu-vs-gpu-llm-inference-cpu-gpu-tasks.gif" alt="CPU vs GPU task allocation animation" />
+<figcaption aria-hidden="true">CPU vs GPU task allocation animation</figcaption>
+</figure>
+<p>The animation above shows the difference visually: on the left, a game’s CPU queue saturates while the GPU sits underused; on the right, an LLM decode loop streams weights every token and the compute units idle. Same symptom — different bottleneck.</p>
+<h2 id="pick-by-arithmetic-intensity-not-by-fashion">Pick by arithmetic intensity, not by fashion</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Workload</th>
+<th>Bottleneck</th>
+<th>Lever</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training / large-batch prefill</td>
+<td>Compute</td>
+<td>More TFLOPs, FP8, fast interconnect</td>
+</tr>
+<tr>
+<td>Interactive decode (batch 1–16)</td>
+<td>Memory bandwidth</td>
+<td>Quantization, GQA/MQA, smaller model, CPU if it fits</td>
+</tr>
+<tr>
+<td>Offline batch at high concurrency</td>
+<td>Both, with a plateau</td>
+<td>Batch up to the knee, then replicate instances</td>
+</tr>
+</tbody>
+</table>
+<p>GTA 6’s engineers accepted a 30 FPS ceiling rather than fake 60 FPS by cutting the simulation that makes Vice City feel alive. Your equivalent decision is accepting fewer tokens per second rather than shipping a model you cannot afford — or paying for a GPU that spends half its time waiting on memory.</p>
+<h2 id="takeaway">Takeaway</h2>
+<p><strong>Buy for the bottleneck you measured, not the one you imagined.</strong> The console world learned that adding GPU power does not fix a CPU-bound simulation. ML teams are learning the same lesson in reverse: adding GPU power does not fix a memory-bound decode loop. And the next time someone tells you “we need a bigger GPU”, ask the question Digital Foundry asked: <em>what actually ran out of time?</em></p>
+<p><strong>Now I want your numbers.</strong> Where did you last spend GPU money on the wrong bottleneck — and what did you change after profiling? Drop a comment with a real metric (even an embarrassing one). React if this reframed how you think about inference, save it for your next capacity review, and share it with whoever is about to order an H100 for batch-1 inference. Genuine counter-arguments are welcome — I will reply to each one.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Digital Foundry, GTA 6 launch tech review and unlocked-frame-rate analysis, 18–23 November 2026.</li>
+<li>Rockstar Games technical Q&amp;A (via ixbt.games), 18 November 2026 — 30 FPS target and input-lag remarks.</li>
+<li>Take-Two / Sony sales and player figures, 20–24 November 2026 (US$ 3.79B day one; 39M PS5 players).</li>
+<li>García Recasens et al., “Mind the Memory Gap: Unveiling GPU Bottlenecks in Large-Batch LLM Inference”, arXiv:2503.08311, March 2026 (IBM Research / BSC / UPC).</li>
+<li>Baseten, “A guide to LLM inference and performance”, updated 2 November 2026.</li>
+<li>GMICould, “Which GPUs Are Best Optimized for LLM Inference Workloads?”, 2026 (KV-cache figures and GPU bandwidth table; sourced estimates).</li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/gta6-180ms-latency/"><span>Newer</span><strong>GTA 6 Just Shipped a 180ms Latency Lesson for Engineers</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/infra-realtime-features-lakehouse/"><span>Older</span><strong>Real-Time Feature Engineering in a Lakehouse: Consistency, Freshness and Cost</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

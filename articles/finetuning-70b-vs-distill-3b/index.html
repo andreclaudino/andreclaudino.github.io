@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>You Fine-Tuned a 70B. Now Pay for It Forever.</title>
+  <meta name="description" content="The eval passed. Then the invoice arrived. Why fine-tuning a 70B is a procurement decision and distilling into a 3B is the engineering one, with the memory and token math." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/finetuning-70b-vs-distill-3b/" />
+  <meta name="robots" content="noindex,follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="You Fine-Tuned a 70B. Now Pay for It Forever." />
+  <meta property="og:description" content="The eval passed. Then the invoice arrived. Why fine-tuning a 70B is a procurement decision and distilling into a 3B is the engineering one, with the memory and token math." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/finetuning-70b-vs-distill-3b/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "You Fine-Tuned a 70B. Now Pay for It Forever.",
+    "description": "Fine-tuning a frontier model is a procurement decision; distilling the task into a small model is the engineering one. The memory math, the cost per million tokens, the distillation pipeline and a decision matrix.",
+    "image": "https://andreclaudino.com/assets/articles/finetuning-70b-vs-distill-3b-cover.png",
+    "datePublished": "2026-12-09",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/finetuning-70b-vs-distill-3b/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>ML Engineering</span></nav>
+      <header class="article__head">
+        <span class="pill">ML Engineering</span>
+        <h1 class="article__title">You Fine-Tuned a 70B. Now Pay for It Forever.</h1>
+        <p class="article__lead">Fine-tuning a frontier model is a procurement decision; distilling the task into a small model is the engineering one. The memory math, the cost per million tokens, the distillation pipeline and a decision matrix.</p>
+        <p class="article__meta">09 Dec 2026 · 8 min read · André Claudino</p>
+        <div class="btn-row"></div>
+      </header>
+      
+      <div class="prose">
+<h2 id="the-eval-passed.-then-the-invoice-arrived.">The eval passed. Then the invoice arrived.</h2>
+<p>The launch meeting is always the same. The fine-tuned 70B beat the baseline on the golden set, the demo answered questions in the house style, and the team shipped it behind a feature flag. Two weeks later the bill lands, and nobody in the room can explain why a task that classifies support tickets costs more per month than the team that reads them.</p>
+<p>This is not a failure of the model. It is a failure to notice that <strong>fine-tuning a frontier model is a procurement decision, and distilling the task into a small model is the engineering decision.</strong> The first buys behavior. The second buys the right to keep that behavior at scale.</p>
+<p>Most teams stop after the first step, because the first step is the one that demos well.</p>
+<h2 id="what-fine-tuning-actually-buys">What fine-tuning actually buys</h2>
+<p>Fine-tuning changes how a model behaves, not what it knows. Used well, it buys four things:</p>
+<ul>
+<li><strong>Format discipline.</strong> Output that follows a schema without three paragraphs of prompting.</li>
+<li><strong>Domain vocabulary.</strong> The shorthand, product names and internal jargon of your business.</li>
+<li><strong>Consistency.</strong> The same input gets the same shape of answer, which is what automation needs.</li>
+<li><strong>Smaller prompts.</strong> Behavior baked into weights replaces instructions paid for on every call.</li>
+</ul>
+<p>What it does not buy is knowledge. Facts live in retrieval, not in weights, because weights cannot be updated on a Tuesday afternoon. And what it does not change is the cost of the base model you started from. A LoRA adapter is small; the 70B underneath it is still 140 GB of weights answering every request.</p>
+<p>That last point is where the invoice comes from.</p>
+<h2 id="the-bill-is-the-model-not-the-adapter">The bill is the model, not the adapter</h2>
+<p>Serving cost is decided by three numbers: weights, KV cache, and throughput. None of them care how elegant your training run was.</p>
+<p><strong>Weights.</strong> In bf16, a 70B model is roughly 140 GB, which does not fit on one 80 GB accelerator. You are already at two GPUs before the first token. A 3B model is about 6 GB in bf16 and under 2 GB at 4-bit quantization.</p>
+<p><strong>KV cache.</strong> This is the number teams forget. Per token, the cache costs <code>2 x layers x kv_heads x head_dim x bytes</code>. For a 70B model with 80 layers and grouped-query attention (8 KV heads, head dimension 128), that is about <strong>320 KiB per token</strong>. At an 8k context, one conversation reserves <strong>2.6 GiB</strong>. Thirty-two concurrent conversations need more memory than a single 80 GB card has. For a 3B model with 28 layers and the same KV geometry, the cache is about <strong>112 KiB per token</strong>, 0.9 GiB at 8k context, and 29 GiB for the same 32 conversations.</p>
+<p><strong>Throughput.</strong> Decoding is memory-bandwidth bound: every generated token reads the whole model. A 70B in bf16 on a GPU with 3.3 TB/s of bandwidth tops out near 24 tokens per second for a single stream, and batching helps only until compute becomes the limit. A 3B on a fraction of that bandwidth starts an order of magnitude higher.</p>
+<p>Put the three together and you get a cost per million output tokens that looks like this. The assumptions matter more than the exact figures, so they are written down:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>70B, bf16</th>
+<th>3B, bf16</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Weights</td>
+<td>~140 GB</td>
+<td>~6 GB</td>
+</tr>
+<tr>
+<td>Minimum hardware</td>
+<td>2 x 80 GB accelerators</td>
+<td>1 mid-range GPU</td>
+</tr>
+<tr>
+<td>KV cache at 8k context</td>
+<td>~2.6 GiB per conversation</td>
+<td>~0.9 GiB per conversation</td>
+</tr>
+<tr>
+<td>Assumed hardware price</td>
+<td>$2.50 per GPU-hour x 2</td>
+<td>$0.70 per GPU-hour</td>
+</tr>
+<tr>
+<td>Assumed aggregate decode</td>
+<td>~600 tokens/s</td>
+<td>~900 tokens/s</td>
+</tr>
+<tr>
+<td><strong>Cost per 1M output tokens</strong></td>
+<td><strong>~$2.30</strong></td>
+<td><strong>~$0.22</strong></td>
+</tr>
+</tbody>
+</table>
+<p>At identical utilization that is a <strong>10x difference</strong>, before prefill, before retries, and before the 70B’s longer prompts. Vendor estimates in 2026 put narrow-task small models at 5 to 15 percent of frontier serving cost, and 10 to 30x cheaper for repetitive workloads. Those are vendor numbers, not measurements from your workload, but the direction agrees with the arithmetic.</p>
+<p>And utilization is the silent multiplier. A GPU that runs at 20 percent utilization does not cost 20 percent of the price, it costs the same and produces a fifth of the tokens. The 70B is the model most likely to sit mostly idle, because it is expensive enough that teams route only the “important” traffic to it.</p>
+<h2 id="distillation-is-the-engineering-move">Distillation is the engineering move</h2>
+<p>Distillation is not a smaller fine-tune. It is a different pipeline:</p>
+<ol type="1">
+<li><strong>Define the task tightly enough to grade.</strong> “Answer customer questions” cannot be distilled. “Classify an inbound ticket into one of eleven categories and return a reason code” can.</li>
+<li><strong>Let the teacher label production-shaped data.</strong> Run the 70B over a few thousand real inputs, including the ugly ones: empty fields, mixed languages, hostile text, out-of-domain requests.</li>
+<li><strong>Filter the labels.</strong> Confidence, self-consistency across samples, and agreement with human review on a sample. A teacher that is wrong 8 percent of the time will teach the student to be wrong in the same places.</li>
+<li><strong>Train the student on the teacher’s distribution</strong>, not just the hard labels. Logit distillation carries more signal than a one-hot target when the teacher is uncertain.</li>
+<li><strong>Gate the student on the same golden set the teacher passed.</strong> No gate, no promotion.</li>
+<li><strong>Route, do not replace.</strong> Send the easy majority to the student, keep the teacher as the escalation path for low-confidence and out-of-distribution requests.</li>
+</ol>
+<p>That last step is where the economics compound. On a previous platform, a domain model plus routing cut LLM spend by roughly 77 percent without touching the quality bar, because the frontier model stopped being the default and became the exception.</p>
+<p>The performance side has the same shape. On a hiring platform, fine-tuning a foundation model for matching and semantic search was never the bottleneck. Serving was. Rewriting the inference path moved per-request latency from minutes to roughly 10 milliseconds and cut operating cost by about 87 percent. No amount of extra fine-tuning would have produced that number. The serving path did.</p>
+<h2 id="the-decision-matrix">The decision matrix</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Fine-tune the frontier model</th>
+<th>Distill into a small model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task breadth</td>
+<td>Open-ended, long-tail, conversational</td>
+<td>Narrow, bounded, gradeable</td>
+</tr>
+<tr>
+<td>Label volume</td>
+<td>A few hundred examples</td>
+<td>A few thousand production-shaped examples</td>
+</tr>
+<tr>
+<td>Cost sensitivity</td>
+<td>Low, or low volume</td>
+<td>High volume, per-request cost matters</td>
+</tr>
+<tr>
+<td>Latency budget</td>
+<td>Seconds are acceptable</td>
+<td>Sub-second or streaming at scale</td>
+</tr>
+<tr>
+<td>Drift</td>
+<td>Stable domain</td>
+<td>Shifting domain, cheap teacher relabeling helps</td>
+</tr>
+<tr>
+<td>Safety surface</td>
+<td>Regulated output, hard-to-test failure</td>
+<td>Guardrails can be encoded and tested</td>
+</tr>
+<tr>
+<td>Team maturity</td>
+<td>No eval harness yet</td>
+<td>Golden set, judge calibration, CI gate exist</td>
+</tr>
+</tbody>
+</table>
+<p>The uncomfortable reading of this table: <strong>if you cannot evaluate, you should not distill</strong>, and you probably should not have fine-tuned either. Distillation makes quality regressions cheaper to produce and harder to see.</p>
+<h2 id="what-breaks">What breaks</h2>
+<ul>
+<li><strong>Teacher errors become student errors.</strong> If the teacher is wrong on the tail, the student learns the tail wrong, confidently and faster.</li>
+<li><strong>The distribution moves and the student does not notice.</strong> The teacher can be re-prompted; the student needs retraining. Plan the relabeling cadence before you need it.</li>
+<li><strong>Safety behavior is the first thing distillation loses.</strong> Refusals and guardrails are the least represented behavior in most datasets, so they are the first casualty of compression.</li>
+<li><strong>The eval judge drifts with the student.</strong> An LLM judge calibrated against the teacher will quietly prefer teacher-like answers. Recalibrate against human labels on every promotion.</li>
+<li><strong>The bill does not disappear, it moves.</strong> A small model that runs idle on a reserved GPU is still a fixed cost. Utilization is a design constraint, not an afterthought.</li>
+</ul>
+<h2 id="a-playbook-you-can-run-in-two-weeks">A playbook you can run in two weeks</h2>
+<ol type="1">
+<li><strong>Pick one task with a written definition and a pass/fail metric.</strong></li>
+<li><strong>Export 2,000 production inputs</strong>, stratified by class and including the failures.</li>
+<li><strong>Label with the teacher, filter by confidence and a 200-sample human check.</strong></li>
+<li><strong>Fine-tune the smallest open base that fits your latency budget</strong> (LoRA first, full fine-tune only if the gap justifies it).</li>
+<li><strong>Compare student, teacher and the old baseline on the same golden set.</strong> If the student is within your quality bar, you have a routing candidate, not a replacement.</li>
+<li><strong>Ship behind routing with a cost dashboard per request class</strong>, and revisit monthly.</li>
+</ol>
+<p>The step teams skip is 5, and it is the only one that tells you whether the previous five were worth doing.</p>
+<h2 id="the-question-to-ask-before-the-next-fine-tune">The question to ask before the next fine-tune</h2>
+<p>Not “can this model do the task?” It usually can. The question is: <strong>what fraction of this traffic would a model one-twentieth the size handle at my quality bar, and what is stopping me from measuring it?</strong></p>
+<p>If the answer is “nothing”, you have a distillation project. If the answer is “we do not have a golden set”, you have an evaluation project, and the fine-tune can wait.</p>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>Fine-tuning a 70B buys behavior; it does not buy cheaper serving. The base model is the bill.</li>
+<li>Weights, KV cache and utilization decide cost, and the 70B loses on all three.</li>
+<li>Distillation is a six-step pipeline, not a smaller fine-tune, and routing is where it pays.</li>
+<li>Without an eval harness, distillation turns invisible regressions into cheap ones.</li>
+<li>The right first project is usually the eval set, not the training run.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Meta, Llama 3.1 and 3.2 model cards (2024): layer counts, KV heads and head dimension used in the cache arithmetic.</li>
+<li>Kwon et al., “Efficient Memory Management for Large Language Model Serving with PagedAttention” (vLLM, 2023): KV cache sizing and batch memory pressure.</li>
+<li>NVIDIA H100 and L4 specifications (memory bandwidth), used for the decode throughput bounds.</li>
+<li>GPU cloud pricing, 2026 estimates ($2 to $3 per H100-hour, $0.60 to $0.90 per L4-hour). Treat the cost table as an order-of-magnitude model, not a quote.</li>
+<li>Hinton et al., “Distilling the Knowledge in a Neural Network” (2015) and the Gemma 2 model card (2024): logit distillation and teacher-student training.</li>
+<li>Vendor estimates on small-model serving costs (5 to 15 percent of frontier cost; 10 to 30x cheaper for narrow workloads), 2026. Vendor figures, direction consistent with the arithmetic.</li>
+<li>Own production experience, 2026: fine-tuning for matching and semantic search, inference path rewrite from minutes to ~10 ms with ~87 percent lower operating cost, and domain model plus routing cutting LLM spend by ~77 percent.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/typed-lm">typed-lm</a> (typed, single-forward-pass LLM routing in Rust), <a href="https://github.com/neurono-ml/sciencekit">sciencekit</a> (scikit-learn reimplemented in Rust), <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a> (serde-first ONNX IR for optimized serving).</li>
+<li><strong>Sibling articles:</strong> <a href="/articles/genai-slm-fine-tuning/">Small Language Models: Fine-Tuning the Work That Never Needed a Frontier Model</a> · <a href="/articles/rust-typed-llm-routing/">Typed LLM Routing in Rust</a> · <a href="/articles/rust-onnx-zero-copy-inference/">Rust ONNX Zero-Copy Inference</a>.</li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item prevnext__item--right" href="/articles/gta6-ml-serving-slms/"><span>Older</span><strong>GTA 6 Doesn&#x27;t Run LLM NPCs. Your Serving Bill Probably Does.</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

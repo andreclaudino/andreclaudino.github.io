@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<rect width="1200" height="100%" fill="#FAFAF9"/>
+<text x="60" y="72" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="800" fill="#111827" text-anchor="start">Peak memory, 20M-row workloads</text>
+<text x="60" y="112" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="normal" fill="#57534E" text-anchor="start">Peak RAM (GB), lower is better. Pandas 2.2 (PyArrow) vs Polars 1.0, 8-core.</text>
+<text x="60" y="150" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="normal" fill="#57534E" text-anchor="start">Source: Locionic, Polars vs Pandas benchmarks, 2026.</text>
+<rect x="360" y="178" width="22" height="22" rx="4" fill="#2563EB"/>
+<text x="392" y="196" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="600" fill="#111827" text-anchor="start">pandas (Python)</text>
+<rect x="640" y="178" width="22" height="22" rx="4" fill="#F97316"/>
+<text x="672" y="196" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="600" fill="#111827" text-anchor="start">Polars (Rust)</text>
+<line x1="360" y1="234" x2="360" y2="796" stroke="#E7E5E4" stroke-width="1"/>
+<text x="360.0" y="222" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="normal" fill="#57534E" text-anchor="middle">0 GB</text>
+<line x1="607" y1="234" x2="607" y2="796" stroke="#E7E5E4" stroke-width="1"/>
+<text x="606.6666666666666" y="222" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="normal" fill="#57534E" text-anchor="middle">2 GB</text>
+<line x1="853" y1="234" x2="853" y2="796" stroke="#E7E5E4" stroke-width="1"/>
+<text x="853.3333333333333" y="222" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="normal" fill="#57534E" text-anchor="middle">4 GB</text>
+<line x1="1100" y1="234" x2="1100" y2="796" stroke="#E7E5E4" stroke-width="1"/>
+<text x="1100.0" y="222" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="normal" fill="#57534E" text-anchor="middle">6 GB</text>
+<text x="340" y="274" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#111827" text-anchor="end">Filter &amp; select</text>
+<rect x="360" y="250" width="394.7" height="40" rx="8" fill="#2563EB"/>
+<text x="766.6666666666667" y="278" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="700" fill="#111827" text-anchor="start">3.2 GB</text>
+<rect x="360" y="304" width="61.7" height="40" rx="8" fill="#F97316"/>
+<text x="433.6666666666667" y="332" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="700" fill="#111827" text-anchor="start">0.5 GB</text>
+<text x="340" y="424" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#111827" text-anchor="end">GroupBy aggregation</text>
+<rect x="360" y="400" width="505.7" height="40" rx="8" fill="#2563EB"/>
+<text x="877.6666666666665" y="428" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="700" fill="#111827" text-anchor="start">4.1 GB</text>
+<rect x="360" y="454" width="98.7" height="40" rx="8" fill="#F97316"/>
+<text x="470.6666666666667" y="482" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="700" fill="#111827" text-anchor="start">0.8 GB</text>
+<text x="340" y="574" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#111827" text-anchor="end">High-cardinality join</text>
+<rect x="360" y="550" width="715.3" height="40" rx="8" fill="#2563EB"/>
+<text x="1087.3333333333335" y="578" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="700" fill="#111827" text-anchor="start">5.8 GB</text>
+<rect x="360" y="604" width="135.7" height="40" rx="8" fill="#F97316"/>
+<text x="507.6666666666667" y="632" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="700" fill="#111827" text-anchor="start">1.1 GB</text>
+<text x="340" y="724" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#111827" text-anchor="end">Lazy Parquet scan</text>
+<rect x="360" y="700" width="296.0" height="40" rx="8" fill="#2563EB"/>
+<text x="668.0" y="728" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="700" fill="#111827" text-anchor="start">2.4 GB</text>
+<rect x="360" y="754" width="12.3" height="40" rx="8" fill="#F97316"/>
+<text x="384.3333333333333" y="782" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="700" fill="#111827" text-anchor="start">0.1 GB</text>
+</svg>

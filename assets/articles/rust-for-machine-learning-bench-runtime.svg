@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+<rect width="1200" height="100%" fill="#FAFAF9"/>
+<text x="60" y="72" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="800" fill="#111827" text-anchor="start">Total runtime, same 10 GB workload</text>
+<text x="60" y="112" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="normal" fill="#57534E" text-anchor="start">PDS-H (TPC-H derived), scale factor 10, including I/O. Lower is better.</text>
+<text x="60" y="150" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="normal" fill="#57534E" text-anchor="start">Source: Polars, PDS-H benchmark, June 2025 (AWS c7a.24xlarge, 96 vCPU).</text>
+<line x1="400" y1="176" x2="400" y2="626" stroke="#E7E5E4" stroke-width="2"/>
+<text x="380" y="227" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#111827" text-anchor="end">pandas 2.2.3</text>
+<rect x="400" y="190" width="600.0" height="58" rx="8" fill="#2563EB"/>
+<text x="1014.0" y="227" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#111827" text-anchor="start">365.71 s</text>
+<text x="380" y="319" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#111827" text-anchor="end">PySpark 4.0</text>
+<rect x="400" y="282" width="197.1" height="58" rx="8" fill="#7C3AED"/>
+<text x="611.0577780208362" y="319" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#111827" text-anchor="start">120.11 s</text>
+<text x="380" y="411" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#111827" text-anchor="end">Dask 2025.5.1</text>
+<rect x="400" y="374" width="75.5" height="58" rx="8" fill="#0EA5E9"/>
+<text x="489.50244729430426" y="411" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#111827" text-anchor="start">46.02 s</text>
+<text x="380" y="503" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#111827" text-anchor="end">Polars (in-memory) 1.30</text>
+<rect x="400" y="466" width="15.9" height="58" rx="8" fill="#F97316"/>
+<text x="429.88143611057944" y="503" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#111827" text-anchor="start">9.68 s</text>
+<text x="380" y="595" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#111827" text-anchor="end">Polars (streaming) 1.30</text>
+<rect x="400" y="558" width="6.4" height="58" rx="8" fill="#F97316"/>
+<text x="420.3821060403052" y="595" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#111827" text-anchor="start">3.89 s</text>
+<text x="60" y="686" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="600" fill="#57534E" text-anchor="start">Polars streaming finishes ~94x faster than pandas on the same queries.</text>
+</svg>

@@ -46,1137 +46,7 @@
   <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
   <link rel="dns-prefetch" href="https://www.google-analytics.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <style>
-/* ==========================================================================
-   André Claudino — profile page
-   Design system inspired by the typed-lm (mdBook) skin: purple/blue gradients,
-   Space Grotesk + Inter, hero, animated stats, cards, Mermaid, scroll reveal,
-   light/dark themes.
-   ========================================================================== */
-
-/* ---------- Tokens (light) ---------- */
-:root {
-  --brand-primary: #6d28d9;
-  --brand-primary-hover: #5b21b6;
-  --brand-primary-light: #ede9fe;
-  --brand-accent: #3b82f6;
-  --brand-accent-hover: #2563eb;
-  --brand-accent-light: #dbeafe;
-  --brand-success: #10b981;
-  --brand-success-light: #d1fae5;
-  --brand-warning: #f59e0b;
-  --brand-warning-light: #fef3c7;
-  --brand-danger: #ef4444;
-  --brand-danger-light: #fee2e2;
-  --grad-from: #7c3aed;
-  --grad-to: #2563eb;
-
-  --font-body: Inter, system-ui, -apple-system, sans-serif;
-  --font-display: "Space Grotesk", Inter, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  --bg: #ffffff;
-  --bg-soft: #fafafa;
-  --bg-elevated: #ffffff;
-  --fg: #18181b;
-  --fg-muted: #52525b;
-  --fg-subtle: #71717a;
-  --border: #e4e4e7;
-  --border-strong: #d4d4d8;
-  --shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 8px 24px rgba(24, 24, 27, 0.05);
-  --shadow-lg: 0 24px 60px rgba(24, 24, 27, 0.10);
-  --topbar-bg: rgba(255, 255, 255, 0.82);
-  --links: #6d28d9;
-  --content-max: 1080px;
-}
-
-/* ---------- Tokens (dark) ---------- */
-html[data-theme="dark"] {
-  --brand-primary-light: #2e1a4d;
-  --brand-accent-light: #14263f;
-  --brand-success-light: #0f2e26;
-  --brand-warning-light: #33260d;
-  --brand-danger-light: #3a1417;
-
-  --bg: #0b0b0f;
-  --bg-soft: #101015;
-  --bg-elevated: #151519;
-  --fg: #f4f4f5;
-  --fg-muted: #c7c7d1;
-  --fg-subtle: #a1a1aa;
-  --border: #2a2a33;
-  --border-strong: #3f3f46;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.55);
-  --topbar-bg: rgba(11, 11, 15, 0.78);
-  --links: #c4b5fd;
-}
-
-/* ---------- Base ---------- */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 84px;
-  -webkit-text-size-adjust: 100%;
-}
-
-body {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 17px;
-  line-height: 1.7;
-  color: var(--fg);
-  background: var(--bg);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-.brand-name,
-.sk-hero__title,
-.sk-card__title,
-.sk-stat__value {
-  font-family: var(--font-display);
-  letter-spacing: -0.015em;
-  line-height: 1.15;
-  color: var(--fg);
-}
-
-h2 {
-  font-size: clamp(24px, 3.2vw, 34px);
-  margin: 0 0 6px;
-}
-
-h3 {
-  font-size: 20px;
-  margin: 0 0 6px;
-}
-
-p {
-  margin: 0 0 16px;
-}
-
-a {
-  color: var(--links);
-  text-decoration: none;
-}
-
-a:hover {
-  text-decoration: underline;
-}
-
-code {
-  font-family: var(--font-mono);
-  font-size: 0.88em;
-  background: var(--brand-primary-light);
-  color: var(--brand-primary);
-  border-radius: 6px;
-  padding: 2px 6px;
-}
-
-img {
-  max-width: 100%;
-  height: auto;
-}
-
-::selection {
-  background: var(--brand-primary);
-  color: #fff;
-}
-
-/* ---------- Layout ---------- */
-.container {
-  width: 100%;
-  max-width: var(--content-max);
-  margin: 0 auto;
-  padding: 0 24px;
-}
-
-.section {
-  padding: 56px 0;
-  border-top: 1px solid var(--border);
-}
-
-.section:first-of-type {
-  border-top: 0;
-}
-
-.section__eyebrow {
-  display: inline-block;
-  font-family: var(--font-display);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--brand-primary);
-  margin-bottom: 10px;
-}
-
-.section__lead {
-  max-width: 760px;
-  color: var(--fg-muted);
-  font-size: 17px;
-}
-
-/* ---------- Top bar ---------- */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  backdrop-filter: saturate(180%) blur(12px);
-  -webkit-backdrop-filter: saturate(180%) blur(12px);
-  background: var(--topbar-bg);
-  border-bottom: 1px solid var(--border);
-}
-
-.topbar__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  height: 64px;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--fg);
-  font-weight: 600;
-}
-
-.brand:hover {
-  text-decoration: none;
-}
-
-.brand__mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 13px;
-  color: #fff;
-  background-image: linear-gradient(135deg, var(--grad-from), var(--grad-to));
-}
-
-.brand__name {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.nav__link {
-  color: var(--fg-muted);
-  font-size: 14px;
-  font-weight: 500;
-  padding: 8px 12px;
-  border-radius: 9px;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.nav__link:hover {
-  text-decoration: none;
-  color: var(--fg);
-  background: var(--bg-soft);
-}
-
-.nav__link.is-active {
-  color: var(--brand-primary);
-}
-
-.topbar__actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--bg-elevated);
-  color: var(--fg-muted);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.icon-btn:hover {
-  color: var(--fg);
-  border-color: var(--border-strong);
-}
-
-.icon-btn svg {
-  width: 18px;
-  height: 18px;
-}
-
-.nav-toggle {
-  display: none;
-}
-
-/* ---------- Hero ---------- */
-.hero {
-  position: relative;
-  margin: 28px 0 8px;
-  padding: 56px 44px;
-  border-radius: 28px;
-  border: 1px solid var(--border);
-  overflow: hidden;
-  background:
-    radial-gradient(1200px 420px at 8% -30%, var(--brand-primary-light), transparent 62%),
-    radial-gradient(900px 420px at 100% 0%, var(--brand-accent-light), transparent 58%),
-    var(--bg-elevated);
-  box-shadow: var(--shadow);
-}
-
-.hero__announce {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  color: var(--fg-muted);
-  border: 1px solid var(--border);
-  background: var(--bg);
-  border-radius: 999px;
-  padding: 5px 14px 5px 6px;
-  margin-bottom: 22px;
-}
-
-.hero__tag {
-  background-image: linear-gradient(135deg, var(--grad-from), var(--grad-to));
-  color: #fff;
-  border-radius: 999px;
-  padding: 3px 11px;
-  font-weight: 600;
-  font-size: 12px;
-}
-
-.hero__title {
-  font-size: clamp(32px, 5.2vw, 58px);
-  margin: 0 0 18px;
-  max-width: 18ch;
-  background-image: linear-gradient(120deg, var(--fg) 30%, var(--brand-primary) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-html[data-theme="dark"] .hero__title {
-  background-image: linear-gradient(120deg, #fff 20%, #c4b5fd 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.hero__subtitle {
-  font-size: clamp(16px, 1.6vw, 19px);
-  line-height: 1.65;
-  color: var(--fg-muted);
-  max-width: 68ch;
-}
-
-.hero__subtitle strong {
-  color: var(--fg);
-}
-
-.hero__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 22px;
-}
-
-.hero__roles {
-  margin: 20px 0 0;
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--brand-primary);
-}
-
-html[data-theme="dark"] .hero__roles {
-  color: #c4b5fd;
-}
-
-.note {
-  margin: 20px 0 0;
-  padding: 16px 20px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--brand-primary);
-  background: var(--bg-soft);
-  color: var(--fg-muted);
-  font-size: 16px;
-}
-
-.note strong {
-  color: var(--fg);
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--fg-muted);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 5px 12px;
-}
-
-/* ---------- Buttons ---------- */
-.btn-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 26px;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1;
-  padding: 12px 20px;
-  border-radius: 12px;
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-}
-
-.btn:hover {
-  text-decoration: none;
-  transform: translateY(-1px);
-}
-
-.btn svg {
-  width: 16px;
-  height: 16px;
-}
-
-.btn--primary {
-  background-image: linear-gradient(135deg, var(--grad-from), var(--grad-to));
-  color: #fff;
-  box-shadow: 0 8px 20px rgba(124, 58, 237, 0.28);
-}
-
-.btn--secondary {
-  background: var(--bg);
-  color: var(--fg);
-  border-color: var(--border-strong);
-}
-
-.btn--ghost {
-  background: transparent;
-  color: var(--fg);
-  border-color: var(--border);
-}
-
-.btn--dark {
-  background: #18181b;
-  color: #fff;
-}
-
-html[data-theme="dark"] .btn--dark {
-  background: #f4f4f5;
-  color: #18181b;
-}
-
-/* ---------- Stats ---------- */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin: 24px 0 4px;
-}
-
-.stat {
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 22px 18px;
-  background: var(--bg-elevated);
-  text-align: center;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.stat:hover {
-  transform: translateY(-3px);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow);
-}
-
-.stat__value {
-  font-size: clamp(28px, 3.4vw, 38px);
-  font-weight: 700;
-  background-image: linear-gradient(135deg, var(--grad-from), var(--grad-to));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.stat__label {
-  display: block;
-  margin-top: 4px;
-  font-size: 13px;
-  color: var(--fg-subtle);
-}
-
-/* ---------- Grids ---------- */
-.grid {
-  display: grid;
-  gap: 16px;
-}
-
-.grid--2 {
-  grid-template-columns: repeat(2, 1fr);
-}
-
-.grid--3 {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.grid--4 {
-  grid-template-columns: repeat(4, 1fr);
-}
-
-/* ---------- Cards ---------- */
-.card {
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 22px;
-  background: var(--bg-elevated);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.card:hover {
-  transform: translateY(-3px);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow);
-}
-
-.card__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  font-size: 21px;
-  line-height: 1;
-  background-image: linear-gradient(135deg, var(--grad-from), var(--grad-to));
-  color: #fff;
-}
-
-.card__title {
-  font-size: 17px;
-  font-weight: 600;
-  margin: 14px 0 6px;
-}
-
-.card p {
-  margin: 0;
-  color: var(--fg-muted);
-  font-size: 15px;
-}
-
-/* ---------- Highlight cards (metrics) ---------- */
-.metric-card {
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 22px;
-  background: var(--bg-elevated);
-}
-
-.metric-card__value {
-  font-family: var(--font-display);
-  font-size: 30px;
-  font-weight: 700;
-  color: var(--brand-primary);
-  line-height: 1;
-}
-
-html[data-theme="dark"] .metric-card__value {
-  color: #c4b5fd;
-}
-
-.metric-card__label {
-  font-size: 14px;
-  color: var(--fg-muted);
-  margin-top: 8px;
-}
-
-/* ---------- Tags / chips ---------- */
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 14px;
-}
-
-.tag {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--fg-muted);
-  background: var(--bg-soft);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 3px 10px;
-}
-
-html[data-theme="dark"] .tag {
-  background: #1c1c22;
-}
-
-/* ---------- Skill bars ---------- */
-.skills-layout {
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 28px;
-  align-items: start;
-}
-
-.skillbar {
-  margin-bottom: 16px;
-}
-
-.skillbar__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 14px;
-  margin-bottom: 6px;
-}
-
-.skillbar__name {
-  font-weight: 600;
-}
-
-.skillbar__years {
-  color: var(--fg-subtle);
-  font-size: 12px;
-}
-
-.skillbar__track {
-  height: 8px;
-  border-radius: 999px;
-  background: var(--bg-soft);
-  border: 1px solid var(--border);
-  overflow: hidden;
-}
-
-html[data-theme="dark"] .skillbar__track {
-  background: #1c1c22;
-}
-
-.skillbar__fill {
-  height: 100%;
-  width: 0;
-  border-radius: 999px;
-  background-image: linear-gradient(90deg, var(--grad-from), var(--grad-to));
-  transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.skills-side .card + .card {
-  margin-top: 16px;
-}
-
-/* ---------- Diagrams (borderless: part of the page, not an embedded frame) ---------- */
-.diagram {
-  margin: 26px 0 0;
-  padding: 8px 0;
-  border: 0;
-  background: transparent;
-  overflow: hidden;
-}
-
-.diagram .mermaid {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 40px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.diagram pre.mermaid {
-  margin: 0;
-  white-space: pre-wrap;
-  word-break: break-word;
-  color: var(--fg-subtle);
-  font-size: 13px;
-}
-
-.diagram svg {
-  max-width: 100% !important;
-  height: auto !important;
-}
-
-/* ---------- Timeline ---------- */
-.timeline {
-  position: relative;
-  margin-top: 8px;
-  padding-left: 30px;
-}
-
-.timeline::before {
-  content: "";
-  position: absolute;
-  left: 8px;
-  top: 6px;
-  bottom: 6px;
-  width: 2px;
-  background: linear-gradient(180deg, var(--brand-primary), var(--brand-accent), transparent);
-  opacity: 0.5;
-}
-
-.timeline__item {
-  position: relative;
-  padding: 0 0 30px;
-}
-
-.timeline__item:last-child {
-  padding-bottom: 0;
-}
-
-.timeline__item::before {
-  content: "";
-  position: absolute;
-  left: -30px;
-  top: 6px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--bg);
-  border: 2px solid var(--brand-primary);
-  box-shadow: 0 0 0 4px var(--bg);
-}
-
-.timeline__item--current::before {
-  background-image: linear-gradient(135deg, var(--grad-from), var(--grad-to));
-  border-color: transparent;
-}
-
-.timeline__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px 12px;
-}
-
-.timeline__role {
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.timeline__company {
-  color: var(--brand-primary);
-  font-weight: 600;
-}
-
-html[data-theme="dark"] .timeline__company {
-  color: #c4b5fd;
-}
-
-.timeline__period {
-  margin-left: auto;
-  font-size: 13px;
-  color: var(--fg-subtle);
-  white-space: nowrap;
-}
-
-.timeline__place {
-  font-size: 13px;
-  color: var(--fg-subtle);
-}
-
-.timeline__body {
-  margin-top: 8px;
-}
-
-.timeline__body ul {
-  margin: 0;
-  padding-left: 18px;
-}
-
-.timeline__body li {
-  color: var(--fg-muted);
-  margin-bottom: 4px;
-}
-
-/* ---------- Project cards ---------- */
-.project {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 22px;
-  background: var(--bg-elevated);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.project:hover {
-  transform: translateY(-3px);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow);
-}
-
-.project__top {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
-.project__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
-  font-size: 19px;
-  background: var(--brand-primary-light);
-  color: var(--brand-primary);
-}
-
-html[data-theme="dark"] .project__icon {
-  color: #c4b5fd;
-}
-
-.project__name {
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.project__desc {
-  color: var(--fg-muted);
-  font-size: 15px;
-  flex: 1;
-}
-
-.project__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.project__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--brand-primary);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 6px 12px;
-  transition: all 0.15s ease;
-}
-
-html[data-theme="dark"] .project__link {
-  color: #c4b5fd;
-}
-
-.project__link:hover {
-  text-decoration: none;
-  border-color: var(--brand-primary);
-  background: var(--brand-primary-light);
-}
-
-.project__link svg {
-  width: 14px;
-  height: 14px;
-}
-
-/* ---------- Statement / CTA ---------- */
-.statement {
-  margin: 32px 0 0;
-  padding: 34px;
-  border-radius: 22px;
-  text-align: center;
-  border: 1px solid var(--border);
-  background-image: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(37, 99, 235, 0.12));
-}
-
-.statement__text {
-  font-family: var(--font-display);
-  font-size: clamp(18px, 2.4vw, 24px);
-  font-weight: 600;
-  margin: 0;
-}
-
-.cta {
-  margin-top: 8px;
-  padding: 44px;
-  border-radius: 24px;
-  border: 1px solid var(--border);
-  background:
-    radial-gradient(900px 380px at 0% 0%, var(--brand-primary-light), transparent 60%),
-    radial-gradient(700px 380px at 100% 100%, var(--brand-accent-light), transparent 60%),
-    var(--bg-elevated);
-  text-align: center;
-}
-
-.cta__title {
-  font-size: clamp(24px, 3vw, 32px);
-  margin: 0 0 10px;
-}
-
-.cta p {
-  color: var(--fg-muted);
-  max-width: 60ch;
-  margin: 0 auto 22px;
-}
-
-.cta .btn-row {
-  justify-content: center;
-  margin-top: 0;
-}
-
-/* ---------- Footer ---------- */
-.footer {
-  border-top: 1px solid var(--border);
-  padding: 32px 0;
-  color: var(--fg-subtle);
-  font-size: 14px;
-}
-
-.footer__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.footer__links {
-  display: flex;
-  gap: 16px;
-}
-
-.footer a {
-  color: var(--fg-muted);
-}
-
-.footer__build {
-  opacity: 0.6;
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-/* ---------- Scroll reveal ---------- */
-.reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.4s ease-out, transform 0.4s ease-out;
-}
-
-.reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
-/* ---------- Responsive ---------- */
-@media (max-width: 900px) {
-  .grid--4 {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .grid--3 {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .skills-layout {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 880px) {
-  .nav {
-    display: none;
-    position: absolute;
-    top: 64px;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 2px;
-    padding: 12px 18px 18px;
-    background: var(--bg-elevated);
-    border-bottom: 1px solid var(--border);
-    box-shadow: var(--shadow);
-  }
-  .nav.is-open {
-    display: flex;
-  }
-  .nav-toggle {
-    display: inline-flex;
-  }
-}
-
-@media (max-width: 720px) {
-  body {
-    font-size: 16px;
-  }
-  .container {
-    padding: 0 18px;
-  }
-  .hero {
-    padding: 40px 24px;
-    border-radius: 22px;
-  }
-  .stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .grid--2,
-  .grid--3,
-  .grid--4 {
-    grid-template-columns: 1fr;
-  }
-  .timeline__period {
-    margin-left: 0;
-  }
-  .cta {
-    padding: 32px 22px;
-  }
-}
-
-@media (max-width: 420px) {
-  .stats {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ---------- Cookie consent banner ---------- */
-.consent {
-  position: fixed;
-  left: 50%;
-  bottom: 18px;
-  transform: translateX(-50%) translateY(0);
-  width: min(880px, calc(100% - 32px));
-  z-index: 120;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 20px;
-  padding: 18px 22px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
-  border-radius: 16px;
-  box-shadow: var(--shadow-lg);
-  font-size: 14px;
-  color: var(--fg-muted);
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
-.consent[hidden] {
-  display: none;
-}
-
-.consent.is-hiding {
-  opacity: 0;
-  transform: translateX(-50%) translateY(12px);
-}
-
-.consent__text {
-  flex: 1 1 340px;
-  margin: 0;
-  line-height: 1.5;
-}
-
-.consent__text strong {
-  color: var(--fg);
-}
-
-.consent__actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-left: auto;
-}
-
-.consent__link {
-  font-size: 13px;
-  color: var(--fg-subtle);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.btn--sm {
-  padding: 8px 16px;
-  font-size: 14px;
-}
-
-@media (max-width: 640px) {
-  .consent__actions {
-    margin-left: 0;
-    width: 100%;
-  }
-}
-
-/* ---------- Print ---------- */
-@media print {
-  .topbar,
-  .btn-row,
-  .consent,
-  .footer__links {
-    display: none;
-  }
-  .reveal {
-    opacity: 1;
-    transform: none;
-  }
-  body {
-    font-size: 12pt;
-  }
-}
-
-  </style>
+  <link rel="stylesheet" href="/assets/site.css">
 
   <script>
     /* Set theme before first paint to avoid a flash. */
@@ -1248,284 +118,427 @@ html[data-theme="dark"] .project__link {
 
   <!-- ================= Structured data (schema.org) ================= -->
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Person",
-        "@id": "https://andreclaudino.com/#person",
-        "name": "André Claudino",
-        "givenName": "André",
-        "familyName": "Claudino",
-        "url": "https://andreclaudino.com/",
-        "mainEntityOfPage": { "@id": "https://andreclaudino.com/#profilepage" },
-        "image": "https://andreclaudino.com/assets/og-image.png",
-        "description": "Senior AI/ML, backend and MLOps engineer building generative AI, machine learning, data and cloud systems end to end, from prototype to production at scale.",
-        "jobTitle": "AI/ML Engineer",
-        "email": "claudino@d2x.com.br",
-        "worksFor": { "@type": "Organization", "name": "D2X" },
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Rio de Janeiro",
-          "addressCountry": "BR"
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://andreclaudino.com/#person",
+      "name": "André Claudino",
+      "givenName": "André",
+      "familyName": "Claudino",
+      "url": "https://andreclaudino.com/",
+      "mainEntityOfPage": {
+        "@id": "https://andreclaudino.com/#profilepage"
+      },
+      "image": "https://andreclaudino.com/assets/og-image.png",
+      "description": "Senior AI/ML, backend and MLOps engineer building generative AI, machine learning, data and cloud systems end to end, from prototype to production at scale.",
+      "jobTitle": "AI/ML Engineer",
+      "email": "claudino@d2x.com.br",
+      "worksFor": {
+        "@type": "Organization",
+        "name": "D2X"
+      },
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Rio de Janeiro",
+        "addressCountry": "BR"
+      },
+      "knowsLanguage": [
+        "pt-BR",
+        "en"
+      ],
+      "alumniOf": [
+        {
+          "@type": "CollegeOrUniversity",
+          "name": "State University of Rio de Janeiro (UERJ)"
         },
-        "knowsLanguage": ["pt-BR", "en"],
-        "alumniOf": [
-          { "@type": "CollegeOrUniversity", "name": "State University of Rio de Janeiro (UERJ)" },
-          { "@type": "CollegeOrUniversity", "name": "PUC-Rio" }
-        ],
-        "hasCredential": {
-          "@type": "EducationalOccupationalCredential",
-          "credentialCategory": "degree",
-          "name": "Ph.D. in Computational Physics"
-        },
-        "knowsAbout": [
-          "Machine Learning", "MLOps", "Generative AI", "Large Language Models",
-          "AI agents", "Recommender Systems", "Retrieval-Augmented Generation",
-          "Kubernetes", "Rust", "Python", "Data Engineering", "Observability", "FinOps"
-        ],
-        "sameAs": [
-          "https://github.com/andreclaudino",
-          "https://github.com/neurono-ml",
-          "https://www.linkedin.com/in/andreclaudino",
-          "https://medium.com/@andrelgcclaudino"
-        ]
+        {
+          "@type": "CollegeOrUniversity",
+          "name": "PUC-Rio"
+        }
+      ],
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "degree",
+        "name": "Ph.D. in Computational Physics"
       },
-      {
-        "@type": "WebSite",
-        "@id": "https://andreclaudino.com/#website",
-        "url": "https://andreclaudino.com/",
-        "name": "André Claudino",
-        "description": "André Claudino — AI/ML, backend and MLOps engineer. Articles, open source and experience.",
-        "inLanguage": "en",
-        "publisher": { "@id": "https://andreclaudino.com/#person" }
-      },
-      {
-        "@type": "ProfilePage",
-        "@id": "https://andreclaudino.com/#profilepage",
-        "url": "https://andreclaudino.com/",
-        "name": "André Claudino · AI/ML Engineer · MLOps · Generative AI",
-        "isPartOf": { "@id": "https://andreclaudino.com/#website" },
-        "mainEntity": { "@id": "https://andreclaudino.com/#person" },
-        "inLanguage": "en",
-        "primaryImageOfPage": { "@type": "ImageObject", "url": "https://andreclaudino.com/assets/og-image.png" }
-      },
-      {
-        "@type": "ItemList",
-        "@id": "https://andreclaudino.com/#articles",
-        "name": "Articles by André Claudino",
-        "itemListOrder": "https://schema.org/ItemListOrderDescending",
-        "numberOfItems": 17,
-        "itemListElement": [
-          {
-            "@type": "ListItem", "position": 1,
-            "item": {
-              "@type": "BlogPosting",
-              "headline": "GTA 6 Doesn\u0027t Run LLM NPCs. Your Serving Bill Probably Does.",
-              "datePublished": "2026-12",
-              "inLanguage": "en",
-              "author": { "@id": "https://andreclaudino.com/#person" },
-              "url": "https://www.linkedin.com/pulse/gta-6-doesnt-run-llm-npcs-your-serving-bill-probably-does-claudino-8nfrf/",
-              "sameAs": "https://medium.com/@andrelgcclaudino/what-gta-6s-npc-crowds-teach-about-serving-ai-without-the-frontier-model-tax-99fa3ddfaeaf"
-            }
-          },
-          {
-            "@type": "ListItem", "position": 2,
-            "item": {
-              "@type": "BlogPosting",
-              "headline": "GTA 6 Has 39 Million Players. Your Dashboard Cannot Watch Them All.",
-              "datePublished": "2026-12",
-              "inLanguage": "en",
-              "author": { "@id": "https://andreclaudino.com/#person" },
-              "url": "https://www.linkedin.com/pulse/gta-6-has-39-million-players-your-dashboard-cannot-watch-claudino-hjh4e/",
-              "sameAs": "https://medium.com/@andrelgcclaudino/what-gta-6s-39-million-players-teach-about-observability-at-scale-c6816914eb8e"
-            }
-          },
-          {
-            "@type": "ListItem", "position": 3,
-            "item": {
-              "@type": "BlogPosting",
-              "headline": "AIOps Incident Response for LLM Systems: From Silent Failure to Closed Loop",
-              "datePublished": "2026-12",
-              "inLanguage": "en",
-              "author": { "@id": "https://andreclaudino.com/#person" },
-              "url": "https://www.linkedin.com/pulse/aiops-incident-response-llm-systems-from-silent-failure-claudino-koa0f/",
-              "sameAs": "https://medium.com/@andrelgcclaudino/aiops-incident-response-for-llm-systems-from-silent-failure-to-closed-loop-95953d3d89d4"
-            }
-          },
-          {
-            "@type": "ListItem", "position": 4,
-            "item": {
-              "@type": "BlogPosting",
-              "headline": "GTA 6 Streams a City Without Loading Screens. Your Feature Store Should Too.",
-              "datePublished": "2026-11",
-              "inLanguage": "en",
-              "author": { "@id": "https://andreclaudino.com/#person" },
-              "url": "https://www.linkedin.com/pulse/gta-6-streams-city-without-loading-screens-your-feature-claudino-3aknf/",
-              "sameAs": "https://medium.com/@andrelgcclaudino/what-gta-6s-predictive-streaming-teaches-about-feature-prefetching-90fd1ffa0610"
-            }
-          },
-          {
-            "@type": "ListItem", "position": 5,
-            "item": {
-              "@type": "BlogPosting",
-              "headline": "GTA 6 Is CPU-Bound. Your Services Are Too (And Nobody Profiles Them).",
-              "datePublished": "2026-11",
-              "inLanguage": "en",
-              "author": { "@id": "https://andreclaudino.com/#person" },
-              "url": "https://www.linkedin.com/pulse/gta-6-cpu-bound-your-services-too-nobody-profiles-them-andr%25C3%25A9-claudino-y4wqf/",
-              "sameAs": "https://medium.com/@andrelgcclaudino/why-gta-6-is-cpu-bound-and-what-it-teaches-us-about-task-scheduling-ec408e787ca4"
-            }
-          },
-          {
-            "@type": "ListItem", "position": 6,
-            "item": {
-              "@type": "BlogPosting",
-              "headline": "GTA 6 Just Shipped a 180ms Latency Lesson for Engineers",
-              "datePublished": "2026-11",
-              "inLanguage": "en",
-              "author": { "@id": "https://andreclaudino.com/#person" },
-              "url": "https://www.linkedin.com/pulse/gta-6-just-shipped-180ms-latency-lesson-engineers-andr%25C3%25A9-claudino-ogy8f/",
-              "sameAs": "https://medium.com/@andrelgcclaudino/gta-6-just-shipped-a-180ms-latency-lesson-for-engineers-ee880c352bbe"
-            }
-          },
-          {
-            "@type": "ListItem", "position": 7,
-            "item": {
-              "@type": "BlogPosting",
-              "headline": "GTA 6 Is CPU-Bound. LLMs Are GPU-Bound. Both Are Wrong About Inference.",
-              "datePublished": "2026-11",
-              "inLanguage": "en",
-              "author": { "@id": "https://andreclaudino.com/#person" },
-              "url": "https://www.linkedin.com/pulse/gta-6-cpu-bound-llms-gpu-bound-both-wrong-inference-andr%25C3%25A9-claudino-nu4wf/",
-              "sameAs": "https://medium.com/@andrelgcclaudino/gta-6-cpus-and-gpus-why-training-needs-a-gpu-but-inference-often-doesnt-c11fb24df0af"
-            }
-          },
-          {
-            "@type": "ListItem", "position": 8,
-            "item": {
-              "@type": "BlogPosting",
-              "headline": "Real-Time Feature Engineering in a Lakehouse: Consistency, Freshness and Cost",
-              "datePublished": "2026-11",
-              "inLanguage": "en",
-              "author": { "@id": "https://andreclaudino.com/#person" },
-              "url": "https://www.linkedin.com/pulse/real-time-feature-engineering-lakehouse-consistency-cost-claudino-g9ekf/",
-              "sameAs": "https://medium.com/@andrelgcclaudino/real-time-feature-engineering-in-a-lakehouse-consistency-freshness-and-cost-1110dad36878"
-            }
-          },
-          {
-            "@type": "ListItem", "position": 9,
-            "item": {
-              "@type": "BlogPosting",
-              "headline": "Kubernetes GPU Autoscaling: Getting the Right Accelerator at the Right Time",
-              "datePublished": "2026-11",
-              "inLanguage": "en",
-              "author": { "@id": "https://andreclaudino.com/#person" },
-              "url": "https://www.linkedin.com/pulse/kubernetes-gpu-autoscaling-getting-right-accelerator-time-claudino-qoyhf/",
-              "sameAs": "https://medium.com/@andrelgcclaudino/kubernetes-gpu-autoscaling-getting-the-right-accelerator-at-the-right-time-d8cdebc71f02"
-            }
-          },
-          {
-            "@type": "ListItem", "position": 10,
-            "item": {
-              "@type": "BlogPosting",
-              "headline": "Small Language Models: Fine-Tuning the Work That Never Needed a Frontier Model",
-              "datePublished": "2026-11",
-              "inLanguage": "en",
-              "author": { "@id": "https://andreclaudino.com/#person" },
-              "url": "https://www.linkedin.com/pulse/small-language-models-fine-tuning-work-never-needed-model-claudino-ippqf/",
-              "sameAs": "https://medium.com/@andrelgcclaudino/small-language-models-fine-tuning-the-work-that-never-needed-a-frontier-model-d374a1609376"
-            }
-          },
-          {
-            "@type": "ListItem", "position": 11,
-            "item": {
-              "@type": "BlogPosting",
-              "headline": "Model Registry & Lineage: The Control Plane for Shipping Models",
-              "datePublished": "2026-10",
-              "inLanguage": "en",
-              "author": { "@id": "https://andreclaudino.com/#person" },
-              "url": "https://www.linkedin.com/pulse/model-registry-lineage-control-plane-shipping-models-andr%C3%A9-claudino-liwef/",
-              "sameAs": "https://medium.com/@andrelgcclaudino/model-registry-lineage-the-control-plane-for-shipping-models-4fe692e5a862"
-            }
-          },
-          {
-            "@type": "ListItem", "position": 12,
-            "item": {
-              "@type": "BlogPosting",
-              "headline": "ML Cost Optimization: The FinOps Levers That Actually Move the Bill",
-              "datePublished": "2026-10",
-              "inLanguage": "en",
-              "author": { "@id": "https://andreclaudino.com/#person" },
-              "url": "https://www.linkedin.com/pulse/ml-cost-optimization-finops-levers-actually-move-bill-andr%C3%A9-claudino-vvfdf/"
-            }
-          },
-          {
-            "@type": "ListItem", "position": 13,
-            "item": {
-              "@type": "BlogPosting",
-              "headline": "AIOps Observability: Making AI Systems Explain Themselves in Production",
-              "datePublished": "2026-10",
-              "inLanguage": "en",
-              "author": { "@id": "https://andreclaudino.com/#person" },
-              "url": "https://www.linkedin.com/pulse/aiops-observability-making-ai-systems-explain-andr%C3%A9-claudino-injif/"
-            }
-          },
-          {
-            "@type": "ListItem", "position": 14,
-            "item": {
-              "@type": "BlogPosting",
-              "headline": "Kubernetes ML Platform: Orchestration Patterns That Keep the Bill Down",
-              "datePublished": "2026-10",
-              "inLanguage": "en",
-              "author": { "@id": "https://andreclaudino.com/#person" },
-              "url": "https://www.linkedin.com/pulse/kubernetes-ml-platform-orchestration-patterns-keep-bill-claudino-1er3c/"
-            }
-          },
-          {
-            "@type": "ListItem", "position": 15,
-            "item": {
-              "@type": "BlogPosting",
-              "headline": "LLM Agents in Production: Evals, Cost, and the Failure Modes Nobody Demos",
-              "datePublished": "2026-10",
-              "inLanguage": "en",
-              "author": { "@id": "https://andreclaudino.com/#person" },
-              "url": "https://www.linkedin.com/pulse/llm-agents-production-evals-cost-failure-modes-nobody-andr%C3%A9-claudino-l5xvf/"
-            }
-          },
-          {
-            "@type": "ListItem", "position": 16,
-            "item": {
-              "@type": "BlogPosting",
-              "headline": "Rust for Machine Learning: Why It's Time (and Where It Wins)",
-              "datePublished": "2026-10",
-              "inLanguage": "en",
-              "author": { "@id": "https://andreclaudino.com/#person" },
-              "url": "https://www.linkedin.com/pulse/rust-machine-learning-why-its-time-where-wins-andr%C3%A9-claudino-swbxf/"
-            }
-          },
-          {
-            "@type": "ListItem", "position": 17,
-            "item": {
-              "@type": "BlogPosting",
-              "headline": "The MLOps Production Checklist: What an MLOps Engineer Actually Ships",
-              "datePublished": "2026-10",
-              "inLanguage": "en",
-              "author": { "@id": "https://andreclaudino.com/#person" },
-              "url": "https://www.linkedin.com/pulse/mlops-production-checklist-what-engineer-actually-ships-claudino-6htaf/"
-            }
-          }
-        ]
+      "knowsAbout": [
+        "Machine Learning",
+        "MLOps",
+        "Generative AI",
+        "Large Language Models",
+        "AI agents",
+        "Recommender Systems",
+        "Retrieval-Augmented Generation",
+        "Kubernetes",
+        "Rust",
+        "Python",
+        "Data Engineering",
+        "Observability",
+        "FinOps"
+      ],
+      "sameAs": [
+        "https://github.com/andreclaudino",
+        "https://github.com/neurono-ml",
+        "https://www.linkedin.com/in/andreclaudino",
+        "https://medium.com/@andrelgcclaudino"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://andreclaudino.com/#website",
+      "url": "https://andreclaudino.com/",
+      "name": "André Claudino",
+      "description": "André Claudino — AI/ML, backend and MLOps engineer. Articles, open source and experience.",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://andreclaudino.com/#person"
       }
-    ]
-  }
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": "https://andreclaudino.com/#profilepage",
+      "url": "https://andreclaudino.com/",
+      "name": "André Claudino · AI/ML Engineer · MLOps · Generative AI",
+      "isPartOf": {
+        "@id": "https://andreclaudino.com/#website"
+      },
+      "mainEntity": {
+        "@id": "https://andreclaudino.com/#person"
+      },
+      "inLanguage": "en",
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://andreclaudino.com/assets/og-image.png"
+      }
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://andreclaudino.com/#articles",
+      "name": "Articles by André Claudino",
+      "itemListOrder": "https://schema.org/ItemListOrderDescending",
+      "numberOfItems": 17,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "GTA 6 Doesn't Run LLM NPCs. Your Serving Bill Probably Does.",
+            "datePublished": "2026-12-04",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/gta6-ml-serving-slms/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "GTA 6 Has 39 Million Players. Your Dashboard Cannot Watch Them All.",
+            "datePublished": "2026-12-02",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/gta6-aiops-observability-at-scale/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "AIOps Incident Response for LLM Systems: From Silent Failure to Closed Loop",
+            "datePublished": "2026-12-01",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/aiops-llm-incident-response/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "GTA 6 Is CPU-Bound. Your Services Are Too (And Nobody Profiles Them).",
+            "datePublished": "2026-11-30",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/gta6-cpu-bottleneck-scheduling/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "GTA 6 Streams a City Without Loading Screens. Your Feature Store Should Too.",
+            "datePublished": "2026-11-30",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/gta6-predictive-streaming/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "GPU Cost Optimization: Getting More Work Out of Every Accelerator",
+            "datePublished": "2026-11-26",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/finops-gpu-cost-optimization/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "GTA 6 Just Shipped a 180ms Latency Lesson for Engineers",
+            "datePublished": "2026-11-26",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/gta6-180ms-latency/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "GTA 6 Is CPU-Bound. LLMs Are GPU-Bound. Both Are Wrong About Inference.",
+            "datePublished": "2026-11-25",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/gta6-cpu-vs-gpu-llm-inference/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "Real-Time Feature Engineering in a Lakehouse: Consistency, Freshness and Cost",
+            "datePublished": "2026-11-23",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/infra-realtime-features-lakehouse/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "Kubernetes GPU Autoscaling: Getting the Right Accelerator at the Right Time",
+            "datePublished": "2026-11-19",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/infra-kubernetes-gpu-autoscaling/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 11,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "Small Language Models: Fine-Tuning the Work That Never Needed a Frontier Model",
+            "datePublished": "2026-11-17",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/genai-slm-fine-tuning/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 12,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "RAG in Production: Retrieval Is Data Engineering, Not a Prompt Trick",
+            "datePublished": "2026-11-12",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/genai-rag-in-production/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 13,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "Typed LLM Routing in Rust: Cut Cost Without Cutting Quality",
+            "datePublished": "2026-11-10",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/rust-typed-llm-routing/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 14,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "Rust ONNX Zero-Copy Inference: Shipping Models Without the C/C++ Tax",
+            "datePublished": "2026-11-04",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/rust-onnx-zero-copy-inference/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 15,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "Continuous Training ML: Keeping Models Fresh Without Shipping Regressions",
+            "datePublished": "2026-11-03",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/mlops-continuous-training/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 16,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "ML Cost Optimization: The FinOps Levers That Actually Move the Bill",
+            "datePublished": "2026-10-29",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/ml-cost-optimization-finops/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 17,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "Model Registry & Lineage: The Control Plane for Shipping Models",
+            "datePublished": "2026-10-29",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/mlops-model-registry-lineage/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 18,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "AIOps Observability: Making AI Systems Explain Themselves in Production",
+            "datePublished": "2026-10-27",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/aiops-observability/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 19,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "Kubernetes ML Platform: Orchestration Patterns That Keep the Bill Down",
+            "datePublished": "2026-10-20",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/kubernetes-ml-platform/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 20,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "LLM Agents in Production: Evals, Cost, and the Failure Modes Nobody Demos",
+            "datePublished": "2026-10-15",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/llm-agents-in-production/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 21,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "Rust for Machine Learning: Why It's Time (and Where It Wins)",
+            "datePublished": "2026-10-13",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/rust-for-machine-learning/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 22,
+          "item": {
+            "@type": "BlogPosting",
+            "headline": "The MLOps Production Checklist: What an MLOps Engineer Actually Ships",
+            "datePublished": "2026-10-12",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://andreclaudino.com/#person"
+            },
+            "url": "https://andreclaudino.com/articles/mlops-production-checklist/"
+          }
+        }
+      ]
+    }
+  ]
+}
   </script>
 </head>
 
 <body>
   <header class="topbar">
     <div class="container topbar__inner">
-      <a class="brand" href="#top" aria-label="André Claudino, home">
+      <a class="brand" href="/" aria-label="André Claudino, home">
         <span class="brand__mark">AC</span>
         <span class="brand__name">André Claudino</span>
       </a>
@@ -1536,7 +549,8 @@ html[data-theme="dark"] .project__link {
         <a class="nav__link" href="#skills">Skills</a>
         <a class="nav__link" href="#experience">Experience</a>
         <a class="nav__link" href="#projects">Open source</a>
-        <a class="nav__link" href="#articles">Articles</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
         <a class="nav__link" href="#education">Education</a>
         <a class="nav__link" href="#contact">Contact</a>
       </nav>
@@ -1625,6 +639,47 @@ html[data-theme="dark"] .project__link {
       <div class="stat">
         <div class="stat__value js-count" data-target="87" data-prefix="−" data-suffix="%">−87%</div>
         <span class="stat__label">infra &amp; inference cost cut</span>
+      </div>
+    </section>
+
+    <section class="section reveal" id="articles" aria-labelledby="articles-title">
+      <span class="section__eyebrow">Writing</span>
+      <h2 id="articles-title">Articles</h2>
+      <p class="section__lead">Field notes on machine learning engineering, LLM systems and the infrastructure that makes them survive production. Full versions live here; mirrored on LinkedIn and Medium.</p>
+      <p><a class="btn btn--secondary btn--sm" href="/articles/">All articles →</a></p>
+
+      <!-- ARTICLES:START -->
+      <div class="grid grid--2" style="margin-top:26px">
+        <article class="card" data-pillar="GTA 6">
+          <span class="card__icon">🎮</span>
+          <span class="pill pill--sm">GTA 6</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/gta6-ml-serving-slms/">GTA 6 Doesn&#x27;t Run LLM NPCs. Your Serving Bill Probably Does.</a></h3>
+          <p>Launch week assumed every GTA 6 NPC was an LLM. Digital Foundry&#x27;s data says the crowds are CPU-bound and right-sized for a 33.3 ms budget. The same discipline — small models on defined tasks, continuous batching, difficulty-based routing, cost as a frame budget — cuts serving bills without cutting quality.</p>
+          <p class="card__foot"><a href="/articles/gta6-ml-serving-slms/">Read the article →</a> · Dec 2026</p>
+        </article>
+        <article class="card" data-pillar="GTA 6">
+          <span class="card__icon">🎮</span>
+          <span class="pill pill--sm">GTA 6</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/gta6-aiops-observability-at-scale/">GTA 6 Has 39 Million Players. Your Dashboard Cannot Watch Them All.</a></h3>
+          <p>39 million players hit PS5 in four days and every server dashboard stayed green. Observability at that scale is not collecting more telemetry: one SLI per journey, no high-cardinality labels, deliberate sampling, honest percentiles, burn-rate paging, and AI that correlates while humans own the action.</p>
+          <p class="card__foot"><a href="/articles/gta6-aiops-observability-at-scale/">Read the article →</a> · Dec 2026</p>
+        </article>
+        <article class="card" data-pillar="AIOps">
+          <span class="card__icon">🔭</span>
+          <span class="pill pill--sm">AIOps</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/aiops-llm-incident-response/">AIOps Incident Response for LLM Systems: From Silent Failure to Closed Loop</a></h3>
+          <p>LLM incidents rarely fail fast — they answer wrong, quietly. A practical incident-response playbook for AI systems: trace-first triage, turning incidents into eval cases, AI-assisted investigations with human accountability, and executable runbooks.</p>
+          <p class="card__foot"><a href="/articles/aiops-llm-incident-response/">Read the article →</a> · Dec 2026</p>
+        </article>
+        <article class="card" data-pillar="GTA 6">
+          <span class="card__icon">🎮</span>
+          <span class="pill pill--sm">GTA 6</span>
+          <h3 class="card__title"><a class="card__link" href="/articles/gta6-cpu-bottleneck-scheduling/">GTA 6 Is CPU-Bound. Your Services Are Too (And Nobody Profiles Them).</a></h3>
+          <p>Digital Foundry watched GTA 6 fall from 30 fps into the 20s when NPCs reacted to a gunshot. That is a scheduler problem, and the same queue hides in most services. Separate critical work from background work, bound the queue, and measure run-queue latency.</p>
+          <p class="card__foot"><a href="/articles/gta6-cpu-bottleneck-scheduling/">Read the article →</a> · Nov 2026</p>
+        </article>
+      </div>
+      <!-- ARTICLES:END -->
       </div>
     </section>
 
@@ -2234,140 +1289,6 @@ flowchart LR
     </section>
 
     <!-- ================= ARTICLES ================= -->
-    <section class="section reveal" id="articles" aria-labelledby="articles-title">
-      <span class="section__eyebrow">Writing</span>
-      <h2 id="articles-title">Articles</h2>
-      <p class="section__lead">Field notes on building and operating AI systems in production. Full versions live on LinkedIn Pulse; mirrored on Medium.</p>
-
-      <div class="grid grid--2" style="margin-top:26px">
-        <article class="card">
-          <span class="card__icon">💸</span>
-          <h3 class="card__title">GTA 6 Doesn't Run LLM NPCs. Your Serving Bill Probably Does.</h3>
-          <p>Launch week assumed every GTA 6 NPC was an LLM. Digital Foundry's data says the crowds are CPU-bound and right-sized for a 33.3 ms budget. The same discipline — small models on defined tasks, continuous batching, difficulty-based routing, cost as a frame budget — cuts serving bills without cutting quality.</p>
-          <p><a href="https://www.linkedin.com/pulse/gta-6-doesnt-run-llm-npcs-your-serving-bill-probably-does-claudino-8nfrf/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/what-gta-6s-npc-crowds-teach-about-serving-ai-without-the-frontier-model-tax-99fa3ddfaeaf" target="_blank" rel="noopener">Medium ↗</a> · Dec 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">🔭</span>
-          <h3 class="card__title">GTA 6 Has 39 Million Players. Your Dashboard Cannot Watch Them All.</h3>
-          <p>39 million players hit PS5 in four days and every server dashboard stayed green. Observability at that scale is not collecting more telemetry: one SLI per journey, no high-cardinality labels, deliberate sampling, honest percentiles, burn-rate paging, and AI that correlates while humans own the action.</p>
-          <p><a href="https://www.linkedin.com/pulse/gta-6-has-39-million-players-your-dashboard-cannot-watch-claudino-hjh4e/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/what-gta-6s-39-million-players-teach-about-observability-at-scale-c6816914eb8e" target="_blank" rel="noopener">Medium ↗</a> · Dec 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">🚨</span>
-          <h3 class="card__title">AIOps Incident Response for LLM Systems: From Silent Failure to Closed Loop</h3>
-          <p>LLM incidents rarely fail fast — they answer wrong, quietly. A practical incident-response playbook for AI systems: trace-first triage, turning incidents into eval cases, AI-assisted investigations with human accountability, and executable runbooks.</p>
-          <p><a href="https://www.linkedin.com/pulse/aiops-incident-response-llm-systems-from-silent-failure-claudino-koa0f/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/aiops-incident-response-for-llm-systems-from-silent-failure-to-closed-loop-95953d3d89d4" target="_blank" rel="noopener">Medium ↗</a> · Dec 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">📦</span>
-          <h3 class="card__title">GTA 6 Streams a City Without Loading Screens. Your Feature Store Should Too.</h3>
-          <p>GTA 6 hides a huge city behind predictive streaming. The same pattern keeps a feature store from serving yesterday's data: predict from events, cache hot, set TTL by freshness SLO, and degrade gracefully when the guess is wrong.</p>
-          <p><a href="https://www.linkedin.com/pulse/gta-6-streams-city-without-loading-screens-your-feature-claudino-3aknf/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/what-gta-6s-predictive-streaming-teaches-about-feature-prefetching-90fd1ffa0610" target="_blank" rel="noopener">Medium ↗</a> · Nov 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">⚙️</span>
-          <h3 class="card__title">GTA 6 Is CPU-Bound. Your Services Are Too (And Nobody Profiles Them).</h3>
-          <p>Digital Foundry watched GTA 6 fall from 30 fps into the 20s when NPCs reacted to a gunshot. That is a scheduler problem, and the same queue hides in most services. Separate critical work from background work, bound the queue, and measure run-queue latency.</p>
-          <p><a href="https://www.linkedin.com/pulse/gta-6-cpu-bound-your-services-too-nobody-profiles-them-andr%25C3%25A9-claudino-y4wqf/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/why-gta-6-is-cpu-bound-and-what-it-teaches-us-about-task-scheduling-ec408e787ca4" target="_blank" rel="noopener">Medium ↗</a> · Nov 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">⏱️</span>
-          <h3 class="card__title">GTA 6 Just Shipped a 180ms Latency Lesson for Engineers</h3>
-          <p>Digital Foundry measured roughly 180 ms between a button press and the response on screen. That is not a rendering problem, it is an end-to-end latency problem — and it is the same one your checkout API has. From the six hops that make up the number to p99 versus the average, latency budgets in milliseconds, and drawing your own gateway-to-client path with one span per hop.</p>
-          <p><a href="https://www.linkedin.com/pulse/gta-6-just-shipped-180ms-latency-lesson-engineers-andr%25C3%25A9-claudino-ogy8f/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/gta-6-just-shipped-a-180ms-latency-lesson-for-engineers-ee880c352bbe" target="_blank" rel="noopener">Medium ↗</a> · Nov 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">🎮</span>
-          <h3 class="card__title">GTA 6 Is CPU-Bound. LLMs Are GPU-Bound. Both Are Wrong About Inference.</h3>
-          <p>A game that sold US$ 3.79B on day one runs at 30 FPS because its CPU — not its GPU — ran out of time. The same mistake happens in ML teams buying bigger GPUs for memory-bound decode. From frame budgets and NPC queues to rooflines, KV-cache math and arithmetic intensity: how to choose hardware by the bottleneck you measured, not the one you imagined.</p>
-          <p><a href="https://www.linkedin.com/pulse/gta-6-cpu-bound-llms-gpu-bound-both-wrong-inference-andr%25C3%25A9-claudino-nu4wf/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/gta-6-cpus-and-gpus-why-training-needs-a-gpu-but-inference-often-doesnt-c11fb24df0af" target="_blank" rel="noopener">Medium ↗</a> · Nov 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">🌊</span>
-          <h3 class="card__title">Real-Time Feature Engineering in a Lakehouse: Consistency, Freshness and Cost</h3>
-          <p>Train/serve skew is the silent bug of real-time ML: the offline model that scored well and the online one that meets customers are two different models. The fix is consistency engineering — event time versus processing time, watermarks, one definition materialized twice, streaming ingest into the lakehouse through a broker, feature freshness as a cost dial, and feature stores that serve, version and trace every value.</p>
-          <p><a href="https://www.linkedin.com/pulse/real-time-feature-engineering-lakehouse-consistency-cost-claudino-g9ekf/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/real-time-feature-engineering-in-a-lakehouse-consistency-freshness-and-cost-1110dad36878" target="_blank" rel="noopener">Medium ↗</a> · Nov 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">🎚️</span>
-          <h3 class="card__title">Kubernetes GPU Autoscaling: Getting the Right Accelerator at the Right Time</h3>
-          <p>GPUs are expensive, scarce, slow to provision and stateful, so GPU autoscaling is a stack, not a controller: HPA/VPA, KEDA on queue depth, the node provisioner, scale-to-zero with a warm pool for tail latency, spot plus checkpointing, MIG and time-slicing, gang scheduling and quotas, and utilization as an SLO.</p>
-          <p><a href="https://www.linkedin.com/pulse/kubernetes-gpu-autoscaling-getting-right-accelerator-time-claudino-qoyhf/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/kubernetes-gpu-autoscaling-getting-the-right-accelerator-at-the-right-time-d8cdebc71f02" target="_blank" rel="noopener">Medium ↗</a> · Nov 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">🎛️</span>
-          <h3 class="card__title">Small Language Models: Fine-Tuning the Work That Never Needed a Frontier Model</h3>
-          <p>Most production LLM traffic is narrow: classification, extraction, summarization, routing. Why specialists win on cost and latency, how to draw a task boundary, the data work that decides whether fine-tuning pays off, LoRA/PEFT loops, evals beyond loss, and serving plus routing.</p>
-          <p><a href="https://www.linkedin.com/pulse/small-language-models-fine-tuning-work-never-needed-model-claudino-ippqf/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/small-language-models-fine-tuning-the-work-that-never-needed-a-frontier-model-d374a1609376" target="_blank" rel="noopener">Medium ↗</a> · Nov 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">🔎</span>
-          <h3 class="card__title">RAG in Production: Retrieval Is Data Engineering, Not a Prompt Trick</h3>
-          <p>The answer can never be better than the retrieval that fed it. Golden sets and Recall@K, structure-aware chunking, reranking, grounding and citation checks, retrieval evals that gate deploys, plus the freshness and permissions nobody wants to own.</p>
-          <p><a href="https://www.linkedin.com/pulse/rag-production-retrieval-data-engineering-prompt-trick-andr%C3%A9-claudino-bujwf/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/rag-in-production-retrieval-is-data-engineering-not-a-prompt-trick-d07c3defe223" target="_blank" rel="noopener">Medium ↗</a> · Nov 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">🔀</span>
-          <h3 class="card__title">Typed LLM Routing in Rust: Cut Cost Without Cutting Quality</h3>
-          <p>Treat LLM routing as a typed classification problem instead of an LLM call: one forward pass through a small classifier in Rust, a typed label, and escalation only when confidence is low.</p>
-          <p><a href="https://www.linkedin.com/pulse/typed-llm-routing-rust-cut-cost-without-cutting-quality-claudino-q4iof/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/typed-llm-routing-in-rust-cut-cost-without-cutting-quality-2045ee92dab4" target="_blank" rel="noopener">Medium ↗</a> · Nov 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">⚡</span>
-          <h3 class="card__title">Rust ONNX Zero-Copy Inference: Shipping Models Without the C/C++ Tax</h3>
-          <p>How to run ONNX models in Rust with a typed IR and zero-copy paths: no FFI boundary, no C/C++ dependency, predictable latency. A practical guide to the modern Rust inference stack.</p>
-          <p><a href="https://www.linkedin.com/pulse/rust-onnx-zero-copy-inference-shipping-models-without-andr%C3%A9-claudino-xszef/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/rust-onnx-zero-copy-inference-shipping-models-without-the-c-c-tax-04642dabdbd4" target="_blank" rel="noopener">Medium ↗</a> · Nov 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">🔁</span>
-          <h3 class="card__title">Continuous Training ML: Keeping Models Fresh Without Shipping Regressions</h3>
-          <p>Models decay from launch day. Schedule, event and drift triggers, the four gated stages from data to promotion, and how to retrain routinely without turning every deploy into a gamble.</p>
-          <p><a href="https://www.linkedin.com/pulse/continuous-training-ml-keeping-models-fresh-without-andr%C3%A9-claudino-two0f/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/continuous-training-ml-keeping-models-fresh-without-shipping-regressions-abab3241f01b" target="_blank" rel="noopener">Medium ↗</a> · Nov 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">🗂️</span>
-          <h3 class="card__title">Model Registry &amp; Lineage: The Control Plane for Shipping Models</h3>
-          <p>Versioning and aliases, lineage from dataset to endpoint, promotion gates and retirement. The control plane that makes every model decision reversible and every incident explainable.</p>
-          <p><a href="https://www.linkedin.com/pulse/model-registry-lineage-control-plane-shipping-models-andr%C3%A9-claudino-liwef/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/model-registry-lineage-the-control-plane-for-shipping-models-4fe692e5a862" target="_blank" rel="noopener">Medium ↗</a> · Oct 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">💰</span>
-          <h3 class="card__title">ML Cost Optimization: The FinOps Levers That Actually Move the Bill</h3>
-          <p>Model right-sizing, serving-path optimization, elastic infrastructure and cost governance. Every lever traced to a source or to first-person production experience.</p>
-          <p><a href="https://www.linkedin.com/pulse/ml-cost-optimization-finops-levers-actually-move-bill-andr%C3%A9-claudino-vvfdf/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/ml-cost-optimization-the-finops-levers-that-actually-move-the-bill-3b1b7f122809" target="_blank" rel="noopener">Medium ↗</a> · Oct 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">🤖</span>
-          <h3 class="card__title">AIOps Observability: Making AI Systems Explain Themselves in Production</h3>
-          <p>Tracing agents end to end with OpenTelemetry, monitoring quality, drift and cost, and closing the feedback loop from traces to evals to deploys.</p>
-          <p><a href="https://www.linkedin.com/pulse/aiops-observability-making-ai-systems-explain-andr%C3%A9-claudino-injif/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/aiops-observability-making-ai-systems-explain-themselves-in-production-0816c95ab546" target="_blank" rel="noopener">Medium ↗</a> · Oct 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">🛠️</span>
-          <h3 class="card__title">Kubernetes ML Platform: Orchestration Patterns That Keep the Bill Down</h3>
-          <p>Platform patterns for ML workloads on Kubernetes: capacity classes, autoscaling, spot and scheduling choices that hold the line on spend.</p>
-          <p><a href="https://www.linkedin.com/pulse/kubernetes-ml-platform-orchestration-patterns-keep-bill-claudino-1er3c/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/kubernetes-ml-platform-orchestration-patterns-that-keep-the-bill-down-06b24d283556" target="_blank" rel="noopener">Medium ↗</a> · Oct 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">🧪</span>
-          <h3 class="card__title">LLM Agents in Production: Evals, Cost, and the Failure Modes Nobody Demos</h3>
-          <p>What separates an agent demo from an agent product: eval suites, per-task cost budgets, and the failure modes that only appear under real traffic.</p>
-          <p><a href="https://www.linkedin.com/pulse/llm-agents-production-evals-cost-failure-modes-nobody-andr%C3%A9-claudino-l5xvf/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/llm-agents-in-production-evals-cost-and-the-failure-modes-nobody-demos-bf0d2db10366" target="_blank" rel="noopener">Medium ↗</a> · Oct 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">🦀</span>
-          <h3 class="card__title">Rust for Machine Learning: Why It's Time (and Where It Wins)</h3>
-          <p>Where Rust pays off in ML systems: hot-path feature pipelines, data engine throughput and memory-bound workloads, with benchmark charts.</p>
-          <p><a href="https://www.linkedin.com/pulse/rust-machine-learning-why-its-time-where-wins-andr%C3%A9-claudino-swbxf/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/rust-for-machine-learning-why-its-time-and-where-it-wins-660bb779c3fe" target="_blank" rel="noopener">Medium ↗</a> · Oct 2026</p>
-        </article>
-        <article class="card">
-          <span class="card__icon">📦</span>
-          <h3 class="card__title">The MLOps Production Checklist: What an MLOps Engineer Actually Ships</h3>
-          <p>A field checklist for reproducibility, CI/CT/CD, model registries and lineage, serving, monitoring, retraining and cost. The ownership map for a model that ships.</p>
-          <p><a href="https://www.linkedin.com/pulse/mlops-production-checklist-what-engineer-actually-ships-claudino-6htaf/" target="_blank" rel="noopener">LinkedIn Pulse ↗</a> · <a href="https://medium.com/@andrelgcclaudino/the-mlops-production-checklist-what-an-mlops-engineer-actually-ships-8375fa683577" target="_blank" rel="noopener">Medium ↗</a> · Oct 2026</p>
-        </article>
-      </div>
-    </section>
 
     <!-- ================= EDUCATION ================= -->
     <section class="section reveal" id="education" aria-labelledby="education-title">
@@ -2432,7 +1353,7 @@ flowchart LR
 
   <footer class="footer">
     <div class="container footer__inner">
-      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-04a</span></span>
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
       <span class="footer__links">
         <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
@@ -2455,342 +1376,7 @@ flowchart LR
     </div>
   </div>
 
-  <script>
-    /* Cookie consent (Consent Mode v2) + lightweight engagement tracking. */
-    (function () {
-      "use strict";
-
-      var KEY = "ac-consent";
-      var banner = document.getElementById("consent");
-
-      function read() {
-        try { return localStorage.getItem(KEY); } catch (e) { return null; }
-      }
-
-      function store(value) {
-        try { localStorage.setItem(KEY, value); } catch (e) {}
-      }
-
-      function apply(value) {
-        if (typeof window.gtag === "function") {
-          window.gtag("consent", "update", {
-            ad_storage: value,
-            ad_user_data: value,
-            ad_personalization: value,
-            analytics_storage: value
-          });
-        }
-        if (value === "granted" && typeof window.loadAnalytics === "function") {
-          window.loadAnalytics();
-        }
-      }
-
-      function hide() {
-        if (!banner) return;
-        banner.classList.add("is-hiding");
-        window.setTimeout(function () { banner.hidden = true; }, 250);
-      }
-
-      if (banner) {
-        banner.addEventListener("click", function (event) {
-          var btn = event.target.closest("[data-consent]");
-          if (!btn) return;
-          var value = btn.getAttribute("data-consent");
-          store(value);
-          apply(value);
-          hide();
-          if (typeof window.gtag === "function") {
-            window.gtag("event", "consent_choice", { choice: value });
-          }
-        });
-
-        if (read() === null) {
-          window.setTimeout(function () { banner.hidden = false; }, 1200);
-        }
-      }
-
-      /* Outbound + engagement events for Google Analytics. */
-      document.addEventListener("click", function (event) {
-        var link = event.target.closest && event.target.closest("a[href]");
-        if (!link || typeof window.gtag !== "function") return;
-
-        var href = link.getAttribute("href") || "";
-        if (/^mailto:/i.test(href)) {
-          window.gtag("event", "contact_click", { method: "email" });
-          return;
-        }
-        if (href.indexOf("http") !== 0) return;
-
-        var url;
-        try { url = new URL(href); } catch (e) { return; }
-        if (url.hostname === window.location.hostname) return;
-
-        var inArticles = !!link.closest("#articles");
-        var payload = {
-          link_domain: url.hostname,
-          link_url: url.href,
-          link_text: (link.textContent || "").trim().slice(0, 80)
-        };
-        var card = link.closest("article");
-        if (card) {
-          var title = card.querySelector(".card__title");
-          if (title) payload.article_title = title.textContent.trim();
-        }
-        window.gtag("event", inArticles ? "article_click" : "click_outbound", payload);
-      }, true);
-    })();
-  </script>
-
-  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
   <script src="assets/vendor/mermaid.min.js"></script>
-  <script>
-/* André Claudino — profile page interactions:
-   theme toggle, mobile nav, scroll reveal, animated counters, skill bars,
-   Mermaid rendering (re-rendered on theme change) and active-nav highlight. */
-(function () {
-  "use strict";
-
-  var root = document.documentElement;
-  var STORAGE_KEY = "ac-theme";
-
-  /* ---------- Theme ---------- */
-  function preferredTheme() {
-    try {
-      var stored = window.localStorage.getItem(STORAGE_KEY);
-      if (stored === "light" || stored === "dark") return stored;
-    } catch (e) {
-      /* storage unavailable */
-    }
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-
-  function applyTheme(theme) {
-    root.setAttribute("data-theme", theme);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, theme);
-    } catch (e) {
-      /* storage unavailable */
-    }
-    var button = document.getElementById("theme-toggle");
-    if (button) {
-      button.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
-      button.setAttribute("title", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
-    }
-    if (window.mermaid && typeof window.renderMermaid === "function") {
-      window.renderMermaid();
-    }
-  }
-
-  applyTheme(preferredTheme());
-
-  document.addEventListener("DOMContentLoaded", function () {
-    var toggle = document.getElementById("theme-toggle");
-    if (toggle) {
-      toggle.addEventListener("click", function () {
-        applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
-      });
-    }
-
-    /* ---------- Mobile nav ---------- */
-    var navToggle = document.getElementById("nav-toggle");
-    var nav = document.getElementById("nav");
-    if (navToggle && nav) {
-      navToggle.addEventListener("click", function () {
-        var open = nav.classList.toggle("is-open");
-        navToggle.setAttribute("aria-expanded", open ? "true" : "false");
-      });
-      nav.querySelectorAll("a").forEach(function (link) {
-        link.addEventListener("click", function () {
-          nav.classList.remove("is-open");
-          navToggle.setAttribute("aria-expanded", "false");
-        });
-      });
-    }
-
-    /* ---------- Scroll reveal ---------- */
-    var reveals = document.querySelectorAll(".reveal");
-    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    function animateCount(element) {
-      var target = parseFloat(element.getAttribute("data-target")) || 0;
-      var prefix = element.getAttribute("data-prefix") || "";
-      var suffix = element.getAttribute("data-suffix") || "";
-      var decimals = parseInt(element.getAttribute("data-decimals") || "0", 10);
-      if (reduceMotion) {
-        element.textContent = prefix + target.toFixed(decimals) + suffix;
-        return;
-      }
-      var start = null;
-      function step(timestamp) {
-        if (!start) start = timestamp;
-        var progress = Math.min((timestamp - start) / 1100, 1);
-        var eased = 1 - Math.pow(1 - progress, 3);
-        element.textContent = prefix + (target * eased).toFixed(decimals) + suffix;
-        if (progress < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    }
-
-    function fillBar(bar) {
-      var value = bar.getAttribute("data-value") || "0";
-      requestAnimationFrame(function () {
-        bar.style.width = value + "%";
-      });
-    }
-
-    if ("IntersectionObserver" in window && !reduceMotion) {
-      var observer = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (!entry.isIntersecting) return;
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-            entry.target.querySelectorAll(".js-count").forEach(animateCount);
-            entry.target.querySelectorAll(".skillbar__fill").forEach(fillBar);
-          });
-        },
-        { threshold: 0.12 }
-      );
-      reveals.forEach(function (element) {
-        observer.observe(element);
-      });
-    } else {
-      reveals.forEach(function (element) {
-        element.classList.add("is-visible");
-      });
-      document.querySelectorAll(".js-count").forEach(animateCount);
-      document.querySelectorAll(".skillbar__fill").forEach(fillBar);
-    }
-
-    /* ---------- Active nav link ---------- */
-    var sections = Array.prototype.slice.call(document.querySelectorAll("section[id]"));
-    var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav__link[href^="#"]'));
-    if (sections.length && navLinks.length && "IntersectionObserver" in window) {
-      var spy = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (!entry.isIntersecting) return;
-            var id = entry.target.getAttribute("id");
-            navLinks.forEach(function (link) {
-              link.classList.toggle("is-active", link.getAttribute("href") === "#" + id);
-            });
-          });
-        },
-        { rootMargin: "-45% 0px -50% 0px" }
-      );
-      sections.forEach(function (section) {
-        spy.observe(section);
-      });
-    }
-  });
-
-  /* ---------- Mermaid ---------- */
-  var diagramSources = [];
-
-  function captureDiagrams() {
-    document.querySelectorAll("pre.mermaid").forEach(function (node) {
-      diagramSources.push({ node: node, source: node.textContent.trim() });
-    });
-  }
-
-  function mermaidVariables() {
-    var dark = root.getAttribute("data-theme") === "dark";
-    return dark
-      ? {
-          background: "#151519",
-          primaryColor: "#2e1a4d",
-          primaryTextColor: "#ede9fe",
-          primaryBorderColor: "#7c3aed",
-          lineColor: "#71717a",
-          secondaryColor: "#14263f",
-          secondaryTextColor: "#dbeafe",
-          secondaryBorderColor: "#3b82f6",
-          tertiaryColor: "#0f2e26",
-          tertiaryTextColor: "#d1fae5",
-          tertiaryBorderColor: "#10b981",
-          fontSize: "15px",
-          fontFamily: "Inter, system-ui, sans-serif"
-        }
-      : {
-          background: "#ffffff",
-          primaryColor: "#ede9fe",
-          primaryTextColor: "#3b0764",
-          primaryBorderColor: "#7c3aed",
-          lineColor: "#a1a1aa",
-          secondaryColor: "#dbeafe",
-          secondaryTextColor: "#0c4a6e",
-          secondaryBorderColor: "#3b82f6",
-          tertiaryColor: "#d1fae5",
-          tertiaryTextColor: "#064e3b",
-          tertiaryBorderColor: "#10b981",
-          fontSize: "15px",
-          fontFamily: "Inter, system-ui, sans-serif"
-        };
-  }
-
-  window.renderMermaid = function () {
-    if (!window.mermaid) return;
-    window.mermaid.initialize({
-      startOnLoad: false,
-      securityLevel: "loose",
-      theme: "base",
-      themeVariables: mermaidVariables(),
-      flowchart: { curve: "basis", htmlLabels: false },
-      sequence: { useMaxWidth: true },
-      state: { useMaxWidth: true },
-      er: { useMaxWidth: true }
-    });
-    diagramSources.forEach(function (entry) {
-      entry.node.removeAttribute("data-processed");
-      entry.node.innerHTML = entry.source;
-    });
-    try {
-      window.mermaid.run({ nodes: diagramSources.map(function (e) { return e.node; }) });
-    } catch (e) {
-      /* leave sources visible as text if rendering fails */
-    }
-  };
-
-  function bootMermaid() {
-    captureDiagrams();
-    function start() {
-      if (window.mermaid) {
-        window.renderMermaid();
-        return;
-      }
-      // Mermaid may still be loading. Wait briefly; if it never arrives, hide
-      // the raw source so no code block is shown.
-      var tries = 0;
-      var timer = setInterval(function () {
-        if (window.mermaid) {
-          clearInterval(timer);
-          window.renderMermaid();
-          return;
-        }
-        if (++tries > 40) {
-          clearInterval(timer);
-          document.querySelectorAll("pre.mermaid").forEach(function (node) {
-            node.style.display = "none";
-          });
-        }
-      }, 250);
-    }
-    // Wait for web fonts first: Mermaid measures label widths with the actual
-    // font, so the node boxes fit the text instead of overflowing.
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(start);
-    } else {
-      start();
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootMermaid);
-  } else {
-    bootMermaid();
-  }
-})();
-
-  </script>
+  <script src="/assets/site.js" defer></script>
 </body>
 </html>

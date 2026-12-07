@@ -1,20 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url>
-    <loc>https://andreclaudino.com/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-    <image:image>
-      <image:loc>https://andreclaudino.com/assets/og-image.png</image:loc>
-      <image:title>André Claudino — AI/ML, backend and MLOps engineer</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://andreclaudino.com/privacy.html</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.2</priority>
-  </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://andreclaudino.com/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/resume/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/privacy.html</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/gta6-ml-serving-slms/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/gta6-aiops-observability-at-scale/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/aiops-llm-incident-response/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/gta6-cpu-bottleneck-scheduling/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/gta6-predictive-streaming/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/finops-gpu-cost-optimization/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/gta6-180ms-latency/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/gta6-cpu-vs-gpu-llm-inference/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/infra-realtime-features-lakehouse/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/infra-kubernetes-gpu-autoscaling/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/genai-slm-fine-tuning/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/genai-rag-in-production/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/rust-typed-llm-routing/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/rust-onnx-zero-copy-inference/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/mlops-continuous-training/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/ml-cost-optimization-finops/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/mlops-model-registry-lineage/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/aiops-observability/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/kubernetes-ml-platform/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/llm-agents-in-production/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/rust-for-machine-learning/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://andreclaudino.com/articles/mlops-production-checklist/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq></url>
 </urlset>

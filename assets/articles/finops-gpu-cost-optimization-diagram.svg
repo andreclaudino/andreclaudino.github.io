@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<rect width="1200" height="760" fill="#100B1F"/>
+<text x="60" y="80" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="800" fill="#FFF9E8">How this breaks down</text>
+<text x="60" y="120" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="21" font-weight="400" fill="#C9BFA6">GPU Cost Optimization: Getting More Work Out of Every Accelerator</text>
+<line x1="70" y1="195" x2="70" y2="635" stroke="#F5C542" stroke-width="4" opacity="0.45"/>
+<rect x="96" y="166" width="1010" height="58" rx="14" fill="#F5C542" opacity="0.20"/>
+<text x="126" y="203" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="25" font-weight="700" fill="#FFF9E8">You don't have a GPU price problem. You have a utilization problem.</text>
+<circle cx="70" cy="195" r="17" fill="#F5C542"/>
+<text x="70" y="201" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#100B1F" text-anchor="middle">→</text>
+<rect x="96" y="236" width="1010" height="50" rx="14" fill="#F5C542" opacity="0.11"/>
+<text x="126" y="268" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#FFF9E8">1. Utilization is the metric that pays</text>
+<circle cx="70" cy="261" r="17" fill="#F5C542"/>
+<text x="70" y="267" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#100B1F" text-anchor="middle">1</text>
+<rect x="96" y="298" width="1010" height="50" rx="14" fill="#F5C542" opacity="0.20"/>
+<text x="126" y="330" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#FFF9E8">2. Right-size the accelerator, don't buy the peak</text>
+<circle cx="70" cy="323" r="17" fill="#F5C542"/>
+<text x="70" y="329" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#100B1F" text-anchor="middle">2</text>
+<rect x="96" y="360" width="1010" height="50" rx="14" fill="#F5C542" opacity="0.11"/>
+<text x="126" y="392" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#FFF9E8">3. Make GPUs preemptible, then make it safe</text>
+<circle cx="70" cy="385" r="17" fill="#F5C542"/>
+<text x="70" y="391" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#100B1F" text-anchor="middle">3</text>
+<rect x="96" y="422" width="1010" height="50" rx="14" fill="#F5C542" opacity="0.20"/>
+<text x="126" y="454" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#FFF9E8">4. Serve less: batching, quantization, routing, SLMs</text>
+<circle cx="70" cy="447" r="17" fill="#F5C542"/>
+<text x="70" y="453" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#100B1F" text-anchor="middle">4</text>
+<rect x="96" y="484" width="1010" height="50" rx="14" fill="#F5C542" opacity="0.11"/>
+<text x="126" y="516" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#FFF9E8">5. Share the fleet: scheduling and multi-tenancy</text>
+<circle cx="70" cy="509" r="17" fill="#F5C542"/>
+<text x="70" y="515" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#100B1F" text-anchor="middle">5</text>
+<rect x="96" y="546" width="1010" height="50" rx="14" fill="#F5C542" opacity="0.20"/>
+<text x="126" y="578" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#FFF9E8">6. Measure GPU cost like a first-class SLO</text>
+<circle cx="70" cy="571" r="17" fill="#F5C542"/>
+<text x="70" y="577" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#100B1F" text-anchor="middle">6</text>
+<rect x="96" y="608" width="1010" height="54" rx="14" fill="#7C5CFF" opacity="0.28"/>
+<text x="126" y="643" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#FFF9E8">Payoff: attribute the bill, then optimize continuously</text>
+<circle cx="70" cy="635" r="17" fill="#7C5CFF"/>
+<text x="70" y="641" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#100B1F" text-anchor="middle">★</text>
+</svg>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The MLOps Production Checklist: What an MLOps Engineer Actually Ships</title>
+  <meta name="description" content="A field checklist for reproducibility, CI/CT/CD, model registries and lineage, serving, monitoring, retraining and cost. The ownership map for a model that ships." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/mlops-production-checklist/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="The MLOps Production Checklist: What an MLOps Engineer Actually Ships" />
+  <meta property="og:description" content="A field checklist for reproducibility, CI/CT/CD, model registries and lineage, serving, monitoring, retraining and cost. The ownership map for a model that ships." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/mlops-production-checklist/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "The MLOps Production Checklist: What an MLOps Engineer Actually Ships",
+    "description": "A field checklist for the MLOps engineer \u2014 reproducibility, CI/CT/CD, model registries and lineage, serving, monitoring, retraining and cost. What decides whether a model becomes a product or a notebook that rots.",
+    "image": "https://andreclaudino.com/assets/articles/mlops-production-checklist-cover.png",
+    "datePublished": "2026-10-12",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/mlops-production-checklist/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>MLOps</span></nav>
+      <header class="article__head">
+        <span class="pill">MLOps</span>
+        <h1 class="article__title">The MLOps Production Checklist: What an MLOps Engineer Actually Ships</h1>
+        <p class="article__lead">A field checklist for the MLOps engineer — reproducibility, CI/CT/CD, model registries and lineage, serving, monitoring, retraining and cost. What decides whether a model becomes a product or a notebook that rots.</p>
+        <p class="article__meta">12 Oct 2026 · 6 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/mlops-production-checklist-what-engineer-actually-ships-claudino-6htaf/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/the-mlops-production-checklist-what-an-mlops-engineer-actually-ships-8375fa683577" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/mlops-production-checklist-cover.png" alt="The MLOps Production Checklist: What an MLOps Engineer Actually Ships" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<figure>
+<img src="/assets/articles/mlops-production-checklist-diagram.png" alt="How this breaks down" />
+<figcaption aria-hidden="true">How this breaks down</figcaption>
+</figure>
+<h2 id="a-model-in-a-notebook-costs-nothing-and-earns-nothing.">A model in a notebook costs nothing and earns nothing.</h2>
+<p>There is a specific moment when a model stops being science and starts being infrastructure: the first time real traffic depends on it. Everything before that moment is experimentation; everything after it is operations. Most teams are excellent at the first half and quietly lose the second — not because the model is wrong, but because nobody owns reproducibility, promotion, monitoring and rollback.</p>
+<p>That owner is the <strong>MLOps engineer</strong>, and this is the checklist I use to decide whether a model is actually ready to ship.</p>
+<h2 id="the-mlops-engineer-is-a-systems-engineer-for-ml">The MLOps engineer is a systems engineer for ML</h2>
+<p>An MLOps engineer is an operations professional who bridges data scientists, developers and IT operations across the whole model lifecycle — pipelines, deployment, monitoring and automated retraining (Coursera, 2026). It is a systems role, not a modeling role, and the market prices it accordingly: median total pay for an MLOps engineer in the US was <strong>US$ 161,000</strong> (Coursera, 2026).</p>
+<p>What separates it from generic DevOps is that ML adds a third pipeline. Classic software has CI and CD. ML systems need <strong>CI</strong> (validate code, data and models), <strong>CD</strong> (deploy the <em>training pipeline</em> and the serving service) and <strong>CT — continuous training</strong> (retrain on new data) (Google Cloud, 2020–2021).</p>
+<figure>
+<img src="/assets/articles/mlops-production-checklist-diagram.png" alt="The MLOps loop — build once, retrain forever" />
+<figcaption aria-hidden="true">The MLOps loop — build once, retrain forever</figcaption>
+</figure>
+<h2 id="reproducibility-a-model-is-code-data-config">1. Reproducibility: a model is (code, data, config)</h2>
+<p>A model artifact is a point in a three-dimensional space. If you version only the code, you cannot reproduce the model — you can only guess at it.</p>
+<ul>
+<li>Version data, not just code. A feature-table snapshot or dataset hash belongs next to the commit.</li>
+<li>Pin the config. Hyperparameters, seeds and split ratios are part of the artifact.</li>
+<li>Fix reproducible splits. A seeded 80/10/10 train/validation/test split keeps metrics comparable across runs (MLflow, 2026).</li>
+<li>Make training a pipeline, not a person running cells. Orchestrate it (Argo Workflows, Kubeflow Pipelines, Airflow) so the same input always produces the same run.</li>
+</ul>
+<p>If you cannot answer “which data and which commit produced this exact artifact?”, you do not have MLOps yet — you have archaeology.</p>
+<h2 id="cictcd-three-pipelines-not-one">2. CI/CT/CD: three pipelines, not one</h2>
+<p>Google’s MLOps framing is useful because it names the maturity ladder explicitly:</p>
+<ul>
+<li><strong>Level 0 — manual.</strong> Scripts run by hand; releases are rare and risky.</li>
+<li><strong>Level 1 — automated training (CT).</strong> The ML pipeline runs on new data; this is where continuous training begins (Google Cloud, 2020–2021).</li>
+<li><strong>Level 2 — automated CI/CD.</strong> The <em>pipeline itself</em> is built, tested and deployed through CI/CD, so pipeline changes ship as safely as code.</li>
+</ul>
+<p>The automation is only half the story. The other half is <strong>gates</strong>: automation without gating is just faster failure (MLflow, 2026).</p>
+<ul>
+<li><strong>Data validation gate</strong> — schema, distributions and null rates, before training.</li>
+<li><strong>Model evaluation gate</strong> — candidate vs. current production champion on a held-out set.</li>
+<li><strong>Promotion gate</strong> — a human or policy decision, with the eval report attached.</li>
+</ul>
+<h2 id="the-model-registry-is-the-control-plane">3. The model registry is the control plane</h2>
+<p>A registry is not a folder of files. It is the system of record for the question “what is in production, and why?”</p>
+<ul>
+<li><strong>Version</strong> every model, with the training run linked to it.</li>
+<li><strong>Alias</strong> mutable pointers — a <code>champion</code> alias that serving reads, and a <code>challenger</code> alias for the candidate (MLflow, 2026).</li>
+<li><strong>Record lineage:</strong> dataset → training run → model version → serving endpoint (MLflow, 2026). That graph is what makes an audit, or a rollback, a lookup instead of a hunt.</li>
+<li><strong>Gate promotion</strong> on evidence: attach the evaluation artifacts to the version before it can be promoted (MLflow, 2026).</li>
+</ul>
+<p>The registry is also where retirement lives. Set a deprecation target at registration, not when the model is already dead weight (MLflow, 2026).</p>
+<h2 id="serving-that-matches-the-use-case">4. Serving that matches the use case</h2>
+<p>The serving pattern is an architectural decision that should be made before the model is trained, not after:</p>
+<ul>
+<li><strong>Batch</strong> for analytics and reporting.</li>
+<li><strong>Real-time</strong> for recommendations and fraud — the latency budget comes first.</li>
+<li><strong>Streaming</strong> for event-driven features.</li>
+</ul>
+<p>Then optimize the path. ONNX and quantization shrink footprint and latency; moving hot paths to native code removes interpreter overhead. On an NLP inference service I rebuilt, that combination took response time from roughly <strong>10 minutes to about 10 milliseconds</strong> — a design change, not a GPU upgrade (first-person).</p>
+<h2 id="monitoring-beyond-accuracy">5. Monitoring beyond accuracy</h2>
+<p>Accuracy on last month’s test set tells you nothing about tomorrow. Production monitoring has to watch at least four things at once:</p>
+<ul>
+<li><strong>Data drift</strong> and <strong>concept drift</strong>.</li>
+<li><strong>Feature quality</strong> and input validation.</li>
+<li><strong>Latency, throughput and error rate</strong> as first-class SLOs.</li>
+<li><strong>Cost</strong>, per model and per endpoint.</li>
+</ul>
+<p>Add a feedback loop so ground truth arrives over time; without it you are optimizing blind.</p>
+<h2 id="retraining-you-can-trust">6. Retraining you can trust</h2>
+<p>Continuous training is what keeps the model from going stale — and staleness is not a theoretical risk. In non-stationary domains, failing to update models degrades downstream quality, and many production pipelines retrain on hourly or daily cadences (Baylor et al., TFX, 2019). Google’s guidance is blunt: ideally, train and deploy daily (Google for Developers, 2026).</p>
+<p>But retraining without validation is how you ship regressions. The validation pipeline compares the candidate against the production model and only promotes when it is not worse (Google for Developers, 2026). Keep rollback to a previous version measured in minutes, not a rebuild.</p>
+<h2 id="cost-is-a-success-criterion">7. Cost is a success criterion</h2>
+<p>Infrastructure cost belongs in the model’s definition of done. On production ML platforms I built, the unglamorous levers did the work: autoscaling and spot instances cut cloud spend by roughly <strong>56%</strong>, and a cluster redesign via dynamic scaling cut infra cost by about <strong>87%</strong> (first-person). A recommender I scaled absorbed peaks of roughly <strong>10M requests/minute</strong> — throughput came from architecture, not from bigger instances (first-person).</p>
+<p>Treat cost, latency and quality as a single objective. Optimizing one in isolation is how you get a cheap model that is quietly wrong.</p>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>A model is <code>(code, data, config)</code>; version all three or you cannot reproduce it.</li>
+<li>CI/CT/CD is three pipelines — and gates are what make automation safe.</li>
+<li>The model registry is the control plane: version, lineage, aliases, promotion, retirement.</li>
+<li>Monitoring must cover drift, feature quality, latency and cost — not just accuracy.</li>
+<li>Retraining without a validation gate is how you ship regressions.</li>
+<li>Cost, latency and quality are one objective, not three.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Coursera — <em>MLOps Engineer: Roles, Skills, and Career Path</em>, 2026 (role scope; median US total pay US$ 161,000).</li>
+<li>Google Cloud — <em>MLOps: Continuous delivery and automation pipelines in machine learning</em>, 2020–2021 (MLOps levels 0/1/2; CI/CD/CT definitions).</li>
+<li>Google for Developers — <em>ML pipelines</em>, 2026 (daily training/deployment best practice; validation pipeline compares candidate to production model).</li>
+<li>MLflow — <em>MLOps Pipeline Automation Best Practices</em>, 2026 (data validation and model evaluation gates; seeded 80/10/10 splits).</li>
+<li>MLflow — <em>AI Model Registry Management Checklist</em>, 2026 (lineage graph, aliases, promotion approvals, deprecation targets).</li>
+<li>Baylor et al. — <em>Continuous Training for Production ML in the TFX Platform</em>, USENIX OPML, 2019 (non-stationary data; hourly/daily retraining cadence).</li>
+<li>First-person production experience: NLP inference ~10 min → ~10 ms; ~87% infra cost reduction; ~56% cloud cost reduction; recommender peaks ~10M req/min.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/k8s-maestro">k8s-maestro</a> · <a href="https://crates.io/crates/k8s-maestro">crates.io</a> — type-safe Kubernetes workflows, the orchestration layer under §2; <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a> · <a href="https://crates.io/crates/serde-onnx">crates.io</a> — serde-first ONNX IR for the serving path in §4; <a href="https://github.com/neurono-ml/sciencekit">sciencekit</a> · <a href="https://neurono-ml.github.io/sciencekit/">docs site</a> — scikit-learn reimplemented in Rust.</li>
+<li><strong>Product:</strong> <a href="https://indie-sync.pages.dev/">IndieSync</a> — AI-assisted audiobook/podcast production.</li>
+<li><a href="/articles/mlops-model-registry-lineage/">Model Registry &amp; Lineage: the Control Plane for Shipping Models</a></li>
+<li><a href="/articles/mlops-continuous-training/">Continuous Training ML: Keeping Models Fresh Without Shipping Regressions</a></li>
+<li><a href="/articles/ml-cost-optimization-finops/">FinOps for ML: Cutting Inference and Infrastructure Costs</a></li>
+<li><a href="/articles/kubernetes-ml-platform/">Building a Kubernetes ML Platform</a></li>
+<li><a href="/articles/aiops-observability/">AIOps Observability for ML Systems</a></li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/rust-for-machine-learning/"><span>Newer</span><strong>Rust for Machine Learning: Why It&#x27;s Time (and Where It Wins)</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

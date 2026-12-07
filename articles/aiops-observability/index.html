@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AIOps Observability: Making AI Systems Explain Themselves in Production</title>
+  <meta name="description" content="Tracing agents end to end with OpenTelemetry, monitoring quality, drift and cost, and closing the feedback loop from traces to evals to deploys." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/aiops-observability/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="AIOps Observability: Making AI Systems Explain Themselves in Production" />
+  <meta property="og:description" content="Tracing agents end to end with OpenTelemetry, monitoring quality, drift and cost, and closing the feedback loop from traces to evals to deploys." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/aiops-observability/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "AIOps Observability: Making AI Systems Explain Themselves in Production",
+    "description": "How to observe AI systems in production \u2014 tracing agents end-to-end with OpenTelemetry, monitoring quality, drift and cost, closing the feedback loop, and using AI for operations only where the signal is reliable.",
+    "image": "https://andreclaudino.com/assets/articles/aiops-observability-cover.png",
+    "datePublished": "2026-10-27",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/aiops-observability/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>AIOps</span></nav>
+      <header class="article__head">
+        <span class="pill">AIOps</span>
+        <h1 class="article__title">AIOps Observability: Making AI Systems Explain Themselves in Production</h1>
+        <p class="article__lead">How to observe AI systems in production — tracing agents end-to-end with OpenTelemetry, monitoring quality, drift and cost, closing the feedback loop, and using AI for operations only where the signal is reliable.</p>
+        <p class="article__meta">27 Oct 2026 · 4 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/aiops-observability-making-ai-systems-explain-andr%C3%A9-claudino-injif/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/aiops-observability-making-ai-systems-explain-themselves-in-production-0816c95ab546" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/aiops-observability-cover.png" alt="AIOps Observability: Making AI Systems Explain Themselves in Production" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<figure>
+<img src="/assets/articles/aiops-observability-diagram.png" alt="How this breaks down" />
+<figcaption aria-hidden="true">How this breaks down</figcaption>
+</figure>
+<h2 id="the-gap-is-it-up-is-not-is-it-right">The gap: “is it up?” is not “is it right?”</h2>
+<p>Traditional monitoring asks whether a service is reachable and fast. AI systems fail in a different way. A model can return 200 OK, in milliseconds, with total confidence — and be wrong. Accuracy drifts, features rot, cost climbs, and every dashboard stays green.</p>
+<p>You cannot debug a non-deterministic system from logs that only capture the final output. AIOps observability starts from that uncomfortable fact: <strong>for AI systems, correctness is a runtime signal, not just a build-time test.</strong></p>
+<h2 id="trace-everything-end-to-end">1. Trace everything end to end</h2>
+<p>A trace is the only artifact that explains <em>why</em> an answer happened. Instrument with OpenTelemetry so that every step becomes a span with inputs and outputs:</p>
+<ul>
+<li>Model invocations (model, tier, tokens, latency, cost).</li>
+<li>Tool calls and their results — the agent’s blast radius.</li>
+<li>Retrieval steps: what was fetched, ranked, and passed as grounding context.</li>
+<li>Retries, escalations, and stopped steps. An agent that retried three times is not a success.</li>
+</ul>
+<p>Braintrust’s 2026 observability guidance makes the pipeline explicit: <strong>traces become eval cases, and eval cases gate the next deployment.</strong> Traces are not just a debugging tool; they are the raw material of quality.</p>
+<h2 id="monitor-quality-drift-and-cost-not-just-uptime">2. Monitor quality, drift, and cost — not just uptime</h2>
+<p>Uptime tells you the service is alive. It says nothing about whether it is still useful.</p>
+<ul>
+<li><strong>Data and concept drift.</strong> Watch feature distributions and prediction quality over time, not only at release. The world moves; a frozen model does not.</li>
+<li><strong>Eval scores tracked continuously.</strong> Anthropic’s 2026 framing defines an eval as a <strong>task, a trial, a grader, and the transcript/trace</strong> — which means eval scores are a time series you should alert on, not a one-time report.</li>
+<li><strong>Cost per request / per task.</strong> Cost is an observability signal. A sudden rise often means a routing regression or a retry storm, long before anyone reads the invoice.</li>
+<li><strong>Input-side alarms.</strong> Alert on the <em>inputs</em> — malformed prompts, out-of-range features, unfamiliar tool arguments — because outputs can look fine while the inputs are degrading.</li>
+</ul>
+<h2 id="close-the-feedback-loop">3. Close the feedback loop</h2>
+<p>Observability that only reports is a museum. Observability that improves the system is a loop.</p>
+<ul>
+<li>Capture <strong>ground truth and user feedback</strong> and route it back into the golden set. MLflow’s 2026 guide suggests starting with <strong>50–200 curated examples</strong> and treating the dataset as a <em>living asset</em> — every production failure becomes a new case.</li>
+<li>Turn incidents and near-misses into <strong>regression tests</strong> so the same failure cannot ship twice.</li>
+<li>Feed drift and quality signals into <strong>retraining and eval</strong> triggers.</li>
+</ul>
+<p>Without a loop, quality decays invisibly. The signal exists; the question is whether it changes anything.</p>
+<h2 id="use-ai-for-operations-where-the-signal-is-reliable">4. Use AI for operations — where the signal is reliable</h2>
+<p>The “Ops” in AIOps is real, but it is not “AI everywhere.” Apply automation where the signal is trustworthy and the cost of a wrong action is low:</p>
+<ul>
+<li><strong>Anomaly detection</strong> across heterogeneous platforms — but evaluate simple rule-based approaches first. For low-rate anomalies, a good rule beats an undertrained model.</li>
+<li><strong>AI-assisted incident response.</strong> Summarize alert storms, surface relevant runbooks, and draft probable root-cause paths for a human to confirm. The model proposes; the engineer decides.</li>
+<li><strong>Codify team knowledge into validation agents.</strong> Shift-left testing agents embedded in CI/CD accelerate verification loops — engineering that captures knowledge instead of losing it to attrition. <a href="https://github.com/neurono-ml/cucumber-openspec">cucumber-openspec</a> turns behavior specs into executable Gherkin, a concrete way to make that knowledge checkable.</li>
+</ul>
+<h2 id="a-pragmatic-stance">5. A pragmatic stance</h2>
+<p>Start with traces and evals; add AI-driven automation only where the signal is reliable and the action is reversible. The goal is not “AI for everything” — it is <strong>fewer blind spots and faster, safer operations.</strong></p>
+<p>In my own work the pattern held: the wins came from instrumenting first (what actually failed, and where), then automating the boring, verifiable parts. Automation on top of an unmeasured system just makes wrong decisions faster.</p>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li><strong>Trace every step</strong> — model, tool, retrieval — or you cannot explain a system that does not behave.</li>
+<li><strong>Monitor quality, drift, and cost</strong>, not just uptime; eval scores belong in a time series.</li>
+<li><strong>Close the loop</strong>: production signals must feed evals and retraining (start with 50–200 golden cases, MLflow 2026).</li>
+<li><strong>Use AI for ops</strong> where the signal is reliable, and keep humans accountable for ambiguity.</li>
+<li>Observability is the input to automation — measure first, automate second.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Braintrust — <em>Agent Observability: complete guide</em>, 2026 (traces → eval cases → deploy gate).</li>
+<li>Anthropic — agent evaluation guidance (task / trial / grader / trace), 2026.</li>
+<li>MLflow — <em>Integrating Evaluation into AI Workflows</em>, 2026 (golden datasets: start 50–200; living asset).</li>
+<li>Own production experience (company-agnostic): instrument first, then automate the verifiable parts; codify knowledge into shift-left validation.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/typed-lm">typed-lm</a> — typed LLM routing in Rust (a runtime signal worth tracing); <a href="https://github.com/neurono-ml/k8s-maestro">k8s-maestro</a> · <a href="https://crates.io/crates/k8s-maestro">crates.io</a> — type-safe Kubernetes workflows; <a href="https://github.com/neurono-ml/kind-testcontainers-skill">kind-testcontainers-skill</a> — local Kubernetes testing for shift-left validation; <a href="https://github.com/neurono-ml/cucumber-openspec">cucumber-openspec</a> — OpenSpec → executable Gherkin.</li>
+<li><a href="/articles/aiops-llm-incident-response/">AIOps and LLM Incident Response</a></li>
+<li><a href="/articles/llm-agents-in-production/">LLM Agents in Production: Evals, Cost, and the Failure Modes Nobody Demos</a></li>
+<li><a href="/articles/mlops-production-checklist/">The MLOps Production Checklist</a></li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/mlops-model-registry-lineage/"><span>Newer</span><strong>Model Registry &amp; Lineage: The Control Plane for Shipping Models</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/kubernetes-ml-platform/"><span>Older</span><strong>Kubernetes ML Platform: Orchestration Patterns That Keep the Bill Down</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

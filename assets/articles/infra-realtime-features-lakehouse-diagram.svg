@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<rect width="1200" height="760" fill="#1A0B2E"/>
+<text x="60" y="80" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="800" fill="#FFF1F7">How this breaks down</text>
+<text x="60" y="120" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="21" font-weight="400" fill="#C9A9C4">Real-Time Feature Engineering in a Lakehouse: Consistency, Freshness and Cost</text>
+<line x1="70" y1="195" x2="70" y2="697" stroke="#FF4D9D" stroke-width="4" opacity="0.45"/>
+<rect x="96" y="166" width="1010" height="58" rx="14" fill="#FF4D9D" opacity="0.20"/>
+<text x="126" y="203" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="25" font-weight="700" fill="#FFF1F7">Your model is only as good as the features it sees at inference</text>
+<circle cx="70" cy="195" r="17" fill="#FF4D9D"/>
+<text x="70" y="201" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#1A0B2E" text-anchor="middle">→</text>
+<rect x="96" y="236" width="1010" height="50" rx="14" fill="#FF4D9D" opacity="0.11"/>
+<text x="126" y="268" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#FFF1F7">1. Train/serve skew is the silent bug</text>
+<circle cx="70" cy="261" r="17" fill="#FF4D9D"/>
+<text x="70" y="267" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#1A0B2E" text-anchor="middle">1</text>
+<rect x="96" y="298" width="1010" height="50" rx="14" fill="#FF4D9D" opacity="0.20"/>
+<text x="126" y="330" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#FFF1F7">2. Event time is not processing time</text>
+<circle cx="70" cy="323" r="17" fill="#FF4D9D"/>
+<text x="70" y="329" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#1A0B2E" text-anchor="middle">2</text>
+<rect x="96" y="360" width="1010" height="50" rx="14" fill="#FF4D9D" opacity="0.11"/>
+<text x="126" y="392" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#FFF1F7">3. Stream ingest into the lakehouse</text>
+<circle cx="70" cy="385" r="17" fill="#FF4D9D"/>
+<text x="70" y="391" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#1A0B2E" text-anchor="middle">3</text>
+<rect x="96" y="422" width="1010" height="50" rx="14" fill="#FF4D9D" opacity="0.20"/>
+<text x="126" y="454" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#FFF1F7">4. Make one definition run in two places</text>
+<circle cx="70" cy="447" r="17" fill="#FF4D9D"/>
+<text x="70" y="453" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#1A0B2E" text-anchor="middle">4</text>
+<rect x="96" y="484" width="1010" height="50" rx="14" fill="#FF4D9D" opacity="0.11"/>
+<text x="126" y="516" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#FFF1F7">5. Freshness is a cost dial</text>
+<circle cx="70" cy="509" r="17" fill="#FF4D9D"/>
+<text x="70" y="515" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#1A0B2E" text-anchor="middle">5</text>
+<rect x="96" y="546" width="1010" height="50" rx="14" fill="#FF4D9D" opacity="0.20"/>
+<text x="126" y="578" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#FFF1F7">6. Serve features at real-time scale</text>
+<circle cx="70" cy="571" r="17" fill="#FF4D9D"/>
+<text x="70" y="577" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#1A0B2E" text-anchor="middle">6</text>
+<rect x="96" y="608" width="1010" height="50" rx="14" fill="#FF4D9D" opacity="0.11"/>
+<text x="126" y="640" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#FFF1F7">7. Govern features like products</text>
+<circle cx="70" cy="633" r="17" fill="#FF4D9D"/>
+<text x="70" y="639" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#1A0B2E" text-anchor="middle">7</text>
+<rect x="96" y="670" width="1010" height="54" rx="14" fill="#FF4D9D" opacity="0.28"/>
+<text x="126" y="705" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#FFF1F7">Payoff: one definition, two materializations, freshness on a budget</text>
+<circle cx="70" cy="697" r="17" fill="#FF4D9D"/>
+<text x="70" y="703" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#1A0B2E" text-anchor="middle">★</text>
+</svg>

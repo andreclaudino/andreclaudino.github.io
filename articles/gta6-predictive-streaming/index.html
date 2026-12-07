@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GTA 6 Streams a City Without Loading Screens. Your Feature Store Should Too.</title>
+  <meta name="description" content="GTA 6 hides a huge city behind predictive streaming. The same pattern keeps a feature store from serving yesterday&#x27;s data: predict from events, cache hot, set TTL by freshness SLO, and degrade gracefully when the guess is wrong." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/gta6-predictive-streaming/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="GTA 6 Streams a City Without Loading Screens. Your Feature Store Should Too." />
+  <meta property="og:description" content="GTA 6 hides a huge city behind predictive streaming. The same pattern keeps a feature store from serving yesterday&#x27;s data: predict from events, cache hot, set TTL by freshness SLO, and degrade gracefully when the guess is wrong." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/gta6-predictive-streaming/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "GTA 6 Streams a City Without Loading Screens. Your Feature Store Should Too.",
+    "description": "GTA 6 hides an enormous city behind predictive streaming. The same pattern keeps a feature store from serving yesterday's data to a real-time model: predict, cache hot, degrade gracefully.",
+    "image": "https://andreclaudino.com/assets/articles/gta6-predictive-streaming-cover.png",
+    "datePublished": "2026-11-30",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/gta6-predictive-streaming/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>GTA 6</span></nav>
+      <header class="article__head">
+        <span class="pill">GTA 6</span>
+        <h1 class="article__title">GTA 6 Streams a City Without Loading Screens. Your Feature Store Should Too.</h1>
+        <p class="article__lead">GTA 6 hides an enormous city behind predictive streaming. The same pattern keeps a feature store from serving yesterday&#x27;s data to a real-time model: predict, cache hot, degrade gracefully.</p>
+        <p class="article__meta">30 Nov 2026 · 6 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/gta-6-streams-city-without-loading-screens-your-feature-claudino-3aknf/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/what-gta-6s-predictive-streaming-teaches-about-feature-prefetching-90fd1ffa0610" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/gta6-predictive-streaming-cover.png" alt="GTA 6 Streams a City Without Loading Screens. Your Feature Store Should Too." loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<h2 id="a-city-with-39-million-players-and-no-loading-screen">A city with 39 million players and no loading screen</h2>
+<p>By 24 November 2026, Sony reported <strong>more than 39 million unique players</strong> on PS5 in the first four days of GTA 6. Rockstar says the game needs <strong>up to 212 GB</strong> of free storage, depending on the device (Rockstar, via GameRant, November 2026).</p>
+<p>That is a lot of bytes. But the number is not the interesting part. The interesting part is that you can drive through Vice City at speed, turn a corner, and the world is simply <em>there</em>. No elevator. No black screen. No corridor while the engine loads the next district.</p>
+<p>A 212 GB world cannot be resident in memory. Something has to decide what is needed before the player asks for it. That “something” is the same problem a real-time ML system solves every time a request arrives and a feature is missing.</p>
+<h2 id="the-density-problem">The density problem</h2>
+<p>Open-world games have a scaling problem: as the world grows, rendering, physics, pathfinding and memory all grow faster than storage bandwidth. A third-party architecture analysis published on <strong>4 July 2026</strong> describes the leap from GTA 5’s Los Santos to GTA 6’s Vice City as an order-of-magnitude increase in density, and lists streaming bandwidth, draw calls, physics, AI pathfinding and memory management as the pressure points (andrew-blog.dev, 04/07/2026).</p>
+<p>Treat that as <strong>analysis, not a Rockstar statement</strong>. What matters here is the shape of the problem, and the shape is familiar to anyone who has watched a feature table grow.</p>
+<p><strong>Apply it:</strong> your feature store has the same curve. More entities, more events, more features per entity, more models reading them. Storage and network bandwidth do not grow at the same rate. If every request fetches everything it might need, you will eventually pay for it at the p99.</p>
+<h2 id="predict-cache-degrade-as-an-architecture-idea">Predict, cache, degrade — as an architecture idea</h2>
+<p>The same analysis proposes a <em>possible</em> design for this: ML-based <strong>predictive caching</strong> of assets likely to be needed next, a <strong>hybrid local/cloud split</strong> where hot assets stay local, <strong>progressive loading</strong> from low to high detail, and compression plus prioritisation for anything coming over the network (andrew-blog.dev, 04/07/2026). To be explicit: this is one credible way to build such a system. It is not a description of what Rockstar shipped.</p>
+<p>The pattern is still useful. It has three steps:</p>
+<ol type="1">
+<li><strong>Predict</strong> what is likely to be needed in the next few hundred milliseconds.</li>
+<li><strong>Cache hot</strong> so the predicted path is served locally and instantly.</li>
+<li><strong>Degrade cold</strong> with a low-detail version first, then refine, rather than blocking.</li>
+</ol>
+<p>That is exactly how a well-behaved online feature path works. A mediocre one does something rather different: it waits for a query, discovers the value is missing, computes it on the spot, and makes the user pay for the surprise.</p>
+<h2 id="why-prediction-beats-brute-force">Why prediction beats brute force</h2>
+<p>The cheapest byte is the one you did not fetch. When the working set is measured in hundreds of gigabytes, “just load everything” is not an engineering strategy — it is a wish with a storage bill attached.</p>
+<p>Prediction changes the cost model. Instead of provisioning for the worst case at every request, you pay a small, continuous cost for being mostly right. A wrong guess wastes a cache write. A right guess removes a network round trip from the critical path. At 39 million players, even a small improvement in the hit rate is a very large amount of avoided work.</p>
+<p><strong>Apply it:</strong> the same argument applies to embedding lookups, user-profile features and any aggregate that is expensive to compute but cheap to store. Precompute it once, place it close to the model, and invalidate it deliberately instead of discovering staleness at request time.</p>
+<h2 id="apply-it-prefetch-features-not-regrets">Apply it: prefetch features, not regrets</h2>
+<figure>
+<img src="/assets/articles/gta6-predictive-streaming-diagram.png" alt="Predictive path: player position to hot cache, and user event to online feature store" />
+<figcaption aria-hidden="true">Predictive path: player position to hot cache, and user event to online feature store</figcaption>
+</figure>
+<p>Here is the translation from game engine to inference service:</p>
+<ul>
+<li><strong>Predictor:</strong> an event stream tells you what the user is doing. A session that just opened a product page is likely to need the price, stock and recommendation features next.</li>
+<li><strong>Hot tier:</strong> an online store or in-process cache holds those features with a short TTL. The model reads from here, not from a lakehouse table.</li>
+<li><strong>Cold tier:</strong> the lakehouse remains the source of truth for history and for training. It is not on the request path.</li>
+<li><strong>Progressive detail:</strong> serve a cheap feature first and refine if the model needs more, rather than blocking on a full join.</li>
+</ul>
+<p>Four rules keep this honest:</p>
+<ul>
+<li><strong>Point-in-time correctness:</strong> training must see the value as it was at event time, not as it is today. Without it, your offline metrics are fiction.</li>
+<li><strong>Online/offline parity:</strong> the same transformation code should produce both the cached value and the training value.</li>
+<li><strong>Warm from events, not from requests:</strong> populate the cache when the event arrives, so the request finds it already there.</li>
+<li><strong>TTL by freshness SLO:</strong> a price can tolerate seconds; a fraud signal usually cannot. Give each feature its own expiry instead of one global number.</li>
+</ul>
+<p>I wrote about the storage side of this in <a href="https://www.linkedin.com/pulse/real-time-feature-engineering-lakehouse-consistency-cost-claudino-g9ekf/">Real-time feature engineering in a lakehouse</a>: consistency, freshness and cost are a three-way negotiation, not a checkbox.</p>
+<h2 id="freshness-is-a-budget">Freshness is a budget</h2>
+<p>In a game, a low-detail asset that appears late is called pop-in. In ML, a stale feature is the same thing: the value is wrong for a few seconds or a few hours, the model does not know, and the decision looks confident anyway.</p>
+<p>The fix is unglamorous and effective:</p>
+<ul>
+<li>Define a <strong>maximum staleness</strong> per feature, in seconds.</li>
+<li>Measure the actual age at read time and expose it as a metric.</li>
+<li>Alert when the age exceeds the budget, not when the cache hits 100%.</li>
+<li>Write down which features are allowed to be older, and who approved it.</li>
+</ul>
+<p>There is a real trade-off. Shorter TTLs cost more reads and more compute. Longer TTLs are cheaper but quietly bias the model toward the past. The point of a budget is that somebody owns the decision, so it stops being an accident.</p>
+<h2 id="failure-modes-of-prediction">Failure modes of prediction</h2>
+<p>Prediction is not free, and it fails in specific ways:</p>
+<ul>
+<li><strong>Bad prediction:</strong> the cache fills with features nobody reads. That is wasted compute and wasted memory — a FinOps problem disguised as an ML problem.</li>
+<li><strong>Cold start:</strong> a new user or a new item has no history, so every lookup misses and latency spikes. Handle it with a default path, not with a longer timeout.</li>
+<li><strong>Cache stampede:</strong> many requests discover the same missing feature at once and all recompute it. Coalesce concurrent requests for the same key and let one winner fill the cache.</li>
+<li><strong>Thundering herd on expiry:</strong> if every key expires on the same schedule, you get a periodic load spike. Add jitter to TTLs.</li>
+</ul>
+<p>The mitigations are standard: probabilistic prefetch, request coalescing, hedged reads, and bounded fallbacks. None of them are glamorous. All of them are cheaper than a page at 3 a.m.</p>
+<h2 id="the-takeaway">The takeaway</h2>
+<p>Do not load the world. Predict the next 100 ms of it, cache that, and degrade gracefully when the prediction is wrong. GTA 6 makes the problem visible because the world is huge and the player is moving. Your feature store has the same problem; it is just hiding behind a dashboard that says “cache hit rate: 94%”.</p>
+<p>Which feature in your pipeline is most often stale — and does anyone actually know its maximum age? Comment with a real example, including the trade-off you chose. If this was useful, react, save it for your next design review, and share it with the person who owns your online store.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Sony, GTA VI player figures (39 million unique PS5 players, 19–22 November 2026), November 2026.</li>
+<li>Rockstar Games / GameRant, GTA 6 pre-load size up to 212 GB and 10 November pre-load date, November 2026.</li>
+<li>Rockstar Games, GTA VI Launch Gallery, 5 November 2026 (cover image credit).</li>
+<li>andrew-blog.dev, <em>Beyond the Hype: The Engineering Feat of GTA 6</em>, 4 July 2026 — third-party architecture <strong>analysis</strong>; predictive caching, hybrid streaming and progressive loading are presented as one possible design, not confirmed Rockstar features.</li>
+<li>Claudino, <em>Real-time feature engineering in a lakehouse</em>, 23 November 2026 (author’s prior article).</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li>infra-realtime-features-lakehouse — https://www.linkedin.com/pulse/real-time-feature-engineering-lakehouse-consistency-cost-claudino-g9ekf/</li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/gta6-cpu-bottleneck-scheduling/"><span>Newer</span><strong>GTA 6 Is CPU-Bound. Your Services Are Too (And Nobody Profiles Them).</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/finops-gpu-cost-optimization/"><span>Older</span><strong>GPU Cost Optimization: Getting More Work Out of Every Accelerator</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

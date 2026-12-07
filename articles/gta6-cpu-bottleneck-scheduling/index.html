@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GTA 6 Is CPU-Bound. Your Services Are Too (And Nobody Profiles Them).</title>
+  <meta name="description" content="Digital Foundry watched GTA 6 fall from 30 fps into the 20s when NPCs reacted to a gunshot. That is a scheduler problem, and the same queue hides in most services. Separate critical work from background work, bound the queue, and measure run-queue latency." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/gta6-cpu-bottleneck-scheduling/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="GTA 6 Is CPU-Bound. Your Services Are Too (And Nobody Profiles Them)." />
+  <meta property="og:description" content="Digital Foundry watched GTA 6 fall from 30 fps into the 20s when NPCs reacted to a gunshot. That is a scheduler problem, and the same queue hides in most services. Separate critical work from background work, bound the queue, and measure run-queue latency." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/gta6-cpu-bottleneck-scheduling/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "GTA 6 Is CPU-Bound. Your Services Are Too (And Nobody Profiles Them).",
+    "description": "GTA 6 drops into the 20s when NPCs react to a gunshot. The cause is scheduling, not graphics. The same bottleneck hides in most services: work that belongs on the critical path is queued behind work that does not.",
+    "image": "https://andreclaudino.com/assets/articles/gta6-cpu-bottleneck-scheduling-cover.png",
+    "datePublished": "2026-11-30",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/gta6-cpu-bottleneck-scheduling/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>GTA 6</span></nav>
+      <header class="article__head">
+        <span class="pill">GTA 6</span>
+        <h1 class="article__title">GTA 6 Is CPU-Bound. Your Services Are Too (And Nobody Profiles Them).</h1>
+        <p class="article__lead">GTA 6 drops into the 20s when NPCs react to a gunshot. The cause is scheduling, not graphics. The same bottleneck hides in most services: work that belongs on the critical path is queued behind work that does not.</p>
+        <p class="article__meta">30 Nov 2026 · 6 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/gta-6-cpu-bound-your-services-too-nobody-profiles-them-andr%25C3%25A9-claudino-y4wqf/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/why-gta-6-is-cpu-bound-and-what-it-teaches-us-about-task-scheduling-ec408e787ca4" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/gta6-cpu-bottleneck-scheduling-cover.png" alt="GTA 6 Is CPU-Bound. Your Services Are Too (And Nobody Profiles Them)." loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<h2 id="a-gunshot-in-an-airport-tells-you-everything">A gunshot in an airport tells you everything</h2>
+<p>Walk through the airport in GTA 6 on an Xbox Series X and the game holds <strong>30 fps</strong>. Fire a weapon into the air and dozens of NPCs switch into more advanced AI routines to flee. Digital Foundry’s Oliver Mackenzie watched the frame rate <strong>dive into the 20s and stay there</strong> (Digital Foundry, 20 November 2026, reported by TweakTown).</p>
+<p>The graphics did not get harder. The simulation did.</p>
+<p>That is a scheduler problem: a queue of work suddenly got longer, the work got more expensive, and the frame deadline did not move. Your API has the same problem. It is just less visible, because nobody is holding a controller.</p>
+<h2 id="the-airport-test">The airport test</h2>
+<p>Digital Foundry’s deep dive isolates the scenarios that push GTA 6 hardest. Exploding cars, high-speed traversal and streaming the world while driving all cause dips on every console, including the PS5 Pro, because the consoles use very similar <strong>Zen 2 CPUs</strong> from 2020. Lowering graphics settings eases the GPU side, but the CPU limits, in Mackenzie’s words, “can’t be removed without dramatically altering the game itself”. He is also doubtful that a future PC version will hold a perfectly consistent 60 fps on decent hardware, estimating that even <strong>200% of console performance</strong> would not be enough in the heaviest scenes (Digital Foundry, 20 November 2026).</p>
+<p>Two details make this a useful engineering story rather than gossip:</p>
+<ul>
+<li>The drop is <strong>triggered by an event</strong>, not by a gradual increase in load. One gunshot, then a step change in the amount of work.</li>
+<li>The drop <strong>stays</strong>. The queue does not drain quickly, so the system settles into a worse steady state instead of recovering.</li>
+</ul>
+<p><strong>Apply it:</strong> your p99 spike probably has an airport gunshot too — a retry storm, a cache expiry, a batch job that starts on the hour. Find the trigger before you tune the hardware.</p>
+<h2 id="cpu-bound-is-not-gpu-bound">CPU-bound is not GPU-bound</h2>
+<p>At 30 fps a frame has <strong>33.3 ms</strong>. At 40 fps it has <strong>25 ms</strong>. Rockstar chose 30 fps as a balance between visuals, simulation and responsiveness; moving to 40 fps means something has to leave the frame. Digital Foundry’s point is that the thing you would need to remove here is CPU work: NPC behaviour, physics, streaming decisions, not pixel shading.</p>
+<p>This is why “just buy a bigger GPU” or “scale to more pods” often fails. Those levers help when the bottleneck is parallelisable and I/O-bound. They do little for a lock convoy, a serialisation chokepoint or a queue where every request waits behind the same slow task.</p>
+<p><strong>Apply it:</strong> measure where time goes before you change capacity. A CPU percentage tells you the resource is busy. It does not tell you what it is busy <em>on</em>. Run-queue latency, lock contention, allocation rate and GC pauses are much better signals.</p>
+<h2 id="one-plausible-architecture-idea-clearly-labelled">One plausible architecture idea, clearly labelled</h2>
+<p>A third-party analysis published <strong>4 July 2026</strong> proposes that a modern RAGE engine could move physics and AI pathfinding onto <strong>asynchronous compute</strong>, and use <strong>ML-based NPC behaviour</strong> instead of hand-tuned behaviour trees (andrew-blog.dev, 04/07/2026). Separately, PSSR metadata reported on <strong>9 November 2026</strong> was read as suggesting a PS5 Pro “High CPU Frequency Mode” (TechPowerUp, 09/11/2026).</p>
+<p>Be precise about both: the first is <strong>one way to design such a system</strong>, not a confirmed Rockstar feature; the second is <strong>unconfirmed metadata analysis</strong>, not an announced mode. They are useful because they point at the same engineering move — take work off the critical path, or run it on a different resource entirely.</p>
+<p><strong>Apply it:</strong> the service equivalent is not “add ML”. It is “move the expensive thing off the request path”. Compute the recommendation when the event arrives, not when the user asks. Push the aggregate to a read model. Batch the work that does not need an answer now.</p>
+<h2 id="apply-it-schedule-by-criticality">Apply it: schedule by criticality</h2>
+<figure>
+<img src="/assets/articles/gta6-cpu-bottleneck-scheduling-diagram.png" alt="Two panels: stable 30 fps versus gunshot into the 20s, then the service payoff row" />
+<figcaption aria-hidden="true">Two panels: stable 30 fps versus gunshot into the 20s, then the service payoff row</figcaption>
+</figure>
+<p>When the NPC queue explodes, the game has one job: keep the frame deadline. Your service has the same job. The practical pattern:</p>
+<ul>
+<li><strong>Separate request-path work from background work.</strong> Different pools, different budgets, different alerts. A batch job must never share a thread pool with a user request.</li>
+<li><strong>Use priority queues deliberately.</strong> Pin latency-critical tasks and let background tasks yield. “Everything is high priority” means nothing is.</li>
+<li><strong>Avoid head-of-line blocking.</strong> One slow downstream call should not hold up twenty fast ones. Bulkheads and per-dependency pools make that failure local.</li>
+<li><strong>Consider work stealing.</strong> Idle workers should be able to take queued tasks from busy ones, but keep a reserved pool for the critical path so stealing cannot starve it.</li>
+<li><strong>Measure run-queue latency, not CPU %.</strong> A queue wait of 40 ms inside a 60 ms budget is the number that explains your p99.</li>
+</ul>
+<p>The uncomfortable question this raises: how much of your service’s CPU time is spent on work that the user is not waiting for? Most teams discover the answer is “more than we thought” — and that the two kinds of work share a single pool.</p>
+<h2 id="backpressure-is-a-feature">Backpressure is a feature</h2>
+<p>GTA 6 degrades gracefully when the NPC queue explodes: fewer full reactions, a lower simulation fidelity, the frame still arrives. That is a design decision, not an accident. It says: the frame deadline is more important than the richness of every individual reaction.</p>
+<p>Services need the same explicitness:</p>
+<ul>
+<li><strong>Bounded queues</strong> rather than unbounded buffers that turn latency into memory pressure.</li>
+<li><strong>Load shedding</strong> with a clear rule about what gets dropped first.</li>
+<li><strong>Deadlines</strong> propagated with the request, so downstream work expires instead of continuing.</li>
+<li><strong>Bulkheads</strong> so one noisy dependency cannot consume every worker.</li>
+</ul>
+<p>The trade-off is real. Shedding a request means a wrong answer or no answer. Letting the queue grow means every answer arrives too late. Pick deliberately, then document who made the call.</p>
+<h2 id="the-25-ms-question">The 25 ms question</h2>
+<p>If you had to cut your p99 from 33 ms to 25 ms, what would you delete? Not “optimise” — delete.</p>
+<p>A short checklist that usually finds the answer:</p>
+<ol type="1">
+<li><strong>Allocations</strong> on the hot path, and the GC pressure they create.</li>
+<li><strong>Locks</strong> and shared mutable state that serialise otherwise parallel work.</li>
+<li><strong>Synchronous I/O</strong> inside a request that could be prefetched or moved to a background task.</li>
+<li><strong>Serialisation</strong> of large payloads that the caller does not need.</li>
+<li><strong>Redundant validation</strong> repeated at every layer of the stack.</li>
+</ol>
+<p>Write the list down with a millisecond estimate next to each item. The point is not to be precise; it is to force the team to decide which eight milliseconds are worth removing.</p>
+<h2 id="the-takeaway">The takeaway</h2>
+<p>Profile the critical path before you buy bigger hardware. GTA 6 is not slow because the GPU is weak. It is slow in specific moments because a burst of CPU work lands in a queue with a fixed deadline. Your service behaves the same way, and the fix starts with knowing what is in the queue.</p>
+<p>What is your equivalent of the airport gunshot — the single event that turns a healthy p99 into a sustained bad one? Comment with the trigger and how you found it. If this was useful, react, save it for your next incident review, and share it with the person who owns your thread pools.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Digital Foundry (Oliver Mackenzie), GTA 6 CPU-limit deep dive, 20 November 2026; as reported by TweakTown, <em>GTA 6 hitting a consistent 60 FPS even with PC hardware is ‘doubtful’</em>, 20 November 2026 (airport gunshot test, 30 fps to 20s, Zen 2 CPUs, 200% performance estimate).</li>
+<li>Rockstar Games, GTA VI technical Q&amp;A via ixbt.games, 18 November 2026 (30 fps target and platform settings).</li>
+<li>andrew-blog.dev, <em>Beyond the Hype: The Engineering Feat of GTA 6</em>, 4 July 2026 — third-party architecture <strong>analysis</strong>; asynchronous compute and ML NPC behaviour are presented as one possible design, not confirmed Rockstar features.</li>
+<li>TechPowerUp, PSSR metadata analysis suggesting a PS5 Pro “High CPU Frequency Mode”, 9 November 2026 — <strong>unconfirmed</strong>.</li>
+<li>Rockstar Games, GTA VI Launch Gallery, 5 November 2026 (cover image credit).</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li>gta6-180ms-latency — https://www.linkedin.com/pulse/gta-6-just-shipped-180ms-latency-lesson-engineers-andr%25C3%25A9-claudino-ogy8f/</li>
+<li>infra-kubernetes-gpu-autoscaling — https://www.linkedin.com/pulse/kubernetes-gpu-autoscaling-getting-right-accelerator-time-claudino-qoyhf/</li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/aiops-llm-incident-response/"><span>Newer</span><strong>AIOps Incident Response for LLM Systems: From Silent Failure to Closed Loop</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/gta6-predictive-streaming/"><span>Older</span><strong>GTA 6 Streams a City Without Loading Screens. Your Feature Store Should Too.</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

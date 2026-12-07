@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<rect width="1200" height="760" fill="#FDF2F8"/>
+<text x="60" y="80" font-family="Inter, Arial, sans-serif" font-size="40" font-weight="800" fill="#4C0519" text-anchor="start">How this breaks down</text>
+<text x="60" y="120" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="normal" fill="#9D174D" text-anchor="start">LLM Agents in Production: Evals, Cost, and the Failure Modes Nobody</text>
+<text x="60" y="148" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="normal" fill="#9D174D" text-anchor="start">Demos</text>
+<defs><marker id="a" markerWidth="12" markerHeight="12" refX="9" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#9D174D"/></marker></defs>
+<rect x="90" y="190" width="1020" height="72" rx="16" fill="#EC4899" opacity="0.16"/>
+<text x="120" y="236" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#4C0519" text-anchor="start">A demo answers. Production fails — quietly.</text>
+<circle cx="66" cy="226" r="16" fill="#EC4899"/>
+<text x="66" y="235" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="middle">1</text>
+<line x1="600" y1="262" x2="600" y2="286" stroke="#9D174D" stroke-width="3" marker-end="url(#a)"/>
+<rect x="90" y="290" width="1020" height="72" rx="16" fill="#EC4899" opacity="0.1"/>
+<text x="120" y="336" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#4C0519" text-anchor="start">1. Evals before scale, not after</text>
+<circle cx="66" cy="326" r="16" fill="#EC4899"/>
+<text x="66" y="335" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="middle">2</text>
+<line x1="600" y1="362" x2="600" y2="386" stroke="#9D174D" stroke-width="3" marker-end="url(#a)"/>
+<rect x="90" y="390" width="1020" height="72" rx="16" fill="#EC4899" opacity="0.16"/>
+<text x="120" y="436" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#4C0519" text-anchor="start">2. Cost is an architecture decision</text>
+<circle cx="66" cy="426" r="16" fill="#EC4899"/>
+<text x="66" y="435" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="middle">3</text>
+<line x1="600" y1="462" x2="600" y2="486" stroke="#9D174D" stroke-width="3" marker-end="url(#a)"/>
+<rect x="90" y="490" width="1020" height="72" rx="16" fill="#EC4899" opacity="0.1"/>
+<text x="120" y="536" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#4C0519" text-anchor="start">3. Tools are the blast radius</text>
+<circle cx="66" cy="526" r="16" fill="#EC4899"/>
+<text x="66" y="535" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="middle">4</text>
+<line x1="600" y1="562" x2="600" y2="586" stroke="#9D174D" stroke-width="3" marker-end="url(#a)"/>
+<rect x="90" y="590" width="1020" height="72" rx="16" fill="#EC4899" opacity="0.16"/>
+<text x="120" y="636" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#4C0519" text-anchor="start">4. Observability for systems that don&#x27;t behave</text>
+<circle cx="66" cy="626" r="16" fill="#EC4899"/>
+<text x="66" y="635" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="middle">5</text>
+<line x1="600" y1="662" x2="600" y2="686" stroke="#9D174D" stroke-width="3" marker-end="url(#a)"/>
+<rect x="90" y="690" width="1020" height="72" rx="16" fill="#EC4899" opacity="0.1"/>
+<text x="120" y="736" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#4C0519" text-anchor="start">5. Human-in-the-loop where it counts</text>
+<circle cx="66" cy="726" r="16" fill="#EC4899"/>
+<text x="66" y="735" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="middle">6</text>
+</svg>

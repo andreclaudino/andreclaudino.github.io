@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<rect width="1200" height="760" fill="#FDF2F8"/>
+<text x="60" y="76" font-family="Inter, Arial, sans-serif" font-size="40" font-weight="800" fill="#4C0519" text-anchor="start">How this breaks down</text>
+<text x="60" y="116" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="normal" fill="#9D174D" text-anchor="start">Small Language Models: Fine-Tuning the Work That Never Needed a Frontier Model</text>
+<line x1="66" y1="195" x2="66" y2="697" stroke="#EC4899" stroke-width="4" opacity="0.5"/>
+<rect x="90" y="166" width="1020" height="58" rx="14" fill="#EC4899" opacity="0.16"/>
+<text x="120" y="204" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="700" fill="#4C0519" text-anchor="start">Using a frontier model for a narrow task is hiring a surgeon to cut bread.</text>
+<circle cx="66" cy="195" r="17" fill="#EC4899"/>
+<text x="66" y="201" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF" text-anchor="middle">→</text>
+<rect x="90" y="236" width="1020" height="50" rx="14" fill="#EC4899" opacity="0.09"/>
+<text x="120" y="269" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#4C0519" text-anchor="start">1. Why small models win in production</text>
+<circle cx="66" cy="261" r="17" fill="#EC4899"/>
+<text x="66" y="267" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="90" y="298" width="1020" height="50" rx="14" fill="#EC4899" opacity="0.16"/>
+<text x="120" y="331" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#4C0519" text-anchor="start">2. Choose a base model and draw a task boundary</text>
+<circle cx="66" cy="323" r="17" fill="#EC4899"/>
+<text x="66" y="329" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="90" y="360" width="1020" height="50" rx="14" fill="#EC4899" opacity="0.09"/>
+<text x="120" y="393" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#4C0519" text-anchor="start">3. The data is the hard part of fine-tuning</text>
+<circle cx="66" cy="385" r="17" fill="#EC4899"/>
+<text x="66" y="391" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="90" y="422" width="1020" height="50" rx="14" fill="#EC4899" opacity="0.16"/>
+<text x="120" y="455" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#4C0519" text-anchor="start">4. LoRA, PEFT and a training loop you can trust</text>
+<circle cx="66" cy="447" r="17" fill="#EC4899"/>
+<text x="66" y="453" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF" text-anchor="middle">4</text>
+<rect x="90" y="484" width="1020" height="50" rx="14" fill="#EC4899" opacity="0.09"/>
+<text x="120" y="517" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#4C0519" text-anchor="start">5. Evaluate the SLM — loss is not a product metric</text>
+<circle cx="66" cy="509" r="17" fill="#EC4899"/>
+<text x="66" y="515" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF" text-anchor="middle">5</text>
+<rect x="90" y="546" width="1020" height="50" rx="14" fill="#EC4899" opacity="0.16"/>
+<text x="120" y="579" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#4C0519" text-anchor="start">6. Serve it, then route by difficulty</text>
+<circle cx="66" cy="571" r="17" fill="#EC4899"/>
+<text x="66" y="577" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF" text-anchor="middle">6</text>
+<rect x="90" y="608" width="1020" height="50" rx="14" fill="#EC4899" opacity="0.09"/>
+<text x="120" y="641" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#4C0519" text-anchor="start">7. When not to fine-tune</text>
+<circle cx="66" cy="633" r="17" fill="#EC4899"/>
+<text x="66" y="639" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF" text-anchor="middle">7</text>
+<rect x="90" y="670" width="1020" height="54" rx="14" fill="#EC4899" opacity="0.20"/>
+<text x="120" y="705" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="700" fill="#4C0519" text-anchor="start">Payoff: match the model to the task, then prove it with your own numbers</text>
+<circle cx="66" cy="697" r="17" fill="#EC4899"/>
+<text x="66" y="703" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF" text-anchor="middle">★</text>
+</svg>

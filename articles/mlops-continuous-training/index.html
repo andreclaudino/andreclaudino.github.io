@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Continuous Training ML: Keeping Models Fresh Without Shipping Regressions</title>
+  <meta name="description" content="Models decay from launch day. Schedule, event and drift triggers, the four gated stages from data to promotion, and how to retrain routinely without turning every deploy into a gamble." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/mlops-continuous-training/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Continuous Training ML: Keeping Models Fresh Without Shipping Regressions" />
+  <meta property="og:description" content="Models decay from launch day. Schedule, event and drift triggers, the four gated stages from data to promotion, and how to retrain routinely without turning every deploy into a gamble." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/mlops-continuous-training/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Continuous Training ML: Keeping Models Fresh Without Shipping Regressions",
+    "description": "Continuous training is the third pipeline in MLOps \u2014 and the one most teams skip. Triggers, the CT pipeline, validation gates, freshness vs. cost, and how to retrain reliably without turning every deploy into a gamble.",
+    "image": "https://andreclaudino.com/assets/articles/mlops-continuous-training-cover.png",
+    "datePublished": "2026-11-03",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/mlops-continuous-training/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>MLOps</span></nav>
+      <header class="article__head">
+        <span class="pill">MLOps</span>
+        <h1 class="article__title">Continuous Training ML: Keeping Models Fresh Without Shipping Regressions</h1>
+        <p class="article__lead">Continuous training is the third pipeline in MLOps — and the one most teams skip. Triggers, the CT pipeline, validation gates, freshness vs. cost, and how to retrain reliably without turning every deploy into a gamble.</p>
+        <p class="article__meta">03 Nov 2026 · 5 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/continuous-training-ml-keeping-models-fresh-without-andr%C3%A9-claudino-two0f/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/continuous-training-ml-keeping-models-fresh-without-shipping-regressions-abab3241f01b" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/mlops-continuous-training-cover.png" alt="Continuous Training ML: Keeping Models Fresh Without Shipping Regressions" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<figure>
+<img src="/assets/articles/mlops-continuous-training-diagram.png" alt="How this breaks down" />
+<figcaption aria-hidden="true">How this breaks down</figcaption>
+</figure>
+<h2 id="a-model-is-not-finished-on-launch-day.-that-is-the-day-it-starts-decaying.">A model is not finished on launch day. That is the day it starts decaying.</h2>
+<p>Software ships and stays shipped. A model ships and immediately begins to rot: the world it learned from keeps moving while the weights stay frozen. The data drifts, the relationships shift, and accuracy slides — quietly, with no error log to tell you.</p>
+<p><strong>Continuous training (CT)</strong> is the discipline that answers this. It is the third pipeline ML systems need, alongside CI and CD (Google Cloud, 2020–2021) — and the one most teams still run by hand, if at all.</p>
+<h2 id="why-retraining-is-not-optional">Why retraining is not optional</h2>
+<p>Any ML task whose underlying data domain is non-stationary benefits from continuous training. Failing to update the model in a non-stationary setting degrades downstream quality (Baylor et al., TFX, 2019).</p>
+<p>The nuance is cadence. How often you retrain is a function of how fast your data moves:</p>
+<ul>
+<li>Many production pipelines at scale retrain on <strong>hourly or daily</strong> cadences (Baylor et al., TFX, 2019).</li>
+<li>Google’s guidance is to train and deploy <strong>daily</strong> as a best practice, so a fresh model is always in production (Google for Developers, 2026).</li>
+</ul>
+<p>The dangerous middle ground is the scheduled batch job that runs “every night” and calls it CT. If new data arrives just after the run, a scheduled 24-hour job can take more than one full interval to produce a fresh model — a gap that is unacceptable when freshness matters (Baylor et al., TFX, 2019).</p>
+<h2 id="triggers-schedule-event-or-drift">Triggers: schedule, event, or drift</h2>
+<p>CT starts with a trigger, and the choice shapes your cost and your freshness:</p>
+<ul>
+<li><strong>Schedule</strong> — simple and predictable, but blind to how fast data changes.</li>
+<li><strong>Event</strong> — new labeled data, or a new dataset version, fires the pipeline.</li>
+<li><strong>Drift/performance</strong> — a monitoring signal (drift or quality decay) fires retraining.</li>
+</ul>
+<p>The mature pattern is layered: a baseline schedule, plus event and drift triggers that retrain <em>earlier</em> than the schedule would. Monitoring is what closes the loop — the model’s predictive performance is watched specifically to decide when to invoke a new iteration (Google Cloud, 2020–2021).</p>
+<h2 id="the-ct-pipeline-end-to-end">The CT pipeline, end to end</h2>
+<p>CT is not “call <code>fit()</code> again.” A production-ready training pipeline is a sequence of gated stages:</p>
+<ol type="1">
+<li><strong>Data pipeline</strong> — produces training and test datasets from fresh data.</li>
+<li><strong>Training pipeline</strong> — trains on the new datasets.</li>
+<li><strong>Validation pipeline</strong> — compares the candidate against the production model on a held-out test set (Google for Developers, 2026).</li>
+<li><strong>Promotion</strong> — only deploys when the validation pipeline confirms the new model is not worse than production (Google for Developers, 2026).</li>
+</ol>
+<p>That last condition is the whole point. The default must be <em>no change unless proven better</em>.</p>
+<h2 id="gates-automation-without-gating-is-faster-failure">Gates: automation without gating is faster failure</h2>
+<p>Two gates carry most of the safety:</p>
+<ul>
+<li><strong>Data validation gate</strong> — runs before training; checks schema conformance, feature distributions and null rates, and fails the pipeline if data quality drops below thresholds (MLflow, 2026).</li>
+<li><strong>Model evaluation gate</strong> — compares the candidate against the current production champion on a held-out set (MLflow, 2026).</li>
+</ul>
+<p>Retraining without these gates is the single most reliable way to ship regressions at scale: every candidate is a shot in the dark, and nobody notices until a business metric bends. Rollback must also be first-class — promotion is a pointer change you can reverse, not an irreversible deploy.</p>
+<h2 id="freshness-vs.-cost-the-real-trade-off">Freshness vs. cost: the real trade-off</h2>
+<p>Continuous training costs money every time it runs, and freshness has diminishing returns. The engineering question is not “how often <em>can</em> we retrain?” but “how often <em>must</em> we?”</p>
+<ul>
+<li>Match cadence to data dynamism — the frequency depends on how fast the underlying data evolves (Baylor et al., TFX, 2019).</li>
+<li>Use drift as a signal, not a calendar. Retrain when the data actually moves.</li>
+<li>Gate on economics too: a retrain that improves a metric by a rounding error is not free.</li>
+</ul>
+<p>A useful default: schedule a slow baseline, let drift triggers drive urgency, and let the validation gate decide whether <em>any</em> candidate reaches users.</p>
+<h2 id="online-learning-vs.-batch-ct-choose-safety">Online learning vs. batch CT: choose safety</h2>
+<p>The most extreme form of freshness is online learning, where the model updates on every request — the serving model <em>is</em> the training model (Baylor et al., TFX, 2019). It is rarely the right first step. In practice, teams update models in batches specifically to preserve production safety by validating data and models before they go live (Baylor et al., TFX, 2019).</p>
+<p>Start with gated batch CT. Earn your way to lower latency between data and model.</p>
+<h2 id="operationalizing-ct">Operationalizing CT</h2>
+<p>Continuous training is a pipeline that never stops, so treat it like infrastructure:</p>
+<ul>
+<li><strong>Define the pipeline as code.</strong> Orchestrators (Argo Workflows, Kubeflow Pipelines, Airflow) make retraining reproducible instead of a cron job someone owns personally.</li>
+<li><strong>Version everything the run touches</strong> — code, data, config — so any candidate is reproducible. This is also what the model registry records: candidate vs. champion.</li>
+<li><strong>Make promotion a gate</strong> backed by the evaluation report, with an alias flip as the deploy.</li>
+<li><strong>Keep the feedback loop.</strong> Capture ground truth over time so monitoring and drift triggers are based on reality, not proxies.</li>
+</ul>
+<p>On a production ML platform I built, this combination did the same thing it does everywhere: it made retraining routine and reversible, so improvement stopped being a gamble (first-person). The point of CT is not to train more often — it is to <em>deploy fresh models without fear</em>.</p>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>Continuous training is the third MLOps pipeline, and models decay from launch day.</li>
+<li>Match cadence to data dynamism: hourly/daily for fast-moving domains; daily is a good default.</li>
+<li>Layer triggers — schedule plus event plus drift — so you retrain earlier than a calendar.</li>
+<li>Gate everything: data validation before training, candidate-vs-champion before promotion.</li>
+<li>Default to no change unless the candidate is proven no worse.</li>
+<li>Prefer gated batch CT over online learning; add safety before freshness.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Google Cloud — <em>MLOps: Continuous delivery and automation pipelines in machine learning</em>, 2020–2021 (CT as a distinct pipeline; monitoring invokes a new iteration).</li>
+<li>Google for Developers — <em>ML pipelines</em>, 2026 (data/training/validation pipelines; daily train-and-deploy best practice; promote only if candidate is not worse than production).</li>
+<li>Baylor et al. — <em>Continuous Training for Production ML in the TFX Platform</em>, USENIX OPML, 2019 (non-stationary data; hourly/daily cadences; scheduled 24h jobs can lag; batch vs. online learning).</li>
+<li>MLflow — <em>MLOps Pipeline Automation Best Practices</em>, 2026 (data validation gate; model evaluation gate against production champion).</li>
+<li>First-person production experience: operating gated, alias-based retraining on a production ML platform.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/k8s-maestro">k8s-maestro</a> · <a href="https://crates.io/crates/k8s-maestro">crates.io</a> — type-safe Kubernetes workflows for scheduling and gating CT pipelines; <a href="https://github.com/neurono-ml/cucumber-openspec">cucumber-openspec</a> — turning behavior specs into executable tests, useful for pipeline acceptance checks; <a href="https://github.com/neurono-ml/rabbitmq_streamer">rabbitmq_streamer</a> · <a href="https://crates.io/crates/rabbitmq_streamer">crates.io</a> — streaming ingestion for event-triggered retraining.</li>
+<li><a href="/articles/mlops-production-checklist/">The MLOps Production Checklist: What an MLOps Engineer Actually Ships</a></li>
+<li><a href="/articles/mlops-model-registry-lineage/">Model Registry &amp; Lineage: The Control Plane for Shipping Models</a></li>
+<li><a href="/articles/aiops-observability/">AIOps Observability for ML Systems</a></li>
+<li><a href="/articles/kubernetes-ml-platform/">Building a Kubernetes ML Platform</a></li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/rust-onnx-zero-copy-inference/"><span>Newer</span><strong>Rust ONNX Zero-Copy Inference: Shipping Models Without the C/C++ Tax</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/ml-cost-optimization-finops/"><span>Older</span><strong>ML Cost Optimization: The FinOps Levers That Actually Move the Bill</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

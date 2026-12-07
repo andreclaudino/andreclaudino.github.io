@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ML Cost Optimization: The FinOps Levers That Actually Move the Bill</title>
+  <meta name="description" content="Model right-sizing, serving-path optimization, elastic infrastructure and cost governance. Every lever traced to a source or to first-person production experience." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/ml-cost-optimization-finops/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ML Cost Optimization: The FinOps Levers That Actually Move the Bill" />
+  <meta property="og:description" content="Model right-sizing, serving-path optimization, elastic infrastructure and cost governance. Every lever traced to a source or to first-person production experience." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/ml-cost-optimization-finops/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "ML Cost Optimization: The FinOps Levers That Actually Move the Bill",
+    "description": "A practical FinOps guide for machine learning \u2014 model right-sizing, serving-path optimization, elastic infrastructure, proxy-level routing and cost governance. Every number traced to a source or to first-person production experience.",
+    "image": "https://andreclaudino.com/assets/articles/ml-cost-optimization-finops-cover.png",
+    "datePublished": "2026-10-29",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/ml-cost-optimization-finops/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>FinOps</span></nav>
+      <header class="article__head">
+        <span class="pill">FinOps</span>
+        <h1 class="article__title">ML Cost Optimization: The FinOps Levers That Actually Move the Bill</h1>
+        <p class="article__lead">A practical FinOps guide for machine learning — model right-sizing, serving-path optimization, elastic infrastructure, proxy-level routing and cost governance. Every number traced to a source or to first-person production experience.</p>
+        <p class="article__meta">29 Oct 2026 · 4 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/ml-cost-optimization-finops-levers-actually-move-bill-andr%C3%A9-claudino-vvfdf/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/ml-cost-optimization-the-finops-levers-that-actually-move-the-bill-3b1b7f122809" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/ml-cost-optimization-finops-cover.png" alt="ML Cost Optimization: The FinOps Levers That Actually Move the Bill" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<figure>
+<img src="/assets/articles/ml-cost-optimization-finops-diagram.png" alt="How this breaks down" />
+<figcaption aria-hidden="true">How this breaks down</figcaption>
+</figure>
+<h2 id="the-ml-bill-is-an-architecture-diagram-in-disguise">The ML bill is an architecture diagram in disguise</h2>
+<p>Most teams meet their ML cost problem on an invoice — a number with no owner and no diff. By then the decisions that caused it were made months earlier: a frontier model on a narrow task, always-on GPU nodes, training on the same cluster that serves traffic, no cache, no quota.</p>
+<p>FinOps for ML is not a finance exercise bolted on at month-end. It is a set of <strong>engineering decisions</strong> you make before the first request. The good news: the biggest levers are model choice, serving path, and elasticity — all in your control.</p>
+<h2 id="right-size-the-model-to-the-task">1. Right-size the model to the task</h2>
+<p>Using a frontier model for a narrow, repetitive task is the single most expensive habit in ML. Two moves change it:</p>
+<ul>
+<li><strong>Route by difficulty.</strong> Send easy requests to a small model and escalate only when the task needs it. Public routing benchmarks (RouteLLM, 2024–2026) report up to <strong>~85% cost reduction while retaining ~95% of GPT-4-level quality</strong> on selected model pairs.</li>
+<li><strong>Fine-tune domain SLMs.</strong> For high-volume, repetitive work, self-hosted small models are reported <strong>~90% cheaper</strong> than calling a frontier model (SLM industry reporting, 2026).</li>
+</ul>
+<p>The scale of the gap is worth stating plainly. An industry report estimates routing vs non-routing can differ by <strong>~$200k–$400k per month</strong> at volume (Inworld, 2026 — <em>report estimate</em>). That is not prompt tuning; that is the model tier you chose.</p>
+<p>On a GenAI analytics platform I built, domain SLMs plus intent routing cut analytics/LLM cost by <strong>~77%</strong> — the headline came from architecture, not from prompt golf.</p>
+<h2 id="optimize-the-serving-path">2. Optimize the serving path</h2>
+<p>Once the right model is chosen, the serving path decides the unit economics.</p>
+<ul>
+<li><strong>Quantize.</strong> FP8 / FP4 weights shrink the footprint and cut latency with minor quality loss — measure it with evals, don’t assume it.</li>
+<li><strong>Export to ONNX.</strong> A portable runtime removes heavy, memory-hungry serving stacks and makes the graph the contract. <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a> is a serde-first ONNX IR library for exactly this kind of tooling.</li>
+<li><strong>Rewrite the hot path.</strong> Moving a latency-critical inference service to Rust cut operating cost by <strong>~87%</strong> in my experience — less compute per request, fewer nodes to pay for.</li>
+<li><strong>Batch and cache.</strong> Batching raises accelerator utilization; response caching removes whole classes of repeated work at the price of a little freshness.</li>
+</ul>
+<h2 id="make-infrastructure-elastic">3. Make infrastructure elastic</h2>
+<p>Idle capacity is the quietest line item. Fixed GPU pools sized for a brief daily peak bill you around the clock.</p>
+<ul>
+<li><strong>Spot / preemptible + autoscaling</strong> delivered a <strong>~56% cloud cost reduction</strong> on a real data/ML platform I worked on — the trade-off is orchestration complexity, and it is worth it.</li>
+<li><strong>Cluster redesign with KEDA autoscaling and right-sized node groups</strong> contributed to an <strong>~87% infrastructure cost reduction</strong> on a high-volume platform: the same workloads, a fraction of the bill.</li>
+<li><strong>Separate training from serving.</strong> Training tolerates interruption; serving does not. Give them different instance classes and different scaling rules.</li>
+</ul>
+<h2 id="route-cache-and-gate-at-the-proxy">4. Route, cache, and gate at the proxy</h2>
+<p>A gateway in front of your models is where cost policy becomes real. It is also where security gets better, not worse:</p>
+<ul>
+<li>Per-team quotas and budgets turn an unbounded spend into a governed one.</li>
+<li>Semantic caching collapses near-duplicate requests to one upstream call.</li>
+<li>ACLs and model allow-lists cap the blast radius of a runaway client.</li>
+</ul>
+<p>The proxy is not overhead. It is the control plane for both cost and access.</p>
+<h2 id="measure-govern-and-gate-on-quality">5. Measure, govern, and gate on quality</h2>
+<p>Cost optimization without a quality gate is just degradation with a spreadsheet. FinOps is a practice, not a one-off cleanup:</p>
+<ul>
+<li><strong>Tag every resource</strong> by team, model, and workload so cost has an owner.</li>
+<li><strong>Track cost per request / per task</strong> as an SLO alongside latency and accuracy.</li>
+<li><strong>Gate changes on evals.</strong> If quality holds and cost drops, ship it. If quality drops, the saving is a loan, not a win.</li>
+</ul>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>The biggest ML cost levers are <strong>model choice, serving path, and elasticity</strong> — all engineering.</li>
+<li>Routing and domain SLMs are the largest single lever: up to ~85% (RouteLLM, 2024–2026) and ~90% (SLM industry, 2026) respectively, and ~77% on a platform I built.</li>
+<li>Quantization, ONNX and Rust make the serving path cheaper per request.</li>
+<li>Spot + autoscaling and cluster redesign delivered ~56% and ~87% reductions in my experience.</li>
+<li>Measure cost as an SLO and gate every change on evals — never trade quality for a lower bill.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>RouteLLM / model-routing benchmarks, 2024–2026 — up to ~85% cost reduction at ~95% of GPT-4-level quality on selected pairs.</li>
+<li>Inworld / routing industry report, 2026 — routing vs non-routing cost difference of ~$200k–$400k/month (<em>report estimate</em>).</li>
+<li>SLM industry reporting, 2026 — self-hosted small models ~90% cheaper at high volume.</li>
+<li>Own production experience (company-agnostic): GenAI analytics SLM + routing cost cut (~77%); Rust hot-path inference operating cost cut (~87%); spot + autoscaling cloud cost cut (~56%); KEDA / cluster redesign infrastructure cost cut (~87%).</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/typed-lm">typed-lm</a> — typed, single-forward-pass LLM routing in Rust (the routing lever from §1, as a library); <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a> · <a href="https://crates.io/crates/serde-onnx">crates.io</a> — serde-first ONNX IR; <a href="https://github.com/neurono-ml/k8s-maestro">k8s-maestro</a> · <a href="https://crates.io/crates/k8s-maestro">crates.io</a> — type-safe Kubernetes workflows; <a href="https://github.com/neurono-ml/sciencekit">sciencekit</a> · <a href="https://neurono-ml.github.io/sciencekit/">docs site</a> — scikit-learn reimplemented in Rust.</li>
+<li><strong>Product:</strong> <a href="https://indie-sync.pages.dev/">IndieSync</a> — AI-assisted audiobook/podcast production.</li>
+<li><a href="/articles/finops-gpu-cost-optimization/">GPU Cost Optimization for ML</a></li>
+<li><a href="/articles/kubernetes-ml-platform/">Building a Kubernetes ML Platform That Doesn’t Cost a Fortune</a></li>
+<li><a href="/articles/llm-agents-in-production/">LLM Agents in Production: Evals, Cost, and the Failure Modes Nobody Demos</a></li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/mlops-continuous-training/"><span>Newer</span><strong>Continuous Training ML: Keeping Models Fresh Without Shipping Regressions</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/mlops-model-registry-lineage/"><span>Older</span><strong>Model Registry &amp; Lineage: The Control Plane for Shipping Models</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

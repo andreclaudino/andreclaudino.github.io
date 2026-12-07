@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<rect width="1200" height="760" fill="#FFF7ED"/>
+<text x="60" y="74" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="800" fill="#1F2937">How this breaks down</text>
+<text x="60" y="112" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9A3412">AIOps Incident Response for LLM Systems: From Silent Failure to Closed Loop</text>
+<line x1="70" y1="182" x2="70" y2="630" stroke="#F97316" stroke-width="4" opacity="0.35"/>
+<rect x="96" y="154" width="1010" height="56" rx="14" fill="#F97316" opacity="0.18"/>
+<text x="126" y="180" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="700" fill="#1F2937">LLM incidents rarely throw 500s — they answer wrong, quietly.</text>
+<text x="126" y="202" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="400" fill="#9A3412">detect on quality and traces, not just uptime</text>
+<circle cx="70" cy="182" r="16" fill="#F97316"/>
+<text x="70" y="188" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="800" fill="#FFF7ED" text-anchor="middle">→</text>
+<rect x="96" y="218" width="1010" height="56" rx="14" fill="#7C3AED" opacity="0.10"/>
+<text x="126" y="244" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#1F2937">1. Trace-first triage</text>
+<text x="126" y="266" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="400" fill="#9A3412">reconstruct the trajectory; the boundary is usually the culprit</text>
+<circle cx="70" cy="246" r="16" fill="#7C3AED"/>
+<text x="70" y="252" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="800" fill="#FFF7ED" text-anchor="middle">1</text>
+<rect x="96" y="282" width="1010" height="56" rx="14" fill="#F97316" opacity="0.18"/>
+<text x="126" y="308" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#1F2937">2. Turn incidents into eval cases</text>
+<text x="126" y="330" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="400" fill="#9A3412">50–200 golden examples, gate the next deploy (MLflow, Braintrust 2026)</text>
+<circle cx="70" cy="310" r="16" fill="#F97316"/>
+<text x="70" y="316" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="800" fill="#FFF7ED" text-anchor="middle">2</text>
+<rect x="96" y="346" width="1010" height="56" rx="14" fill="#7C3AED" opacity="0.10"/>
+<text x="126" y="372" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#1F2937">3. AI-assisted triage, human verdicts</text>
+<text x="126" y="394" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="400" fill="#9A3412">summarize, propose, cluster — humans own irreversible action</text>
+<circle cx="70" cy="374" r="16" fill="#7C3AED"/>
+<text x="70" y="380" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="800" fill="#FFF7ED" text-anchor="middle">3</text>
+<rect x="96" y="410" width="1010" height="56" rx="14" fill="#F97316" opacity="0.18"/>
+<text x="126" y="436" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#1F2937">4. Keep humans accountable</text>
+<text x="126" y="458" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="400" fill="#9A3412">destructive remediations always go through a human gate</text>
+<circle cx="70" cy="438" r="16" fill="#F97316"/>
+<text x="70" y="444" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="800" fill="#FFF7ED" text-anchor="middle">4</text>
+<rect x="96" y="474" width="1010" height="56" rx="14" fill="#7C3AED" opacity="0.10"/>
+<text x="126" y="500" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#1F2937">5. Shift left: executable runbooks</text>
+<text x="126" y="522" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="400" fill="#9A3412">cucumber-openspec, kind-testcontainers-skill, k8s-maestro</text>
+<circle cx="70" cy="502" r="16" fill="#7C3AED"/>
+<text x="70" y="508" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="800" fill="#FFF7ED" text-anchor="middle">5</text>
+<rect x="96" y="538" width="1010" height="56" rx="14" fill="#F97316" opacity="0.18"/>
+<text x="126" y="564" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#1F2937">6. Build the loop</text>
+<text x="126" y="586" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="400" fill="#9A3412">detect → triage → fix → codify → gate</text>
+<circle cx="70" cy="566" r="16" fill="#F97316"/>
+<text x="70" y="572" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="800" fill="#FFF7ED" text-anchor="middle">6</text>
+<rect x="96" y="602" width="1010" height="56" rx="14" fill="#7C3AED" opacity="0.22"/>
+<text x="126" y="628" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="700" fill="#1F2937">Payoff: the system gets harder to break the same way twice</text>
+<text x="126" y="650" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="400" fill="#9A3412">each incident closes as an eval case, not just a ticket</text>
+<circle cx="70" cy="630" r="16" fill="#7C3AED"/>
+<text x="70" y="636" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="800" fill="#FFF7ED" text-anchor="middle">★</text>
+</svg>

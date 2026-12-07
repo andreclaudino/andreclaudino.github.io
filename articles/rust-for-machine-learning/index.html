@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rust for Machine Learning: Why It&#x27;s Time (and Where It Wins)</title>
+  <meta name="description" content="Where Rust pays off in ML systems: hot-path feature pipelines, data engine throughput and memory-bound workloads, with benchmark charts." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/rust-for-machine-learning/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Rust for Machine Learning: Why It&#x27;s Time (and Where It Wins)" />
+  <meta property="og:description" content="Where Rust pays off in ML systems: hot-path feature pipelines, data engine throughput and memory-bound workloads, with benchmark charts." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/rust-for-machine-learning/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Rust for Machine Learning: Why It's Time (and Where It Wins)",
+    "description": "Where Rust beats Python for ML: inference, serving, edge and data pipelines, with Candle, ONNX, zero-copy APIs and out-of-core processing. Grounded in production numbers and public benchmarks (Polars PDS-H; DataFusion Comet vs Spark).",
+    "image": "https://andreclaudino.com/assets/articles/rust-for-machine-learning-cover.png",
+    "datePublished": "2026-10-13",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/rust-for-machine-learning/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>Rust+ML</span></nav>
+      <header class="article__head">
+        <span class="pill">Rust+ML</span>
+        <h1 class="article__title">Rust for Machine Learning: Why It&#x27;s Time (and Where It Wins)</h1>
+        <p class="article__lead">Where Rust beats Python for ML: inference, serving, edge and data pipelines, with Candle, ONNX, zero-copy APIs and out-of-core processing. Grounded in production numbers and public benchmarks (Polars PDS-H; DataFusion Comet vs Spark).</p>
+        <p class="article__meta">13 Oct 2026 · 8 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/rust-machine-learning-why-its-time-where-wins-andr%C3%A9-claudino-swbxf/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/rust-for-machine-learning-why-its-time-and-where-it-wins-660bb779c3fe" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/rust-for-machine-learning-cover.png" alt="Rust for Machine Learning: Why It&#x27;s Time (and Where It Wins)" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<figure>
+<img src="/assets/articles/rust-for-machine-learning-diagram.png" alt="How this breaks down" />
+<figcaption aria-hidden="true">How this breaks down</figcaption>
+</figure>
+<h2 id="the-most-expensive-line-of-code-is-the-one-that-runs-on-every-request">The most expensive line of code is the one that runs on every request</h2>
+<p>Python is not slow. Python on the hot path is slow. The interpreter, the garbage collector and the FFI boundary to the C++ kernels doing the real work add a tax to every millisecond your model is serving live traffic, and you pay that tax again on every single request.</p>
+<p>I learned this on a production NLP service. The model was fine; the runtime was the problem. Rewriting the multi-threaded serving core in Rust with ONNX Runtime took response time from roughly <strong>10 minutes to about 10 milliseconds</strong>, and cut the operating cost of the service by about <strong>87%</strong>. Same model, same answers, a different runtime (Talentify, 2021–2022).</p>
+<p>That is the whole argument in one sentence: Python stays where models are <strong>trained</strong>, and Rust is where they <strong>ship</strong>.</p>
+<h2 id="the-honest-framing-train-in-python-ship-in-rust">The honest framing: train in Python, ship in Rust</h2>
+<p>Keep training in Python. The research loop, the notebooks, the gradient descent, the ecosystem of libraries that move faster than any other, all of that stays where it is, and it should.</p>
+<p>The calculus changes the moment a model leaves the lab. Where models are <strong>shipped, composed and optimized</strong> (at the edge, inside runtimes, in data pipelines, on the request hot path), every millisecond and every byte is billed. There you pay for the interpreter, the garbage collector, and the FFI boundary between Python and the native kernels. Rust is the language that removes that tax. It is not “better Python”; it is the right runtime for a model that is already trained.</p>
+<p>Language choice is a business lever. This article is about where to pull it.</p>
+<h2 id="inference-and-serving-where-the-tax-disappears">1. Inference and serving: where the tax disappears</h2>
+<p>This is Rust’s clearest win, and it comes from three properties Python cannot offer on the hot path:</p>
+<ul>
+<li><strong>No garbage-collector pauses.</strong> Latency becomes predictable, including your p99 tail under heavy load.</li>
+<li><strong>No interpreter overhead.</strong> Compiled, monomorphized code runs close to the metal.</li>
+<li><strong>Memory you control.</strong> No surprise copies at the language boundary; the cost model is explicit, not emergent.</li>
+</ul>
+<p>When serving is synchronous with a user request (recommendations, fraud, ranking, real-time feature scoring), tail latency <em>is</em> the product. A model that is 2% smarter but 10× slower at p99 loses. Rust turns serving into a deterministic engineering budget instead of a hope.</p>
+<p>This is also why Rust-native inference is now a first-class path, not a research curiosity. <a href="https://github.com/huggingface/candle">Candle</a>, Hugging Face’s minimalist ML framework for Rust, exists for exactly this: lightweight binaries for serverless inference, and removing Python from production workloads (Candle, Hugging Face, 2026).</p>
+<h2 id="zero-copy-and-out-of-core-the-memory-bill">2. Zero-copy and out-of-core: the memory bill</h2>
+<p>Two Rust capabilities change what is economically possible:</p>
+<ul>
+<li><strong>Zero-copy views.</strong> Rust exposes borrow-based views over memory safely, dense (e.g. <code>ndarray</code>) and sparse (e.g. <code>sprs</code>), without copying data to hand it from one stage to the next. On a hot path, “borrow, don’t copy” is a latency decision <em>and</em> a memory decision.</li>
+<li><strong>Out-of-core processing.</strong> Streaming and memory-mapped access let you process datasets larger than RAM without reaching for expensive vertical scaling. The dataset stops dictating the hardware bill.</li>
+</ul>
+<p>Python can call into libraries that do part of this, but the ownership discipline that makes it safe <em>by construction</em> is a Rust property. It is the difference between “we were careful” and “the compiler will not let us be careless”.</p>
+<h2 id="data-pipelines-and-query-engines">3. Data pipelines and query engines</h2>
+<p>Analytical workloads on JVM-based stacks pay for object allocation, GC and serialization between every stage. Rust-based engines show how much performance is left on the table for scan-heavy, columnar, analytical work. <a href="https://datafusion.apache.org/">Apache DataFusion</a> is the reference example: an extensible query engine written in Rust, using Apache Arrow as its in-memory format, with a full query planner and a columnar, streaming, multi-threaded, vectorized execution engine (Apache DataFusion, 2026).</p>
+<p>When a feature pipeline runs on every event, a faster engine is not a micro-optimization. It is the cost line.</p>
+<figure>
+<img src="/assets/articles/rust-for-machine-learning-bench-datafusion-spark.png" alt="DataFusion (Comet) vs Apache Spark on TPC-DS @ 1 TB" />
+<figcaption aria-hidden="true">DataFusion (Comet) vs Apache Spark on TPC-DS @ 1 TB</figcaption>
+</figure>
+<p>The most direct way to see this on an existing stack is <a href="https://github.com/apache/datafusion-comet">Apache DataFusion Comet</a>, which runs your existing Spark SQL on the DataFusion native engine with no code changes. On TPC-DS at 1 TB, Comet 1.1.0 delivered a <strong>~1.8x speedup over Spark 4.2.0</strong> and <strong>~45% lower cost</strong> on the same cluster (<a href="https://datafusion.apache.org/comet/contributor-guide/benchmarking.html">Apache DataFusion Comet benchmark, 2026</a>). Same queries, same hardware, a different engine underneath.</p>
+<h2 id="edge-and-embedded">4. Edge and embedded</h2>
+<p>A Rust binary has no virtual machine, no runtime to install, and a small footprint that starts cold. For on-device inference and embedded targets, that is the difference between shipping and not shipping. Deterministic memory behavior also matters when correctness has physical consequences.</p>
+<h2 id="the-rust-ml-toolbox-is-no-longer-the-blocker">5. The Rust ML toolbox is no longer the blocker</h2>
+<p>Five years ago the ecosystem was the reason not to do this. That is no longer true:</p>
+<ul>
+<li><strong><a href="https://github.com/huggingface/candle">Candle</a></strong>: a Rust-native tensor/ML framework with GPU support, the substrate for building models and custom operators without leaving Rust. It is the basis for my own routing project, <a href="https://github.com/neurono-ml/typed-lm">typed-lm</a>: an open-source alternative to Jev that turns dense LLMs into a typed, single-forward-pass decision API, running on local models you can fine-tune (LoRA, QLoRA or full fine-tuning). It answers in tens of milliseconds on a single RTX 3070 (for a 64-token prefix, about 14 ms of prefill plus 36 ms for 5 batched suffixes). <em>ESTIMATE</em> for client routing and classification workloads.</li>
+<li><strong><a href="https://onnx.ai/">ONNX</a></strong>: the interoperability lingua franca between trainers and runtimes. <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a> (also on <a href="https://crates.io/crates/serde-onnx">crates.io</a>) makes ONNX first-class in Rust: a typed IR and a generated codec with no C/C++ dependency, verified bit-identical against ONNX Runtime on roundtrip (serde-onnx, 2026).</li>
+<li><strong>A full classic-ML surface</strong>: <a href="https://github.com/neurono-ml/sciencekit">sciencekit</a> (with <a href="https://neurono-ml.github.io/sciencekit/">docs</a>) reimplements the scikit-learn surface in Rust, with zero-copy APIs and pluggable execution (CPU, SIMD, GPU, out-of-core), and replaces scikit-learn’s pickle format with ONNX and Safetensors (sciencekit, 2026).</li>
+</ul>
+<h2 id="the-numbers-rust-engines-vs-python-engines">The numbers: Rust engines vs Python engines</h2>
+<p>The same pattern shows up wherever a Rust engine replaces a Python one. In the <a href="https://pola.rs/posts/benchmarks/">Polars PDS-H benchmark</a> (a TPC-H-derived suite, June 2025) on a 10 GB dataset, the Rust engine finishes the full query set roughly <strong>94x faster than pandas</strong>, and about <strong>2.5x faster than the same library’s in-memory mode</strong>:</p>
+<figure>
+<img src="/assets/articles/rust-for-machine-learning-bench-runtime.png" alt="Total runtime on the PDS-H benchmark, scale factor 10" />
+<figcaption aria-hidden="true">Total runtime on the PDS-H benchmark, scale factor 10</figcaption>
+</figure>
+<p>Memory tells the same story. In the <a href="https://www.locionic.com/en/blog/polars-vs-pandas-python-performance">Locionic benchmark</a> (2026), on 20M-row workloads pandas peaks between 3 and 6 GB while the Rust engine stays under 1.1 GB, and a lazy Parquet scan drops from 2.4 GB to 0.1 GB:</p>
+<figure>
+<img src="/assets/articles/rust-for-machine-learning-bench-memory.png" alt="Peak memory on 20M-row workloads" />
+<figcaption aria-hidden="true">Peak memory on 20M-row workloads</figcaption>
+</figure>
+<p>Two caveats, because honesty is the point. These are data-engine benchmarks, not model inference, so read them as the shape of the win, not a guarantee for your workload. And pandas 3.0 has closed part of the gap. Measure your own bottleneck before you rewrite anything.</p>
+<p>Sources: <a href="https://pola.rs/posts/benchmarks/">Polars PDS-H, June 2025</a> · <a href="https://www.locionic.com/en/blog/polars-vs-pandas-python-performance">Locionic, 2026</a>.</p>
+<h2 id="practical-guidance-when-to-port">Practical guidance: when to port</h2>
+<figure>
+<img src="/assets/articles/rust-for-machine-learning-guidance.png" alt="Practical guidance: when to port to Rust" />
+<figcaption aria-hidden="true">Practical guidance: when to port to Rust</figcaption>
+</figure>
+<ul>
+<li><strong>Keep training in Python.</strong> Move <strong>hot serving paths</strong> and <strong>latency-critical components</strong> to Rust. Do not rewrite what is not on the critical path.</li>
+<li><strong>Interoperate via ONNX or Safetensors.</strong> Do not reimplement the world; consume the standard artifact.</li>
+<li><strong>Measure before you rewrite.</strong> Port the bottleneck, prove the win, then expand. Rust is a tool, not a religion.</li>
+<li><strong>Own the boundary.</strong> The interface between Python and Rust is where copies and latency hide. Design it deliberately.</li>
+</ul>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>Rust is not “better Python”; it is the right runtime for <strong>shipped</strong> models.</li>
+<li>The wins are concrete and measured: latency, operating cost, memory safety and deployment simplicity.</li>
+<li>Zero-copy and out-of-core turn data size from a hardware problem into a design decision.</li>
+<li>The ecosystem is real now: Candle, ONNX tooling (serde-onnx), a scikit-learn surface in Rust (sciencekit), and typed LLM routing (typed-lm).</li>
+<li>Public benchmarks agree with the field reports: Rust engines run several times faster and use a fraction of the memory (Polars PDS-H, 2025; DataFusion Comet vs Spark, 2026).</li>
+<li>Start at the bottleneck, interoperate via ONNX, and let measurements decide.</li>
+</ul>
+<h2 id="over-to-you">Over to you</h2>
+<p>Which workload would you move first: a latency-critical inference service, a scan-heavy feature pipeline, or an on-device model?</p>
+<p>If this was useful, <strong>react</strong>, drop your answer in the <strong>comments</strong>, and <strong>save</strong> it for the next time someone says “just rewrite it in Rust” (or the next time someone says you should not). If you maintain or contribute to Rust ML, the repos above are open and welcome stars, issues and PRs: <a href="https://github.com/neurono-ml/typed-lm">typed-lm</a>, <a href="https://github.com/neurono-ml/sciencekit">sciencekit</a>, <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a>.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Talentify (2021–2022), first-person production experience: legacy multi-threaded NLP serving engine rewritten in Rust + ONNX Runtime; latency ~10 minutes to ~10 ms; ~87% operating cost reduction of the inference service. (Resume metric.)</li>
+<li><a href="https://github.com/huggingface/candle">Candle, Hugging Face, 2026</a>: minimalist ML framework for Rust, serverless-inference goal, removes Python from production workloads (project documentation).</li>
+<li><a href="https://datafusion.apache.org/">Apache DataFusion, 2026</a>: extensible query engine written in Rust on Apache Arrow; full query planner; columnar, streaming, multi-threaded, vectorized execution engine (project documentation).</li>
+<li><a href="https://github.com/apache/datafusion-comet">Apache DataFusion Comet, 2026</a>: ~1.8x speedup over Spark 4.2.0 on TPC-DS @ SF 1000 (1 TB), with ~45% cost savings (<a href="https://datafusion.apache.org/comet/contributor-guide/benchmarking.html">benchmarking guide</a>; EKS <code>r6i.24xlarge</code>, data in S3).</li>
+<li><a href="https://pola.rs/posts/benchmarks/">Polars, PDS-H benchmark, June 2025</a>: total runtime at scale factor 10 (pandas 2.2.3 365.71 s, PySpark 4.0.0 120.11 s, Dask 2025.5.1 46.02 s, Polars in-memory 9.68 s, Polars streaming 3.89 s), AWS <code>c7a.24xlarge</code>, including I/O (project documentation).</li>
+<li><a href="https://www.locionic.com/en/blog/polars-vs-pandas-python-performance">Locionic, Polars vs Pandas benchmarks, 2026</a>: peak memory on 20M-row workloads (pandas 2.2 with PyArrow: 3.2 / 4.1 / 5.8 / 2.4 GB vs Polars 1.0: 0.5 / 0.8 / 1.1 / 0.1 GB), 8-core machine (third-party benchmark).</li>
+<li><a href="https://github.com/neurono-ml/typed-lm">typed-lm, 2026</a>: open-source alternative to Jev for typed single-forward-pass LLM routing on Candle, with LoRA/QLoRA/full fine-tuning; ~14 ms prefill
+<ul>
+<li>~36 ms for 5 batched suffixes (64-token prefix) on a single RTX 3070, marked <em>ESTIMATE</em> for client workloads (project documentation).</li>
+</ul></li>
+<li><a href="https://github.com/neurono-ml/serde-onnx">serde-onnx, 2026</a>: serde-first ONNX IR in Rust; bit-identical ONNX Runtime outputs on roundtrip (project documentation).</li>
+<li><a href="https://github.com/neurono-ml/sciencekit">sciencekit, 2026</a>: scikit-learn surface reimplemented in Rust, zero-copy APIs, out-of-core execution, ONNX/Safetensors instead of pickle (project documentation).</li>
+<li><a href="https://onnx.ai/">ONNX, specification</a>: open model interchange format.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/typed-lm">typed-lm</a> — typed, single-forward-pass LLM routing in Rust; <a href="https://github.com/neurono-ml/sciencekit">sciencekit</a> · <a href="https://neurono-ml.github.io/sciencekit/">docs site</a> — scikit-learn reimplemented in Rust; <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a> · <a href="https://crates.io/crates/serde-onnx">crates.io</a> — serde-first ONNX IR.</li>
+<li><a href="/articles/rust-onnx-zero-copy-inference/">Rust ONNX Zero-Copy Inference</a> — the inference path in detail.</li>
+<li><a href="/articles/rust-typed-llm-routing/">Typed LLM Routing in Rust</a> — routing as a Rust classifier.</li>
+<li><a href="/articles/llm-agents-in-production/">LLM Agents in Production</a></li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/llm-agents-in-production/"><span>Newer</span><strong>LLM Agents in Production: Evals, Cost, and the Failure Modes Nobody Demos</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/mlops-production-checklist/"><span>Older</span><strong>The MLOps Production Checklist: What an MLOps Engineer Actually Ships</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

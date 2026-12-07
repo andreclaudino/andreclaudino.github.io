@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="627" viewBox="0 0 1200 627">
+<rect width="1200" height="627" fill="#FFF7ED"/>
+<circle cx="1180" cy="-40" r="300" fill="#F97316" opacity="0.12"/>
+<circle cx="-60" cy="660" r="250" fill="#7C3AED" opacity="0.10"/>
+<circle cx="920" cy="500" r="260" fill="#F97316" opacity="0.08"/>
+<rect x="80" y="58" width="360" height="46" rx="23" fill="#F97316" opacity="0.14"/>
+<text x="102" y="88" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="700" fill="#F97316">AIOPS / INCIDENT RESPONSE</text>
+<text x="80" y="200" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="58" font-weight="800" fill="#1F2937">AIOps Incident Response</text>
+<text x="80" y="266" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="58" font-weight="800" fill="#1F2937">for LLM Systems:</text>
+<text x="80" y="332" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="58" font-weight="800" fill="#F97316">Silent Failure to Closed Loop</text>
+<rect x="80" y="408" width="128" height="10" rx="5" fill="#7C3AED"/>
+<text x="80" y="468" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="500" fill="#9A3412">@andreclaudino · MLOps &amp; AI Platform</text>
+<g transform="translate(930,300) scale(0.44)">
+
+  <!-- Capybara developer mascot (flat, friendly) -->
+  <!-- backdrop blob -->
+  <ellipse cx="260" cy="300" rx="200" ry="170" fill="#7C5CFF" opacity="0.12"/>
+  <!-- ears -->
+  <ellipse cx="150" cy="150" rx="34" ry="30" fill="#8B5E3C"/>
+  <ellipse cx="370" cy="150" rx="34" ry="30" fill="#8B5E3C"/>
+  <ellipse cx="150" cy="150" rx="16" ry="14" fill="#6B4423"/>
+  <ellipse cx="370" cy="150" rx="16" ry="14" fill="#6B4423"/>
+  <!-- head -->
+  <rect x="120" y="120" width="280" height="250" rx="120" fill="#A9744F"/>
+  <!-- muzzle -->
+  <rect x="180" y="250" width="160" height="120" rx="60" fill="#C99A72"/>
+  <!-- nostrils -->
+  <ellipse cx="235" cy="285" rx="10" ry="8" fill="#5C3A22"/>
+  <ellipse cx="285" cy="285" rx="10" ry="8" fill="#5C3A22"/>
+  <!-- mouth -->
+  <path d="M240 316 q20 22 40 0" stroke="#5C3A22" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <!-- eyes -->
+  <circle cx="205" cy="200" r="14" fill="#2B1A10"/>
+  <circle cx="315" cy="200" r="14" fill="#2B1A10"/>
+  <circle cx="210" cy="195" r="4" fill="#FFFFFF"/>
+  <circle cx="320" cy="195" r="4" fill="#FFFFFF"/>
+  <!-- glasses -->
+  <rect x="172" y="176" width="66" height="48" rx="16" fill="none" stroke="#1F2937" stroke-width="8"/>
+  <rect x="282" y="176" width="66" height="48" rx="16" fill="none" stroke="#1F2937" stroke-width="8"/>
+  <path d="M238 198 h44" stroke="#1F2937" stroke-width="8" stroke-linecap="round"/>
+  <path d="M172 196 l-26 -8" stroke="#1F2937" stroke-width="8" stroke-linecap="round"/>
+  <path d="M348 196 l26 -8" stroke="#1F2937" stroke-width="8" stroke-linecap="round"/>
+  <!-- laptop -->
+  <rect x="150" y="392" width="220" height="90" rx="12" fill="#1F2937"/>
+  <rect x="164" y="404" width="192" height="66" rx="6" fill="#22D3EE" opacity="0.9"/>
+  <rect x="176" y="418" width="120" height="8" rx="4" fill="#0B1220"/>
+  <rect x="176" y="434" width="150" height="8" rx="4" fill="#0B1220"/>
+  <rect x="176" y="450" width="90" height="8" rx="4" fill="#0B1220"/>
+  <rect x="120" y="482" width="280" height="16" rx="8" fill="#374151"/>
+
+</g>
+</svg>

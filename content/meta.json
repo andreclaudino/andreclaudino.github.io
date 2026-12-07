@@ -1,0 +1,233 @@
+[
+  {
+    "slug": "aiops-llm-incident-response",
+    "title": "AIOps Incident Response for LLM Systems: From Silent Failure to Closed Loop",
+    "description": "LLM incidents rarely fail fast — they answer wrong, quietly. A practical incident-response playbook for AI systems: trace-first triage, turning incidents into eval cases, AI-assisted investigations with human accountability, and executable runbooks.",
+    "summary": "LLM incidents rarely fail fast — they answer wrong, quietly. A practical incident-response playbook for AI systems: trace-first triage, turning incidents into eval cases, AI-assisted investigations with human accountability, and executable runbooks.",
+    "linkedin": "https://www.linkedin.com/pulse/aiops-incident-response-llm-systems-from-silent-failure-claudino-koa0f/",
+    "medium": "https://medium.com/@andrelgcclaudino/aiops-incident-response-for-llm-systems-from-silent-failure-to-closed-loop-95953d3d89d4",
+    "date": "2026-12-01",
+    "pillar": "AIOps"
+  },
+  {
+    "slug": "aiops-observability",
+    "title": "AIOps Observability: Making AI Systems Explain Themselves in Production",
+    "description": "How to observe AI systems in production — tracing agents end-to-end with OpenTelemetry, monitoring quality, drift and cost, closing the feedback loop, and using AI for operations only where the signal is reliable.",
+    "summary": "Tracing agents end to end with OpenTelemetry, monitoring quality, drift and cost, and closing the feedback loop from traces to evals to deploys.",
+    "linkedin": "https://www.linkedin.com/pulse/aiops-observability-making-ai-systems-explain-andr%C3%A9-claudino-injif/",
+    "medium": "https://medium.com/@andrelgcclaudino/aiops-observability-making-ai-systems-explain-themselves-in-production-0816c95ab546",
+    "date": "2026-10-27",
+    "pillar": "AIOps"
+  },
+  {
+    "slug": "finops-gpu-cost-optimization",
+    "title": "GPU Cost Optimization: Getting More Work Out of Every Accelerator",
+    "description": "Why GPU cost is a utilization problem, not a procurement one — right-sizing accelerators, preemptible capacity with checkpointing, batching and quantization, fleet sharing, and measuring GPU cost as a first-class SLO.",
+    "summary": "Why GPU cost is a utilization problem, not a procurement one — right-sizing accelerators, preemptible capacity with checkpointing, batching and quantization, fleet sharing, and measuring GPU cost as a",
+    "linkedin": "https://www.linkedin.com/pulse/gpu-cost-optimization-getting-more-work-out-every-andr%25C3%25A9-claudino-21jtf/",
+    "medium": "https://medium.com/@andrelgcclaudino/gpu-cost-optimization-getting-more-work-out-of-every-accelerator-272369344db1",
+    "date": "2026-11-26",
+    "pillar": "FinOps"
+  },
+  {
+    "slug": "genai-rag-in-production",
+    "title": "RAG in Production: Retrieval Is Data Engineering, Not a Prompt Trick",
+    "description": "What actually breaks when you ship RAG in production — retrieval quality as the ceiling, chunking and reranking, grounding and citation checks, evals for retrieval, and the data pipeline nobody wants to own. Grounded in real platform numbers.",
+    "summary": "The answer can never be better than the retrieval that fed it. Golden sets and Recall@K, structure-aware chunking, reranking, grounding and citation checks, retrieval evals that gate deploys, plus the freshness and permissions nobody wants to own.",
+    "linkedin": "https://www.linkedin.com/pulse/rag-production-retrieval-data-engineering-prompt-trick-andr%C3%A9-claudino-bujwf/",
+    "medium": "https://medium.com/@andrelgcclaudino/rag-in-production-retrieval-is-data-engineering-not-a-prompt-trick-d07c3defe223",
+    "date": "2026-11-12",
+    "pillar": "GenAI/LLMs"
+  },
+  {
+    "slug": "genai-slm-fine-tuning",
+    "title": "Small Language Models: Fine-Tuning the Work That Never Needed a Frontier Model",
+    "description": "Why small language models win in production — choosing a base model and a task boundary, the data that makes fine-tuning work, LoRA/PEFT training loops, evals beyond loss, serving, and routing. With sourced cost and latency numbers.",
+    "summary": "Most production LLM traffic is narrow: classification, extraction, summarization, routing. Why specialists win on cost and latency, how to draw a task boundary, the data work that decides whether fine-tuning pays off, LoRA/PEFT loops, evals beyond loss, and serving plus routing.",
+    "linkedin": "https://www.linkedin.com/pulse/small-language-models-fine-tuning-work-never-needed-model-claudino-ippqf/",
+    "medium": "https://medium.com/@andrelgcclaudino/small-language-models-fine-tuning-the-work-that-never-needed-a-frontier-model-d374a1609376",
+    "date": "2026-11-17",
+    "pillar": "GenAI/LLMs"
+  },
+  {
+    "slug": "gta6-180ms-latency",
+    "title": "GTA 6 Just Shipped a 180ms Latency Lesson for Engineers",
+    "description": "GTA 6 hit roughly 180 ms of end-to-end input lag on a Digital Foundry capture setup. What that number teaches about latency budgets, tail latency and instrumentation in distributed systems.",
+    "summary": "Digital Foundry measured roughly 180 ms between a button press and the response on screen. That is not a rendering problem, it is an end-to-end latency problem — and it is the same one your checkout API has. From the six hops that make up the number to p99 versus the average, latency budgets in milliseconds, and drawing your own gateway-to-client path with one span per hop.",
+    "linkedin": "https://www.linkedin.com/pulse/gta-6-just-shipped-180ms-latency-lesson-engineers-andr%25C3%25A9-claudino-ogy8f/",
+    "medium": "https://medium.com/@andrelgcclaudino/gta-6-just-shipped-a-180ms-latency-lesson-for-engineers-ee880c352bbe",
+    "date": "2026-11-26",
+    "pillar": "GTA 6"
+  },
+  {
+    "slug": "gta6-aiops-observability-at-scale",
+    "title": "GTA 6 Has 39 Million Players. Your Dashboard Cannot Watch Them All.",
+    "description": "GTA 6 put 39 million players on PS5 in four days. The lesson is not \"collect more telemetry\". It is choosing what to sample, what to aggregate, and which single number deserves a page.",
+    "summary": "39 million players hit PS5 in four days and every server dashboard stayed green. Observability at that scale is not collecting more telemetry: one SLI per journey, no high-cardinality labels, deliberate sampling, honest percentiles, burn-rate paging, and AI that correlates while humans own the action.",
+    "linkedin": "https://www.linkedin.com/pulse/gta-6-has-39-million-players-your-dashboard-cannot-watch-claudino-hjh4e/",
+    "medium": "https://medium.com/@andrelgcclaudino/what-gta-6s-39-million-players-teach-about-observability-at-scale-c6816914eb8e",
+    "date": "2026-12-02",
+    "pillar": "GTA 6"
+  },
+  {
+    "slug": "gta6-cpu-bottleneck-scheduling",
+    "title": "GTA 6 Is CPU-Bound. Your Services Are Too (And Nobody Profiles Them).",
+    "description": "GTA 6 drops into the 20s when NPCs react to a gunshot. The cause is scheduling, not graphics. The same bottleneck hides in most services: work that belongs on the critical path is queued behind work that does not.",
+    "summary": "Digital Foundry watched GTA 6 fall from 30 fps into the 20s when NPCs reacted to a gunshot. That is a scheduler problem, and the same queue hides in most services. Separate critical work from background work, bound the queue, and measure run-queue latency.",
+    "linkedin": "https://www.linkedin.com/pulse/gta-6-cpu-bound-your-services-too-nobody-profiles-them-andr%25C3%25A9-claudino-y4wqf/",
+    "medium": "https://medium.com/@andrelgcclaudino/why-gta-6-is-cpu-bound-and-what-it-teaches-us-about-task-scheduling-ec408e787ca4",
+    "date": "2026-11-30",
+    "pillar": "GTA 6"
+  },
+  {
+    "slug": "gta6-ml-serving-slms",
+    "title": "GTA 6 Doesn't Run LLM NPCs. Your Serving Bill Probably Does.",
+    "description": "GTA 6's crowds don't run on LLMs. Digital Foundry confirmed the NPC AI is CPU-bound and right-sized for a 33.3 ms frame budget. The same right-sizing discipline — small models, batching, routing, cost as a budget — cuts LLM serving bills without cutting quality.",
+    "summary": "Launch week assumed every GTA 6 NPC was an LLM. Digital Foundry's data says the crowds are CPU-bound and right-sized for a 33.3 ms budget. The same discipline — small models on defined tasks, continuous batching, difficulty-based routing, cost as a frame budget — cuts serving bills without cutting quality.",
+    "linkedin": "https://www.linkedin.com/pulse/gta-6-doesnt-run-llm-npcs-your-serving-bill-probably-does-claudino-8nfrf/",
+    "medium": "https://medium.com/@andrelgcclaudino/what-gta-6s-npc-crowds-teach-about-serving-ai-without-the-frontier-model-tax-99fa3ddfaeaf",
+    "date": "2026-12-04",
+    "pillar": "GTA 6"
+  },
+  {
+    "slug": "gta6-predictive-streaming",
+    "title": "GTA 6 Streams a City Without Loading Screens. Your Feature Store Should Too.",
+    "description": "GTA 6 hides an enormous city behind predictive streaming. The same pattern keeps a feature store from serving yesterday's data to a real-time model: predict, cache hot, degrade gracefully.",
+    "summary": "GTA 6 hides a huge city behind predictive streaming. The same pattern keeps a feature store from serving yesterday's data: predict from events, cache hot, set TTL by freshness SLO, and degrade gracefully when the guess is wrong.",
+    "linkedin": "https://www.linkedin.com/pulse/gta-6-streams-city-without-loading-screens-your-feature-claudino-3aknf/",
+    "medium": "https://medium.com/@andrelgcclaudino/what-gta-6s-predictive-streaming-teaches-about-feature-prefetching-90fd1ffa0610",
+    "date": "2026-11-30",
+    "pillar": "GTA 6"
+  },
+  {
+    "slug": "infra-kubernetes-gpu-autoscaling",
+    "title": "Kubernetes GPU Autoscaling: Getting the Right Accelerator at the Right Time",
+    "description": "Why GPU autoscaling is not CPU autoscaling — scale-to-zero and warm pools, provisioning latency, spot with checkpointing, MIG and time-slicing, queueing and gang scheduling, and treating GPU utilization as a first-class SLO.",
+    "summary": "GPUs are expensive, scarce, slow to provision and stateful, so GPU autoscaling is a stack, not a controller: HPA/VPA, KEDA on queue depth, the node provisioner, scale-to-zero with a warm pool for tail latency, spot plus checkpointing, MIG and time-slicing, gang scheduling and quotas, and utilization as an SLO.",
+    "linkedin": "https://www.linkedin.com/pulse/kubernetes-gpu-autoscaling-getting-right-accelerator-time-claudino-qoyhf/",
+    "medium": "https://medium.com/@andrelgcclaudino/kubernetes-gpu-autoscaling-getting-the-right-accelerator-at-the-right-time-d8cdebc71f02",
+    "date": "2026-11-19",
+    "pillar": "Infra/Data"
+  },
+  {
+    "slug": "infra-realtime-features-lakehouse",
+    "title": "Real-Time Feature Engineering in a Lakehouse: Consistency, Freshness and Cost",
+    "description": "Why train/serve skew is the silent bug of real-time ML — event time, point-in-time correctness, streaming ingest into the lakehouse, one definition with two materializations, feature freshness, and serving features at scale.",
+    "summary": "Train/serve skew is the silent bug of real-time ML: the offline model that scored well and the online one that meets customers are two different models. The fix is consistency engineering — event time versus processing time, watermarks, one definition materialized twice, streaming ingest into the lakehouse through a broker, feature freshness as a cost dial, and feature stores that serve, version and trace every value.",
+    "linkedin": "https://www.linkedin.com/pulse/real-time-feature-engineering-lakehouse-consistency-cost-claudino-g9ekf/",
+    "medium": "https://medium.com/@andrelgcclaudino/real-time-feature-engineering-in-a-lakehouse-consistency-freshness-and-cost-1110dad36878",
+    "date": "2026-11-23",
+    "pillar": "Infra/Data"
+  },
+  {
+    "slug": "kubernetes-ml-platform",
+    "title": "Kubernetes ML Platform: Orchestration Patterns That Keep the Bill Down",
+    "description": "How to design a Kubernetes ML platform that trains, serves and streams without an always-on GPU bill — separating training from serving, orchestrating workflows, scaling elastically, sharing accelerators, and treating cost as an SLO.",
+    "summary": "Platform patterns for ML workloads on Kubernetes: capacity classes, autoscaling, spot and scheduling choices that hold the line on spend.",
+    "linkedin": "https://www.linkedin.com/pulse/kubernetes-ml-platform-orchestration-patterns-keep-bill-claudino-1er3c/",
+    "medium": "https://medium.com/@andrelgcclaudino/kubernetes-ml-platform-orchestration-patterns-that-keep-the-bill-down-06b24d283556",
+    "date": "2026-10-20",
+    "pillar": "Infra/Data"
+  },
+  {
+    "slug": "llm-agents-in-production",
+    "title": "LLM Agents in Production: Evals, Cost, and the Failure Modes Nobody Demos",
+    "description": "What it actually takes to run LLM agents in production: evals as a gate, cost as an architecture decision, tool contracts, observability, and human-in-the-loop. A field guide grounded in numbers from real platforms.",
+    "summary": "What separates an agent demo from an agent product: eval suites, per-task cost budgets, and the failure modes that only appear under real traffic.",
+    "linkedin": "https://www.linkedin.com/pulse/llm-agents-production-evals-cost-failure-modes-nobody-andr%C3%A9-claudino-l5xvf/",
+    "medium": "https://medium.com/@andrelgcclaudino/llm-agents-in-production-evals-cost-and-the-failure-modes-nobody-demos-bf0d2db10366",
+    "date": "2026-10-15",
+    "pillar": "GenAI/LLMs"
+  },
+  {
+    "slug": "ml-cost-optimization-finops",
+    "title": "ML Cost Optimization: The FinOps Levers That Actually Move the Bill",
+    "description": "A practical FinOps guide for machine learning — model right-sizing, serving-path optimization, elastic infrastructure, proxy-level routing and cost governance. Every number traced to a source or to first-person production experience.",
+    "summary": "Model right-sizing, serving-path optimization, elastic infrastructure and cost governance. Every lever traced to a source or to first-person production experience.",
+    "linkedin": "https://www.linkedin.com/pulse/ml-cost-optimization-finops-levers-actually-move-bill-andr%C3%A9-claudino-vvfdf/",
+    "medium": "https://medium.com/@andrelgcclaudino/ml-cost-optimization-the-finops-levers-that-actually-move-the-bill-3b1b7f122809",
+    "date": "2026-10-29",
+    "pillar": "FinOps"
+  },
+  {
+    "slug": "mlops-continuous-training",
+    "title": "Continuous Training ML: Keeping Models Fresh Without Shipping Regressions",
+    "description": "Continuous training is the third pipeline in MLOps — and the one most teams skip. Triggers, the CT pipeline, validation gates, freshness vs. cost, and how to retrain reliably without turning every deploy into a gamble.",
+    "summary": "Models decay from launch day. Schedule, event and drift triggers, the four gated stages from data to promotion, and how to retrain routinely without turning every deploy into a gamble.",
+    "linkedin": "https://www.linkedin.com/pulse/continuous-training-ml-keeping-models-fresh-without-andr%C3%A9-claudino-two0f/",
+    "medium": "https://medium.com/@andrelgcclaudino/continuous-training-ml-keeping-models-fresh-without-shipping-regressions-abab3241f01b",
+    "date": "2026-11-03",
+    "pillar": "MLOps"
+  },
+  {
+    "slug": "mlops-model-registry-lineage",
+    "title": "Model Registry & Lineage: The Control Plane for Shipping Models",
+    "description": "A model registry is the system of record for what is in production and why. Versioning, model lineage from dataset to endpoint, promotion gates, metadata schema and retirement — with practical patterns that survive audits and incidents.",
+    "summary": "Versioning and aliases, lineage from dataset to endpoint, promotion gates and retirement. The control plane that makes every model decision reversible and every incident explainable.",
+    "linkedin": "https://www.linkedin.com/pulse/model-registry-lineage-control-plane-shipping-models-andr%C3%A9-claudino-liwef/",
+    "medium": "https://medium.com/@andrelgcclaudino/model-registry-lineage-the-control-plane-for-shipping-models-4fe692e5a862",
+    "date": "2026-10-29",
+    "pillar": "MLOps"
+  },
+  {
+    "slug": "mlops-production-checklist",
+    "title": "The MLOps Production Checklist: What an MLOps Engineer Actually Ships",
+    "description": "A field checklist for the MLOps engineer — reproducibility, CI/CT/CD, model registries and lineage, serving, monitoring, retraining and cost. What decides whether a model becomes a product or a notebook that rots.",
+    "summary": "A field checklist for reproducibility, CI/CT/CD, model registries and lineage, serving, monitoring, retraining and cost. The ownership map for a model that ships.",
+    "linkedin": "https://www.linkedin.com/pulse/mlops-production-checklist-what-engineer-actually-ships-claudino-6htaf/",
+    "medium": "https://medium.com/@andrelgcclaudino/the-mlops-production-checklist-what-an-mlops-engineer-actually-ships-8375fa683577",
+    "date": "2026-10-12",
+    "pillar": "MLOps"
+  },
+  {
+    "slug": "rust-for-machine-learning",
+    "title": "Rust for Machine Learning: Why It's Time (and Where It Wins)",
+    "description": "Where Rust beats Python for ML: inference, serving, edge and data pipelines, with Candle, ONNX, zero-copy APIs and out-of-core processing. Grounded in production numbers and public benchmarks (Polars PDS-H; DataFusion Comet vs Spark).",
+    "summary": "Where Rust pays off in ML systems: hot-path feature pipelines, data engine throughput and memory-bound workloads, with benchmark charts.",
+    "linkedin": "https://www.linkedin.com/pulse/rust-machine-learning-why-its-time-where-wins-andr%C3%A9-claudino-swbxf/",
+    "medium": "https://medium.com/@andrelgcclaudino/rust-for-machine-learning-why-its-time-and-where-it-wins-660bb779c3fe",
+    "date": "2026-10-13",
+    "pillar": "Rust+ML"
+  },
+  {
+    "slug": "rust-onnx-zero-copy-inference",
+    "title": "Rust ONNX Zero-Copy Inference: Shipping Models Without the C/C++ Tax",
+    "description": "How to run ONNX models in Rust with a typed IR and zero-copy paths — no FFI boundary, no C/C++ dependency, predictable latency. A practical guide to the modern Rust inference stack.",
+    "summary": "How to run ONNX models in Rust with a typed IR and zero-copy paths: no FFI boundary, no C/C++ dependency, predictable latency. A practical guide to the modern Rust inference stack.",
+    "linkedin": "https://www.linkedin.com/pulse/rust-onnx-zero-copy-inference-shipping-models-without-andr%C3%A9-claudino-xszef/",
+    "medium": "https://medium.com/@andrelgcclaudino/rust-onnx-zero-copy-inference-shipping-models-without-the-c-c-tax-04642dabdbd4",
+    "date": "2026-11-04",
+    "pillar": "Rust+ML"
+  },
+  {
+    "slug": "rust-typed-llm-routing",
+    "title": "Typed LLM Routing in Rust: Cut Cost Without Cutting Quality",
+    "description": "Treat LLM routing as a typed classification problem, not an LLM call. Why a single-forward-pass router in Rust is the cheapest reliable way to send easy requests to small models.",
+    "summary": "Treat LLM routing as a typed classification problem instead of an LLM call: one forward pass through a small classifier in Rust, a typed label, and escalation only when confidence is low.",
+    "linkedin": "https://www.linkedin.com/pulse/typed-llm-routing-rust-cut-cost-without-cutting-quality-claudino-q4iof/",
+    "medium": "https://medium.com/@andrelgcclaudino/typed-llm-routing-in-rust-cut-cost-without-cutting-quality-2045ee92dab4",
+    "date": "2026-11-10",
+    "pillar": "Rust+ML"
+  },
+  {
+    "slug": "finetuning-70b-vs-distill-3b",
+    "title": "You Fine-Tuned a 70B. Now Pay for It Forever.",
+    "description": "Fine-tuning a frontier model is a procurement decision; distilling the task into a small model is the engineering one. The memory math, the cost per million tokens, the distillation pipeline and a decision matrix.",
+    "summary": "The eval passed. Then the invoice arrived. Why fine-tuning a 70B is a procurement decision and distilling into a 3B is the engineering one, with the memory and token math.",
+    "linkedin": "",
+    "medium": "",
+    "date": "2026-12-09",
+    "pillar": "ML Engineering",
+    "published": false
+  },
+  {
+    "slug": "gta6-cpu-vs-gpu-llm-inference",
+    "title": "GTA 6 Is CPU-Bound. LLMs Are GPU-Bound. Both Are Wrong About Inference.",
+    "description": "A game that sold US$ 3.79B on day one runs at 30 FPS because its CPU, not its GPU, ran out of time. The same mistake happens in ML teams buying bigger GPUs for memory-bound decode.",
+    "summary": "A game that sold US$ 3.79B on day one runs at 30 FPS because its CPU, not its GPU, ran out of time. The same mistake happens in ML teams buying bigger GPUs for memory-bound decode.",
+    "linkedin": "https://www.linkedin.com/pulse/gta-6-cpu-bound-llms-gpu-bound-both-wrong-inference-andr%25C3%25A9-claudino-nu4wf/",
+    "medium": "https://medium.com/@andrelgcclaudino/gta-6-cpus-and-gpus-why-training-needs-a-gpu-but-inference-often-doesnt-c11fb24df0af",
+    "date": "2026-11-25",
+    "pillar": "GTA 6"
+  }
+]

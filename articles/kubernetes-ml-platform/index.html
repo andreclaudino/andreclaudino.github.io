@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kubernetes ML Platform: Orchestration Patterns That Keep the Bill Down</title>
+  <meta name="description" content="Platform patterns for ML workloads on Kubernetes: capacity classes, autoscaling, spot and scheduling choices that hold the line on spend." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/kubernetes-ml-platform/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Kubernetes ML Platform: Orchestration Patterns That Keep the Bill Down" />
+  <meta property="og:description" content="Platform patterns for ML workloads on Kubernetes: capacity classes, autoscaling, spot and scheduling choices that hold the line on spend." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/kubernetes-ml-platform/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Kubernetes ML Platform: Orchestration Patterns That Keep the Bill Down",
+    "description": "How to design a Kubernetes ML platform that trains, serves and streams without an always-on GPU bill \u2014 separating training from serving, orchestrating workflows, scaling elastically, sharing accelerators, and treating cost as an SLO.",
+    "image": "https://andreclaudino.com/assets/articles/kubernetes-ml-platform-cover.png",
+    "datePublished": "2026-10-20",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/kubernetes-ml-platform/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>Infra/Data</span></nav>
+      <header class="article__head">
+        <span class="pill">Infra/Data</span>
+        <h1 class="article__title">Kubernetes ML Platform: Orchestration Patterns That Keep the Bill Down</h1>
+        <p class="article__lead">How to design a Kubernetes ML platform that trains, serves and streams without an always-on GPU bill — separating training from serving, orchestrating workflows, scaling elastically, sharing accelerators, and treating cost as an SLO.</p>
+        <p class="article__meta">20 Oct 2026 · 5 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/kubernetes-ml-platform-orchestration-patterns-keep-bill-claudino-1er3c/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/kubernetes-ml-platform-orchestration-patterns-that-keep-the-bill-down-06b24d283556" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/kubernetes-ml-platform-cover.png" alt="Kubernetes ML Platform: Orchestration Patterns That Keep the Bill Down" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<figure>
+<img src="/assets/articles/kubernetes-ml-platform-diagram.png" alt="How this breaks down" />
+<figcaption aria-hidden="true">How this breaks down</figcaption>
+</figure>
+<h2 id="a-kubernetes-ml-platform-is-a-set-of-defaults-you-choose-on-purpose">A Kubernetes ML platform is a set of defaults you choose on purpose</h2>
+<p>Kubernetes hands you a scheduler, not an ML platform. The platform is the set of <em>defaults</em> you impose on top: how jobs are queued, where training runs, which nodes serve traffic, and what happens when the cluster is idle at 3 a.m.</p>
+<p>Most expensive ML platforms are not badly engineered — they are <strong>badly defaulted</strong>. The same Kubernetes control plane that runs cheaply can also run always-on GPU nodes, train on the cluster that serves live traffic, and bill you for capacity nobody is using. The fix is rarely a bigger cluster. It is better orchestration.</p>
+<p>This is the shape that survived contact with production on platforms I have built: separate training from serving, orchestrate workflows instead of scripting them, make compute elastic, share accelerators deliberately, and attribute cost to owners.</p>
+<h2 id="separate-training-from-serving">1. Separate training from serving</h2>
+<p>Training and serving have opposite operational personalities. Training is bursty, tolerates interruption, and can wait in a queue. Serving is steady, latency-sensitive, and must never be preempted mid-request. Running them on the same node pool forces every decision to compromise.</p>
+<ul>
+<li><strong>Training on ephemeral capacity</strong> — jobs that can be requeued, backed by spot/preemptible nodes and scale-to-zero pools.</li>
+<li><strong>Serving on a lean always-on tier</strong> — small, right-sized footprints on stable capacity.</li>
+<li><strong>Different scaling rules per tier</strong> — training scales with the queue; serving scales with request concurrency.</li>
+</ul>
+<p>Once the two tiers are separate, most of the cost and reliability arguments disappear, because each workload gets the instance class and scaling policy it actually needs.</p>
+<h2 id="orchestrate-workflows-dont-script-them">2. Orchestrate workflows, don’t script them</h2>
+<p>A cron job that shells into a pod is not a pipeline. It has no retries, no dependency graph, no artifacts, and no history.</p>
+<ul>
+<li><strong>Use a workflow engine for DAGs.</strong> Argo Workflows gives you dependencies, retries, timeouts and artifact passing so a failed step is recoverable instead of a mystery.</li>
+<li><strong>Make orchestration typed and declarative.</strong> <a href="https://github.com/neurono-ml/k8s-maestro">k8s-maestro</a> (<a href="https://crates.io/crates/k8s-maestro">crates.io</a>) lets you express jobs, ETL and ML steps as Kubernetes workflows with checkpointing and RBAC built in — the machinery preemption and sharing require.</li>
+<li><strong>Keep the pipeline in Git.</strong> A pipeline that exists only in a running cluster is a pipeline you cannot review, version, or reproduce.</li>
+</ul>
+<h2 id="make-compute-elastic">3. Make compute elastic</h2>
+<p>Idle capacity is the quietest line item on the bill. A GPU fleet sized for a brief daily peak spends most of its life over-provisioned.</p>
+<ul>
+<li><strong>Autoscale on the signal that matters</strong> — queue depth for training, request concurrency for serving (KEDA is the standard event-driven surface).</li>
+<li><strong>Prefer spot for anything interruptible</strong> and pair it with checkpointing so preemption costs minutes, not hours.</li>
+<li><strong>Right-size node groups</strong> instead of running one oversized pool for every workload.</li>
+</ul>
+<p>Combined spot plus autoscaling delivered a <strong>~56% cloud cost reduction</strong> on a real data/ML platform I worked on, and a broader cluster redesign with KEDA autoscaling and right-sized node groups contributed to an <strong>~87% infrastructure cost reduction</strong> on a high-volume platform — the same workloads, a fraction of the bill.</p>
+<h2 id="share-accelerators-deliberately">4. Share accelerators deliberately</h2>
+<p>GPUs are the most contended resource in the rack, and scheduling is where sharing either happens or fails.</p>
+<ul>
+<li><strong>Partition small jobs</strong> with MIG so many workloads share one device instead of each reserving a whole card.</li>
+<li><strong>Give batch jobs lower priority</strong> so interactive work can claim accelerators when needed.</li>
+<li><strong>Use gang scheduling</strong> so a distributed training job does not hold half a node group while waiting for the rest of its workers.</li>
+<li><strong>Enforce namespace quotas</strong> so one team’s runaway job cannot monopolize the pool.</li>
+</ul>
+<p>On a recommender platform I built, serving peaks of <strong>~10M requests/minute</strong> were absorbed by dynamic scaling and shared capacity rather than a permanently oversized fleet — elasticity, not bigger hardware.</p>
+<h2 id="stream-data-like-a-first-class-citizen">5. Stream data like a first-class citizen</h2>
+<p>ML platforms are only as real-time as their data path. Batch-only ingestion forces everything downstream to be stale.</p>
+<ul>
+<li><strong>Decouple producers from consumers</strong> with a message broker so a slow consumer cannot stall the pipeline.</li>
+<li><strong>Bridge into the lakehouse</strong> — object storage plus an open table format — so streaming and batch share one source of truth.</li>
+<li><strong>Prefer lightweight engines where they fit.</strong> <a href="https://github.com/neurono-ml/rabbitmq_streamer">rabbitmq_streamer</a> (<a href="https://crates.io/crates/rabbitmq_streamer">crates.io</a>) is a Rust client for RabbitMQ Streams, useful when you want a small, typed streaming ingest path rather than a heavyweight framework. On the analytics side, Rust-based engines (DataFusion) and Trino cut the overhead of JVM-heavy stacks.</li>
+</ul>
+<h2 id="attribute-cost-and-gate-on-quality">6. Attribute cost and gate on quality</h2>
+<p>You cannot govern what you do not attribute, and you cannot optimize what you cannot see.</p>
+<ul>
+<li><strong>Tag every resource</strong> by team, model and workload so every line has an owner.</li>
+<li><strong>Track cost per job, per inference and per training run</strong> as SLOs next to latency and accuracy.</li>
+<li><strong>Gate changes on evals</strong> — if quality holds and cost drops, ship it; if quality drops, the saving is a loan, not a win.</li>
+</ul>
+<p>The platform stops being a monthly budget argument the moment cost has owners and a diff.</p>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>A Kubernetes ML platform is a <strong>set of defaults</strong> — choose them on purpose.</li>
+<li><strong>Separate training from serving</strong>: opposite personalities deserve different tiers.</li>
+<li><strong>Orchestrate</strong> (Argo, k8s-maestro) instead of scripting; keep pipelines in Git.</li>
+<li><strong>Elasticity pays</strong>: spot + autoscaling cut cloud cost <strong>~56%</strong> and a cluster redesign contributed to <strong>~87%</strong> infrastructure cost reduction (first-person experience).</li>
+<li><strong>Share accelerators</strong> (MIG, priority, gang scheduling, quotas) and sustain <strong>~10M req/min</strong> peaks by scaling, not by oversizing.</li>
+<li><strong>Attribute cost</strong> as an SLO and gate every change on evals.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Own production experience (company-agnostic), 2026 — spot + autoscaling cloud cost cut (~56%); KEDA / cluster redesign infrastructure cost cut (~87%); recommender serving peaks ~10M requests/minute sustained by dynamic scaling.</li>
+<li>General technical facts: Kubernetes scheduler and node pools, Argo Workflows DAGs, KEDA event-driven autoscaling, MIG partitioning, gang scheduling, spot/preemptible interruption — no numeric claims.</li>
+<li><a href="https://github.com/neurono-ml/k8s-maestro">k8s-maestro</a> and <a href="https://github.com/neurono-ml/rabbitmq_streamer">rabbitmq_streamer</a> — open-source tooling referenced, not measured.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/k8s-maestro">k8s-maestro</a> · <a href="https://crates.io/crates/k8s-maestro">crates.io</a> — type-safe Kubernetes workflows; <a href="https://github.com/neurono-ml/rabbitmq_streamer">rabbitmq_streamer</a> · <a href="https://crates.io/crates/rabbitmq_streamer">crates.io</a> — Rust client for RabbitMQ Streams; <a href="https://github.com/neurono-ml/kind-testcontainers-skill">kind-testcontainers-skill</a> — local Kubernetes testing for the platform layers above.</li>
+<li><strong>Product:</strong> <a href="https://indie-sync.pages.dev/">IndieSync</a> — AI-assisted audiobook/podcast production.</li>
+<li><a href="/articles/infra-kubernetes-gpu-autoscaling/">Kubernetes GPU Autoscaling: Getting the Right Accelerator at the Right Time</a></li>
+<li><a href="/articles/infra-realtime-features-lakehouse/">Real-Time Feature Engineering in a Lakehouse</a></li>
+<li><a href="/articles/ml-cost-optimization-finops/">ML Cost Optimization: The FinOps Levers That Actually Move the Bill</a></li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/aiops-observability/"><span>Newer</span><strong>AIOps Observability: Making AI Systems Explain Themselves in Production</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/llm-agents-in-production/"><span>Older</span><strong>LLM Agents in Production: Evals, Cost, and the Failure Modes Nobody Demos</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="627" viewBox="0 0 1200 627">
+<rect width="1200" height="627" fill="#FDF2F8"/>
+<circle cx="1160" cy="-30" r="300" fill="#EC4899" opacity="0.14"/>
+<circle cx="-40" cy="667" r="240" fill="#8B5CF6" opacity="0.14"/>
+<rect x="80" y="86" width="280" height="54" rx="27" fill="#EC4899" opacity="0.16"/>
+<text x="102" y="122" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="700" fill="#EC4899" text-anchor="start">GENAI</text>
+<text x="80" y="266" font-family="Inter, Arial, sans-serif" font-size="64" font-weight="800" fill="#4C0519" text-anchor="start">Small Language Models:</text>
+<text x="80" y="342" font-family="Inter, Arial, sans-serif" font-size="64" font-weight="800" fill="#4C0519" text-anchor="start">Fine-Tuning the Work That</text>
+<text x="80" y="418" font-family="Inter, Arial, sans-serif" font-size="64" font-weight="800" fill="#4C0519" text-anchor="start">Never Needed a Frontier</text>
+<text x="80" y="494" font-family="Inter, Arial, sans-serif" font-size="64" font-weight="800" fill="#4C0519" text-anchor="start">Model</text>
+<text x="80" y="566" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="normal" fill="#9D174D" text-anchor="start">@andreclaudino · MLOps &amp; AI Platform</text>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="627" viewBox="0 0 1200 627">
+<rect width="1200" height="627" fill="#FAFAF9"/>
+<circle cx="1160" cy="-30" r="300" fill="#111827" opacity="0.14"/>
+<circle cx="-40" cy="667" r="240" fill="#F97316" opacity="0.14"/>
+<rect x="80" y="92" width="280" height="54" rx="27" fill="#111827" opacity="0.16"/>
+<text x="102" y="128" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="700" fill="#111827" text-anchor="start">RUST+ML</text>
+<text x="80" y="300" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="800" fill="#111827" text-anchor="start">Typed LLM Routing in Rust:</text>
+<text x="80" y="386" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="800" fill="#111827" text-anchor="start">Cut Cost Without Cutting</text>
+<text x="80" y="472" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="800" fill="#111827" text-anchor="start">Quality</text>
+<text x="80" y="545" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="normal" fill="#57534E" text-anchor="start">@andreclaudino · MLOps &amp; AI Platform</text>
+</svg>

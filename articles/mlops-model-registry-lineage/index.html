@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Model Registry &amp; Lineage: The Control Plane for Shipping Models</title>
+  <meta name="description" content="Versioning and aliases, lineage from dataset to endpoint, promotion gates and retirement. The control plane that makes every model decision reversible and every incident explainable." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/mlops-model-registry-lineage/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Model Registry &amp; Lineage: The Control Plane for Shipping Models" />
+  <meta property="og:description" content="Versioning and aliases, lineage from dataset to endpoint, promotion gates and retirement. The control plane that makes every model decision reversible and every incident explainable." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/mlops-model-registry-lineage/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Model Registry & Lineage: The Control Plane for Shipping Models",
+    "description": "A model registry is the system of record for what is in production and why. Versioning, model lineage from dataset to endpoint, promotion gates, metadata schema and retirement \u2014 with practical patterns that survive audits and incidents.",
+    "image": "https://andreclaudino.com/assets/articles/mlops-model-registry-lineage-cover.png",
+    "datePublished": "2026-10-29",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/mlops-model-registry-lineage/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>MLOps</span></nav>
+      <header class="article__head">
+        <span class="pill">MLOps</span>
+        <h1 class="article__title">Model Registry &amp; Lineage: The Control Plane for Shipping Models</h1>
+        <p class="article__lead">A model registry is the system of record for what is in production and why. Versioning, model lineage from dataset to endpoint, promotion gates, metadata schema and retirement — with practical patterns that survive audits and incidents.</p>
+        <p class="article__meta">29 Oct 2026 · 5 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/model-registry-lineage-control-plane-shipping-models-andr%C3%A9-claudino-liwef/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/model-registry-lineage-the-control-plane-for-shipping-models-4fe692e5a862" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/mlops-model-registry-lineage-cover.png" alt="Model Registry &amp; Lineage: The Control Plane for Shipping Models" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<figure>
+<img src="/assets/articles/mlops-model-registry-lineage-diagram.png" alt="How this breaks down" />
+<figcaption aria-hidden="true">How this breaks down</figcaption>
+</figure>
+<h2 id="which-model-is-in-production-and-why-if-that-takes-an-afternoon-you-have-a-problem.">“Which model is in production, and why?” If that takes an afternoon, you have a problem.</h2>
+<p>Every ML team eventually has this conversation. A metric moved. Support is asking what changed. Someone opens a shared drive, finds <code>model_final_v3_FINAL.pkl</code>, and nobody can say which data trained it, which commit produced it, or who approved it. The model works — until the moment you need to explain or roll it back.</p>
+<p>A model registry fixes that, but only if you treat it as a <strong>control plane</strong> rather than a file dump. And the part that actually saves you is not the artifact — it is the <strong>lineage</strong> attached to it.</p>
+<h2 id="a-registry-is-a-control-plane-not-a-folder">A registry is a control plane, not a folder</h2>
+<p>The MLflow Model Registry is a centralized store — APIs and UI — for managing the full lifecycle of a model. It tracks versions, aliases, tags and, crucially, lineage: which experiment and run produced each model (MLflow, 2026).</p>
+<p>The distinction matters. A folder answers “where is the file?” A control plane answers:</p>
+<ul>
+<li><strong>What is this?</strong> — immutable version, linked to its training run.</li>
+<li><strong>Where did it come from?</strong> — dataset → run → model version → endpoint.</li>
+<li><strong>Who can promote it?</strong> — approval policy, not a Slack message.</li>
+<li><strong>How do I undo it?</strong> — point serving back at the previous version.</li>
+</ul>
+<p>If your “registry” is a bucket with a naming convention, you have storage. You do not have governance, and you will feel the difference during an incident.</p>
+<h2 id="versioning-and-aliases-champion-challenger">Versioning and aliases: champion / challenger</h2>
+<p>Two concepts do most of the operational work:</p>
+<ul>
+<li><strong>Model version</strong> — immutable. Every registration is a new, never-overwritten entry, so you can roll back and run parallel versions (MLflow, 2026).</li>
+<li><strong>Model alias</strong> — a mutable, named pointer to a version. Serving reads an alias like <code>champion</code>; the candidate sits behind <code>challenger</code> (MLflow, 2026).</li>
+</ul>
+<p>The alias pattern is what makes promotion a <em>pointer flip</em> instead of a redeploy. You evaluate the challenger, then move the alias. Rollback is the same operation in reverse — which is why teams that use aliases recover in minutes while teams that don’t rebuild pipelines under pressure.</p>
+<blockquote>
+<p>Rule: never let production code hard-code a model <em>version</em>. Serve an <em>alias</em>. The alias is your rollback handle.</p>
+</blockquote>
+<h2 id="lineage-dataset-run-version-endpoint">Lineage: dataset → run → version → endpoint</h2>
+<p>Lineage is the traceability spine. Each registered version links back to the run (and notebook) that produced it, so you can trace exactly how a model was trained — with what data and parameters (MLflow, 2026). Mature setups render this as a graph: dataset → training run → model version → serving endpoint (MLflow, 2026).</p>
+<p>Practical lineage checklist:</p>
+<ul>
+<li><strong>Data:</strong> dataset version/hash and the feature snapshot the run consumed.</li>
+<li><strong>Code:</strong> git commit and pipeline run ID.</li>
+<li><strong>Config:</strong> hyperparameters, seed, environment image digest.</li>
+<li><strong>Eval:</strong> the evaluation report that justified promotion.</li>
+<li><strong>Serving:</strong> which endpoint serves which version, and since when.</li>
+</ul>
+<p>Lineage is only as good as its weakest link. A perfect model hash with an unversioned dataset is still unreproducible — you have provenance for the artifact but not for the science.</p>
+<h2 id="promotion-gates-evidence-before-movement">Promotion gates: evidence before movement</h2>
+<p>Registration is not promotion. Promotion is a gated transition, and the gate should be policy, not personality. The documented pattern: an ML lead approval for staging and production promotion (verifying evaluation artifacts and thresholds), plus a data-owner approval when the training dataset changes between versions (MLflow, 2026).</p>
+<p>Design it so the pipeline, not a human’s memory, enforces it:</p>
+<ul>
+<li>The candidate must attach its eval artifacts before promotion is allowed.</li>
+<li>The evaluation gate compares it against the current champion on a held-out set (MLflow, 2026).</li>
+<li>Approval and promotion are recorded in the registry as metadata — part of the audit trail.</li>
+</ul>
+<p>The failure modes without this discipline are boringly consistent: spreadsheet-based tracking, missing provenance, ungated promotion and no formal retirement process (MLflow, 2026). Each one is a small policy decision away from being fixed.</p>
+<h2 id="a-metadata-schema-that-pays-rent">A metadata schema that pays rent</h2>
+<p>Tags are cheap; a coherent schema is what makes them useful. I keep a small, enforced set on every version:</p>
+<ul>
+<li><code>git_commit</code>, <code>pipeline_run_id</code>, <code>dataset_version</code></li>
+<li><code>eval_metric</code> (the headline metric and its threshold)</li>
+<li><code>training_date</code>, <code>owner</code>, <code>use_case</code></li>
+<li><code>deprecation_target</code></li>
+</ul>
+<p>Set <code>deprecation_target</code> at registration time, not later (MLflow, 2026). A model with no planned end-of-life quietly accumulates access rights and becomes an attack surface nobody owns.</p>
+<p>For regulated or high-stakes models, retention is a policy, not a default. Industry guidance in 2026 describes continuous monitoring with periodic human review for regulated models, and multi-year retention windows (for example, a 7-year retention tier) (MLflow, 2026). Treat those as policy inputs to design, and confirm them against your own jurisdiction — do not inherit a number from a blog.</p>
+<h2 id="first-person-what-a-registry-changed-on-a-platform-i-built">First-person: what a registry changed on a platform I built</h2>
+<p>On a production ML platform I ran, the registry was the difference between a retraining cycle I trusted and one I feared. Promotion was a gate with an attached evaluation report; serving read an alias; rollback was a pointer flip. When the recommender I operated absorbed peaks near <strong>10M requests/minute</strong>, the serving layer never needed to know which model version was live — only that <code>champion</code> was healthy (first-person).</p>
+<p>The registry did not make the models better. It made every decision reversible and every incident explainable, which is the actual product of governance.</p>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>A registry is a control plane: version, lineage, aliases, promotion, retirement.</li>
+<li>Serve an <strong>alias</strong>, never a hard-coded version — that is your rollback handle.</li>
+<li>Lineage must span dataset → run → version → endpoint, or reproducibility is a myth.</li>
+<li>Promotion is a gated transition backed by evaluation evidence, not a Slack approval.</li>
+<li>Set <code>deprecation_target</code> at registration; retirement is part of the lifecycle.</li>
+<li>Retention windows are policy decisions (e.g., 7-year tiers for regulated models) — verify for your context.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>MLflow — <em>Model Registry</em> documentation, 2026 (centralized store; versioning, aliases, lineage to experiment/run).</li>
+<li>MLflow — <em>AI Model Registry Management Checklist</em>, 2026 (lineage graph dataset → run → version → endpoint; ML lead and data-owner approvals; evaluation artifacts; deprecation targets; 7-year retention tier and periodic review for regulated models).</li>
+<li>First-person production experience: promotion-by-gate and alias-based serving on a production ML platform; recommender peaks ~10M req/min.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a> · <a href="https://crates.io/crates/serde-onnx">crates.io</a> — a serde-first ONNX IR, useful when registry artifacts need a stable, inspectable model format; <a href="https://github.com/neurono-ml/k8s-maestro">k8s-maestro</a> · <a href="https://crates.io/crates/k8s-maestro">crates.io</a> — type-safe Kubernetes workflows for the promotion pipeline.</li>
+<li><a href="/articles/mlops-production-checklist/">The MLOps Production Checklist: What an MLOps Engineer Actually Ships</a></li>
+<li><a href="/articles/mlops-continuous-training/">Continuous Training ML: Keeping Models Fresh Without Shipping Regressions</a></li>
+<li><a href="/articles/aiops-observability/">AIOps Observability for ML Systems</a></li>
+<li><a href="/articles/ml-cost-optimization-finops/">FinOps for ML: Cutting Inference and Infrastructure Costs</a></li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/ml-cost-optimization-finops/"><span>Newer</span><strong>ML Cost Optimization: The FinOps Levers That Actually Move the Bill</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/aiops-observability/"><span>Older</span><strong>AIOps Observability: Making AI Systems Explain Themselves in Production</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

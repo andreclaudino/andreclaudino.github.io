@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rust ONNX Zero-Copy Inference: Shipping Models Without the C/C++ Tax</title>
+  <meta name="description" content="How to run ONNX models in Rust with a typed IR and zero-copy paths: no FFI boundary, no C/C++ dependency, predictable latency. A practical guide to the modern Rust inference stack." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/rust-onnx-zero-copy-inference/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Rust ONNX Zero-Copy Inference: Shipping Models Without the C/C++ Tax" />
+  <meta property="og:description" content="How to run ONNX models in Rust with a typed IR and zero-copy paths: no FFI boundary, no C/C++ dependency, predictable latency. A practical guide to the modern Rust inference stack." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/rust-onnx-zero-copy-inference/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Rust ONNX Zero-Copy Inference: Shipping Models Without the C/C++ Tax",
+    "description": "How to run ONNX models in Rust with a typed IR and zero-copy paths \u2014 no FFI boundary, no C/C++ dependency, predictable latency. A practical guide to the modern Rust inference stack.",
+    "image": "https://andreclaudino.com/assets/articles/rust-onnx-zero-copy-inference-cover.png",
+    "datePublished": "2026-11-04",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/rust-onnx-zero-copy-inference/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>Rust+ML</span></nav>
+      <header class="article__head">
+        <span class="pill">Rust+ML</span>
+        <h1 class="article__title">Rust ONNX Zero-Copy Inference: Shipping Models Without the C/C++ Tax</h1>
+        <p class="article__lead">How to run ONNX models in Rust with a typed IR and zero-copy paths — no FFI boundary, no C/C++ dependency, predictable latency. A practical guide to the modern Rust inference stack.</p>
+        <p class="article__meta">04 Nov 2026 · 4 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/rust-onnx-zero-copy-inference-shipping-models-without-andr%C3%A9-claudino-xszef/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/rust-onnx-zero-copy-inference-shipping-models-without-the-c-c-tax-04642dabdbd4" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/rust-onnx-zero-copy-inference-cover.png" alt="Rust ONNX Zero-Copy Inference: Shipping Models Without the C/C++ Tax" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<figure>
+<img src="/assets/articles/rust-onnx-zero-copy-inference-diagram.png" alt="How this breaks down" />
+<figcaption aria-hidden="true">How this breaks down</figcaption>
+</figure>
+<h2 id="the-hidden-cost-isnt-the-math.-its-the-boundary.">The hidden cost isn’t the math. It’s the boundary.</h2>
+<p>Every inference stack has a moment where the data crosses from one world into another. In the classic Python stack, that moment is an FFI call into C or C++: the interpreter hands a buffer to a native kernel, the kernel hands back a tensor, and somewhere in between memory is copied, lifetime is guessed, and latency is lost.</p>
+<p>That boundary — not the matrix multiplication — is where most of the “why is this slow?” surprises live. In Rust, you can make the boundary <strong>typed</strong> and, where it matters, <strong>zero-copy</strong>. Combined with ONNX as the interchange format, the result is an inference path with no interpreter and no C/C++ tax.</p>
+<p>I proved this on a real platform: a legacy multi-threaded NLP serving engine rewritten in Rust + ONNX took latency from <strong>~10 minutes to ~10 milliseconds</strong> and cut operating cost by <strong>~87%</strong>. Same model artifacts, a completely different cost structure.</p>
+<h2 id="why-the-ffi-boundary-is-the-real-bottleneck">Why the FFI boundary is the real bottleneck</h2>
+<p>The FFI boundary is expensive for reasons that have nothing to do with arithmetic:</p>
+<ul>
+<li><strong>Copies in both directions.</strong> Buffers get marshalled into the native runtime’s layout.</li>
+<li><strong>Lifetime ambiguity.</strong> Who owns the memory, and when is it freed? The answer is often “nobody is sure”, which forces defensive copies.</li>
+<li><strong>Interpreter and GC interference.</strong> A collection cycle during a request spikes your tail.</li>
+<li><strong>Opaque errors.</strong> A failure inside the native call returns a generic error code and a stack you cannot read.</li>
+</ul>
+<p>Each item is individually survivable. Together they turn a latency budget into guesswork. Moving the whole path into Rust collapses the boundary: the generated operator, the model IR and the caller all share one type system and one memory model.</p>
+<h2 id="zero-copy-is-a-design-property-not-a-flag">Zero-copy is a design property, not a flag</h2>
+<p>There is no <code>--zero-copy</code> switch. Zero-copy emerges when three decisions line up:</p>
+<ol type="1">
+<li><strong>The IR is typed.</strong> When the model graph is represented as typed Rust structs, the loader does not guess field lengths or reinterpret raw bytes. <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a> (<a href="https://crates.io/crates/serde-onnx">crates.io</a>) gives ONNX a serde-first IR: export typed Rust structs to valid <code>.onnx</code>, and decode any model into typed payloads, with no C/C++ dependency.</li>
+<li><strong>Views, not copies.</strong> Inputs and intermediate tensors are exposed as borrow-based views (e.g. <code>ndarray</code>) so a stage hands the next stage a reference instead of a duplicate.</li>
+<li><strong>Ownership is explicit.</strong> Rust’s borrow checker enforces at compile time what the FFI stack checks at best at runtime — that no one mutates memory someone else is reading.</li>
+</ol>
+<p>Because the compiler enforces ownership, the safety of the zero-copy path is guaranteed <em>by construction</em>, not by convention.</p>
+<h2 id="the-inference-path-step-by-step">The inference path, step by step</h2>
+<p>A clean Rust ONNX inference pipeline looks like this:</p>
+<ol type="1">
+<li><strong>Decode</strong> the model into a typed IR (serde-onnx) — no protobuf C++ runtime required.</li>
+<li><strong>Validate</strong> shapes and operator support before serving a single request.</li>
+<li><strong>Load weights</strong> from Safetensors or the ONNX initializers as zero-copy views.</li>
+<li><strong>Run</strong> the graph with a Rust-native executor (or dispatch supported ops to a runtime while keeping custom ops in Rust).</li>
+<li><strong>Return</strong> outputs as views the caller owns, avoiding a final copy on the way out.</li>
+</ol>
+<p>Steps 2 and 5 are the ones most teams skip — and the ones that decide whether the path is truly zero-copy or merely “fast enough on the demo”.</p>
+<h2 id="when-to-reach-for-native-operators">When to reach for native operators</h2>
+<p>ONNX covers the common graph, but real products have custom ops: a domain-specific pooling, a quantized kernel, a routing head. <strong>Candle</strong> — the Rust-native tensor framework — is built for exactly that case, and it is the substrate I use for the typed-lm routing model. The pattern is pragmatic: <strong>consume the standard ONNX graph, and only drop to native Rust for the operators ONNX cannot express.</strong> Interoperate first; reimplement last.</p>
+<h2 id="measure-then-rewrite">Measure, then rewrite</h2>
+<ul>
+<li><strong>Profile the actual bottleneck.</strong> Often it is the boundary, the copy, or the tokenizer — not the model.</li>
+<li><strong>Rewrite the hot path in Rust.</strong> Keep the rest of the system where it is productive.</li>
+<li><strong>Track latency as an SLO.</strong> Predictable p99 is the whole point; a fast median with a terrible tail is not a win.</li>
+<li><strong>Interoperate via ONNX/Safetensors.</strong> The artifact is the contract between teams and languages.</li>
+</ul>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>The FFI boundary — not the math — is where inference time and cost hide.</li>
+<li>Typed ONNX (serde-onnx) makes zero-copy a design property, not a runtime trick.</li>
+<li>Rust enforces memory and ownership safety at compile time; the win is guaranteed, not hoped for.</li>
+<li>Consume standard ONNX graphs, drop to Candle only for custom operators, and measure first.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Own production experience: NLP serving engine rewritten in Rust + ONNX — ~10 minutes → ~10 ms latency, ~87% operating cost reduction.</li>
+<li>ONNX — open model interchange format (specification); <code>serde-onnx</code> — serde-first ONNX IR in Rust.</li>
+<li>Candle — Rust-native tensor/ML framework (project documentation).</li>
+<li>ndarray / Safetensors — Rust array and weight-serialization libraries (project documentation).</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a> · <a href="https://crates.io/crates/serde-onnx">crates.io</a> — serde-first ONNX IR with no C/C++ dependency; <a href="https://github.com/neurono-ml/typed-lm">typed-lm</a> — typed, single-forward-pass LLM routing in Rust; <a href="https://github.com/neurono-ml/sciencekit">sciencekit</a> · <a href="https://neurono-ml.github.io/sciencekit/">docs site</a> — scikit-learn reimplemented in Rust.</li>
+<li><a href="/articles/rust-for-machine-learning/">Rust for Machine Learning</a> — the pillar guide.</li>
+<li><a href="/articles/rust-typed-llm-routing/">Typed LLM Routing in Rust</a> — the serving-side classifier.</li>
+<li><a href="/articles/llm-agents-in-production/">LLM Agents in Production</a></li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/rust-typed-llm-routing/"><span>Newer</span><strong>Typed LLM Routing in Rust: Cut Cost Without Cutting Quality</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/mlops-continuous-training/"><span>Older</span><strong>Continuous Training ML: Keeping Models Fresh Without Shipping Regressions</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

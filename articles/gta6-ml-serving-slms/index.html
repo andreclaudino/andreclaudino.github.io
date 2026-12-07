@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GTA 6 Doesn&#x27;t Run LLM NPCs. Your Serving Bill Probably Does.</title>
+  <meta name="description" content="Launch week assumed every GTA 6 NPC was an LLM. Digital Foundry&#x27;s data says the crowds are CPU-bound and right-sized for a 33.3 ms budget. The same discipline — small models on defined tasks, continuous batching, difficulty-based routing, cost as a frame budget — cuts serving bills without cutting quality." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/gta6-ml-serving-slms/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="GTA 6 Doesn&#x27;t Run LLM NPCs. Your Serving Bill Probably Does." />
+  <meta property="og:description" content="Launch week assumed every GTA 6 NPC was an LLM. Digital Foundry&#x27;s data says the crowds are CPU-bound and right-sized for a 33.3 ms budget. The same discipline — small models on defined tasks, continuous batching, difficulty-based routing, cost as a frame budget — cuts serving bills without cutting quality." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/gta6-ml-serving-slms/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "GTA 6 Doesn't Run LLM NPCs. Your Serving Bill Probably Does.",
+    "description": "GTA 6's crowds don't run on LLMs. Digital Foundry confirmed the NPC AI is CPU-bound and right-sized for a 33.3 ms frame budget. The same right-sizing discipline \u2014 small models, batching, routing, cost as a budget \u2014 cuts LLM serving bills without cutting quality.",
+    "image": "https://andreclaudino.com/assets/articles/gta6-ml-serving-slms-cover.png",
+    "datePublished": "2026-12-04",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/gta6-ml-serving-slms/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>GTA 6</span></nav>
+      <header class="article__head">
+        <span class="pill">GTA 6</span>
+        <h1 class="article__title">GTA 6 Doesn&#x27;t Run LLM NPCs. Your Serving Bill Probably Does.</h1>
+        <p class="article__lead">GTA 6&#x27;s crowds don&#x27;t run on LLMs. Digital Foundry confirmed the NPC AI is CPU-bound and right-sized for a 33.3 ms frame budget. The same right-sizing discipline — small models, batching, routing, cost as a budget — cuts LLM serving bills without cutting quality.</p>
+        <p class="article__meta">04 Dec 2026 · 7 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/gta-6-doesnt-run-llm-npcs-your-serving-bill-probably-does-claudino-8nfrf/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/what-gta-6s-npc-crowds-teach-about-serving-ai-without-the-frontier-model-tax-99fa3ddfaeaf" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/gta6-ml-serving-slms-cover.png" alt="GTA 6 Doesn&#x27;t Run LLM NPCs. Your Serving Bill Probably Does." loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<h2 id="the-rumor-that-wrote-itself">The rumor that wrote itself</h2>
+<p>In the weeks before launch, one claim kept showing up in my feeds: every NPC in GTA 6 is running on an LLM. A third-party analysis even described an engine rebuilt with “ML-based NPC behaviour” and cloud-assisted streaming (andrew-blog.dev, “Beyond the Hype”, July 2026). It is a plausible-sounding architecture idea — and that is all it is. Rockstar has never publicly stated that its crowds run on language models, and no public evidence says they do.</p>
+<p>What is confirmed is the opposite shape of the problem. Digital Foundry’s launch analysis found that GTA 6’s CPU is the limiter, not the GPU: when crowds enter their most advanced AI routines in dense scenes, the frame rate falls from 30 fps into the 20s, and hitting 40 fps would require 25 ms per frame against a 33.3 ms budget (Digital Foundry, 18–23 November 2026). The crowds are big — community analyses estimate roughly 600k NPC animations versus ~55k in GTA V, an approximate figure — and they still run inside a console frame budget (Rockstar technical Q&amp;A via ixbt.games, 18 November 2026).</p>
+<p><strong>Apply it:</strong> write down what your inference stack actually runs per request. Most teams can name their model. Very few can name the cost per request, the p99, and which model class each request class really needs. GTA 6’s crowds are memorable because someone constrained them on purpose.</p>
+<h2 id="one-ai-per-npc-does-not-fit-a-frame-budget">One AI per NPC does not fit a frame budget</h2>
+<p>Every NPC in a dense scene cannot get unlimited compute. The engine spends its 33.3 ms budget deliberately: cheap routines for the calm majority, expensive routines only when a scene justifies them — and even then, the budget binds. At a 30 fps target there is no “scale it up and see” option. The budget decides.</p>
+<p>LLM serving has the same shape, and the physics are documented. Autoregressive decode is memory-bandwidth-bound: attention kernels stay memory-bound even at large batches, and one study measured more than 50% of cycles stalled waiting on data (arXiv:2503.08311, March 2026). Prefill is compute-bound; decode is memory-bound; the KV cache grows with sequence length (Baseten guides, updated 2 November 2026). A frontier model spends that scarce bandwidth on every single token of every single request.</p>
+<p><strong>Apply it:</strong> treat p99 latency like Rockstar treats the frame budget. It is not a report you read later — it is the constraint that picks the model, the quantization, and the batch shape before the first request lands.</p>
+<figure>
+<img src="/assets/articles/gta6-ml-serving-slms-diagram.png" alt="Diagram — Serve like an engine: one budget per frame" />
+<figcaption aria-hidden="true">Diagram — Serve like an engine: one budget per frame</figcaption>
+</figure>
+<h2 id="most-requests-dont-need-the-frontier-model">Most requests don’t need the frontier model</h2>
+<p>Here is the uncomfortable math. Published benchmarks in 2026 put well-tuned small language models within 1–2 percentage points of GPT-5-class models on well-defined classification tasks, at 5–15% of the serving cost (Ciralgo, 2026 — vendor estimate). Other analyses put the running cost of SLMs at 10–30x less than frontier models for narrow, repetitive workloads (360DigitalTransformation, 2026 — vendor estimate), with one production guide reporting around 75% lower inference costs from moving right-sized models onto vLLM (Spheron, 2026 — vendor estimate). Treat those exact numbers as vendor estimates; the direction is consistent across all of them.</p>
+<p>This is not “small models are enough” in general — I covered where fine-tuning actually pays off in a previous article (Small Language Models: Fine-Tuning Is the Work, Never the Model). The serving-side claim is narrower: for high-volume, well-defined tasks — classification, routing decisions, extraction, tool selection — the frontier model is usually the most expensive correct answer.</p>
+<p><strong>Apply it:</strong> tag each production workload as <em>defined</em> or <em>open-ended</em>. Defined tasks get a right-sized model and a measured quality bar. Open-ended tasks keep the frontier model. Then measure the volume split on your own traffic instead of trusting anyone’s rule of thumb.</p>
+<h2 id="batch-like-the-engine-schedules-npcs">Batch like the engine schedules NPCs</h2>
+<p>GTA 6’s crowds are not one NPC per CPU core. The engine schedules them together, right-sizes their routines, and drops to cheap behaviour when the frame is tight. Batch-1 inference is the serving equivalent of one NPC per core: the GPU idles between tokens while the bill keeps running.</p>
+<p>Modern serving engines fix this with continuous batching and PagedAttention — new requests join mid-flight, KV cache is paged instead of pre-reserved, and a single GPU serves many concurrent sequences without wasting memory on fragmentation (vLLM docs, 2026). That is also why SLMs benefit twice: a small model leaves more room for concurrent sequences in the same memory that a frontier model would spend on one.</p>
+<p><strong>Apply it:</strong> if you are not on a batching-capable runtime (vLLM, TGI, TensorRT-LLM, or a managed equivalent), fix that before you touch anything else. It is the cheapest win on the entire bill.</p>
+<h2 id="escalate-on-difficulty-not-by-default">Escalate on difficulty, not by default</h2>
+<p>The GTA 6 pattern is escalation by scene difficulty: cheap routines for ambient crowds, advanced AI only when the moment demands it. The serving equivalent is routing — a small model first, with escalation to the frontier model when confidence, complexity, or the caller’s tier says so. I described the typed-routing pattern in Rust in a previous article (Typed LLM Routing); the important part is not the language, it is the policy: escalation must be a measured decision, not a fallback habit.</p>
+<p>Two rules keep it honest. First, route on measurable signals (task type, length, confidence score), not on vibes. Second, always measure the escalated traffic separately — it is the part that can silently grow until the saving is gone.</p>
+<p><strong>Apply it:</strong> start with the two-class version: a right-sized default plus one escalation path. Track the escalation rate weekly. If it trends above your threshold, either the small model needs work or the traffic was never “defined” to begin with.</p>
+<h2 id="enforce-cost-per-request-like-rockstar-enforces-the-frame">Enforce cost per request like Rockstar enforces the frame</h2>
+<p>The frame budget is not a dashboard Rockstar glances at after launch. It constrains every design decision, every day. Cost per request deserves the same treatment: a budget the serving layer knows, enforced continuously — because the failure mode is silent. Quality stays fine, latency stays fine, and the bill doubles (the exact pattern FinOps teams describe when GPU spend grows while nothing else moves).</p>
+<p>The practical loop is three numbers per workload: quality (measured on a fixed eval set), p99 latency, and cost per request. When any two of the three drift, the routing policy is the first thing to review — not the hardware.</p>
+<p><strong>Apply it:</strong> put cost per request on the same dashboard as p99, with a budget line. Alerts fire when a workload crosses its budget, the same way an SLO burn rate pages you. A model choice that cannot state its cost is not a choice — it is a default.</p>
+<h2 id="takeaway">Takeaway</h2>
+<p>GTA 6’s crowds are impressive precisely because they are constrained: no unlimited compute, no LLM per NPC, an engine that spends its 33.3 ms budget on purpose. That is the serving lesson. Right-size the model to the task, batch the traffic, escalate on measured difficulty, and enforce cost per request like a frame budget. The frontier model is a budget decision — not a default.</p>
+<h2 id="cta">CTA</h2>
+<ul>
+<li>If you have run this right-sizing loop in production, what broke first — the routing policy or the eval set? Tell me in the comments; I collect failure stories better than success stories.</li>
+<li>React if you want more articles translating game-engine constraints into serving architecture.</li>
+<li>Save this one for your next capacity-planning review, and share it with the person who owns your inference bill.</li>
+<li>The GTA 6 track continues — next up is a Rust/inference piece. Follow along so it shows in your feed.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Digital Foundry — GTA 6 launch tech review and unlocked frame-rate analysis (CPU-bound NPC AI, frame drops into the 20s, 25 ms vs 33.3 ms math), 18–23 November 2026.</li>
+<li>Rockstar Games — technical Q&amp;A via ixbt.games (30 fps console target, platform specs), 18 November 2026.</li>
+<li>andrew-blog.dev — “Beyond the Hype” (ML-based NPC behaviour described as third-party analysis; used here explicitly as an architecture idea, not as a Rockstar statement), 4 July 2026.</li>
+<li>Community video analysis — ~600k NPC animations vs ~55k in GTA V (approximate, marked as estimate), 2026.</li>
+<li>TechRadar — Rockstar developers on building NPC tools “optimal for the engine”, November 2026.</li>
+<li>Sony — 39M unique PS5 players in the first four days, 24 November 2026 (via Eurogamer).</li>
+<li>Take-Two — US$3.79B day-one sales, 20 November 2026 (via Eurogamer).</li>
+<li>arXiv:2503.08311 — IBM/BSC/UPC, “LLM decode is memory-bandwidth-bound” (&gt;50% of cycles stalled on data), March 2026.</li>
+<li>Baseten — LLM inference guides (prefill compute-bound, decode memory-bound, KV cache math), updated 2 November 2026.</li>
+<li>vLLM documentation — PagedAttention and continuous batching, 2026.</li>
+<li>Ciralgo — “Small language models in 2026: when SLMs beat frontier LLMs” (1–2 pp accuracy gap at 5–15% of cost; vendor estimate), 2026.</li>
+<li>360DigitalTransformation — “Small Language Models 2026: SLM vs LLM Costs Explained” (10–30x cheaper to run; vendor estimate), 2026.</li>
+<li>Spheron — “Deploy Small Language Models on GPU Cloud” (~75% lower inference costs; vendor estimate), 2026.</li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/finetuning-70b-vs-distill-3b/"><span>Newer</span><strong>You Fine-Tuned a 70B. Now Pay for It Forever.</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/gta6-aiops-observability-at-scale/"><span>Older</span><strong>GTA 6 Has 39 Million Players. Your Dashboard Cannot Watch Them All.</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Real-Time Feature Engineering in a Lakehouse: Consistency, Freshness and Cost</title>
+  <meta name="description" content="Train/serve skew is the silent bug of real-time ML: the offline model that scored well and the online one that meets customers are two different models. The fix is consistency engineering — event time versus processing time, watermarks, one definition materialized twice, streaming ingest into the lakehouse through a broker, feature freshness as a cost dial, and feature stores that serve, version and trace every value." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/infra-realtime-features-lakehouse/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Real-Time Feature Engineering in a Lakehouse: Consistency, Freshness and Cost" />
+  <meta property="og:description" content="Train/serve skew is the silent bug of real-time ML: the offline model that scored well and the online one that meets customers are two different models. The fix is consistency engineering — event time versus processing time, watermarks, one definition materialized twice, streaming ingest into the lakehouse through a broker, feature freshness as a cost dial, and feature stores that serve, version and trace every value." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/infra-realtime-features-lakehouse/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Real-Time Feature Engineering in a Lakehouse: Consistency, Freshness and Cost",
+    "description": "Why train/serve skew is the silent bug of real-time ML \u2014 event time, point-in-time correctness, streaming ingest into the lakehouse, one definition with two materializations, feature freshness, and serving features at scale.",
+    "image": "https://andreclaudino.com/assets/articles/infra-realtime-features-lakehouse-cover.png",
+    "datePublished": "2026-11-23",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/infra-realtime-features-lakehouse/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>Infra/Data</span></nav>
+      <header class="article__head">
+        <span class="pill">Infra/Data</span>
+        <h1 class="article__title">Real-Time Feature Engineering in a Lakehouse: Consistency, Freshness and Cost</h1>
+        <p class="article__lead">Why train/serve skew is the silent bug of real-time ML — event time, point-in-time correctness, streaming ingest into the lakehouse, one definition with two materializations, feature freshness, and serving features at scale.</p>
+        <p class="article__meta">23 Nov 2026 · 5 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/real-time-feature-engineering-lakehouse-consistency-cost-claudino-g9ekf/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/real-time-feature-engineering-in-a-lakehouse-consistency-freshness-and-cost-1110dad36878" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/infra-realtime-features-lakehouse-cover.png" alt="Real-Time Feature Engineering in a Lakehouse: Consistency, Freshness and Cost" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<figure>
+<img src="/assets/articles/infra-realtime-features-lakehouse-diagram.png" alt="How this breaks down" />
+<figcaption aria-hidden="true">How this breaks down</figcaption>
+</figure>
+<h2 id="your-model-is-only-as-good-as-the-features-it-actually-sees-at-inference">Your model is only as good as the features it actually sees at inference</h2>
+<p>A model trained on yesterday’s batch table and served with features computed on the fly is running two different models. The offline one that scored well in the notebook, and the online one that meets customers. The gap has a name — <strong>train/serve skew</strong> — and it is the silent bug of real-time ML: no error, no exception, just quietly worse predictions in production.</p>
+<p>Real-time feature engineering is mostly <em>consistency</em> engineering. The parts that bite are not the feature formulas; they are event time versus processing time, point-in-time correctness, one definition materialized in two places, and the cost of keeping features fresh.</p>
+<h2 id="trainserve-skew-is-the-silent-bug">1. Train/serve skew is the silent bug</h2>
+<p>Offline and online feature pipelines drift apart for predictable reasons:</p>
+<ul>
+<li><strong>Different code paths.</strong> The batch job and the serving path compute “the same” feature with different libraries, rounding, or time windows.</li>
+<li><strong>Different data.</strong> Offline data is already deduplicated and cleaned; the online stream is raw, late and out of order.</li>
+<li><strong>Different clocks.</strong> Batch reads a settled table; serving reads whatever arrived a millisecond ago.</li>
+</ul>
+<p>The discipline that fixes this is <strong>one definition, two materializations</strong>: the feature logic is authored once and executed by both the offline and online paths, so the only difference is <em>where</em> it runs, not <em>what</em> it computes.</p>
+<h2 id="event-time-is-not-processing-time">2. Event time is not processing time</h2>
+<p>Real-time features live and die by timestamps.</p>
+<ul>
+<li><strong>Event time</strong> is when the thing happened; <strong>processing time</strong> is when your pipeline saw it. They diverge under retries, network lag and replays.</li>
+<li><strong>Late and out-of-order data is normal</strong>, not an exception. Windows must handle arrivals whose event time falls in the past.</li>
+<li><strong>Watermarks</strong> bound how long you wait for late data before closing a window — a direct trade-off between freshness and completeness.</li>
+</ul>
+<p>If you aggregate on processing time, your online features will silently disagree with the offline ones. Aggregate on event time and carry the timestamp through every hop.</p>
+<h2 id="stream-ingest-into-the-lakehouse">3. Stream ingest into the lakehouse</h2>
+<p>The data path is where real-time features are won or lost.</p>
+<ul>
+<li><strong>Decouple producers from consumers</strong> with a broker (Kafka, RabbitMQ Streams) so a slow consumer cannot stall upstream producers.</li>
+<li><strong>Land the stream in the lakehouse</strong> — object storage plus an open table format — so streaming and batch share one source of truth instead of two divergent copies.</li>
+<li><strong>Keep the ingest client light and typed.</strong> <a href="https://github.com/neurono-ml/rabbitmq_streamer">rabbitmq_streamer</a> (<a href="https://crates.io/crates/rabbitmq_streamer">crates.io</a>) is a Rust client for RabbitMQ Streams, useful when you want a small, typed streaming ingest path rather than a heavyweight framework. On the batch side, Rust-based engines (DataFusion) and Trino reduce the overhead of JVM-heavy stacks.</li>
+</ul>
+<h2 id="make-one-definition-run-in-two-places">4. Make one definition run in two places</h2>
+<p>The feature store is the mechanism that keeps offline and online honest.</p>
+<ul>
+<li><strong>Author the transform once</strong> and share it between the batch engine and the online serving path.</li>
+<li><strong>Materialize offline for training</strong> and <strong>online for serving</strong>, from the same definition.</li>
+<li><strong>Backfill and replay</strong> so a new feature can be computed historically for training without a second implementation.</li>
+</ul>
+<p>This is the same “the graph is the contract” idea that shows up elsewhere in the stack: the definition is the artifact, and every consumer executes <em>it</em> rather than a copy of it.</p>
+<h2 id="freshness-is-a-cost-dial">5. Freshness is a cost dial</h2>
+<p>Freshness is not free, and “as fresh as possible” is almost always the wrong target.</p>
+<ul>
+<li><strong>Match TTL to the feature’s decay.</strong> A slow-moving attribute does not need sub-second recomputation.</li>
+<li><strong>Cache and precompute</strong> the expensive features; recompute only what changes.</li>
+<li><strong>Backfill deliberately</strong> — recomputing history is a data-engineering job with a real cost, so budget it like one.</li>
+</ul>
+<p>The right freshness is the one the model actually needs. Everything beyond that is spend.</p>
+<h2 id="serve-features-at-real-time-scale">6. Serve features at real-time scale</h2>
+<p>Online serving must answer in milliseconds even when the feature store is under load.</p>
+<ul>
+<li><strong>Keep the online store hot</strong> and bounded — it serves lookups, not analytics.</li>
+<li><strong>Degrade gracefully</strong> when a feature is missing: fall back to a default or a stale value rather than failing the whole request.</li>
+<li><strong>Watch for skew continuously</strong> — compare online feature distributions against offline ones as a running check, not a one-time test.</li>
+</ul>
+<p>On a recommender platform I built, serving peaks of <strong>~10M requests/minute</strong> were absorbed by dynamic scaling rather than a permanently oversized fleet — the same elasticity discipline that keeps feature serving affordable. And on an NLP inference service, a Rust rewrite moved latency from <strong>~10 minutes to ~10 milliseconds</strong>, collapsing the compute needed per job; the same hot-path thinking applies to feature lookups.</p>
+<h2 id="govern-features-like-products">7. Govern features like products</h2>
+<p>Features are shared assets, and shared assets need owners and contracts.</p>
+<ul>
+<li><strong>Own every feature</strong> — a definition with a team behind it, not a column nobody maintains.</li>
+<li><strong>Version and document</strong> the definition so training and serving agree on what it means.</li>
+<li><strong>Monitor drift</strong> in feature distributions, not just model outputs.</li>
+<li><strong>Trace lineage</strong> from raw event to served value so a bad feature can be rolled back.</li>
+</ul>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>Real-time feature engineering is mostly <strong>consistency engineering</strong>.</li>
+<li><strong>Train/serve skew</strong> is the silent bug — fix it with one definition materialized twice.</li>
+<li><strong>Event time, not processing time</strong>; watermarks trade freshness for completeness.</li>
+<li><strong>Stream into the lakehouse</strong> through a broker; keep ingest light (<a href="https://github.com/neurono-ml/rabbitmq_streamer">rabbitmq_streamer</a>).</li>
+<li><strong>Freshness is a cost dial</strong> — set TTL to the feature’s decay, not to the maximum.</li>
+<li><strong>Serve at scale</strong> (own experience: ~10M req/min peaks) and <strong>govern features as products</strong>.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Own production experience (company-agnostic), 2026 — recommender serving peaks ~10M requests/minute sustained by dynamic scaling; Rust NLP inference ~10 minutes → ~10 milliseconds.</li>
+<li>General technical facts: event time vs processing time, watermarks, point-in-time correctness, online/offline consistency, streaming ingest brokers, open table formats — no numeric claims.</li>
+<li><a href="https://github.com/neurono-ml/rabbitmq_streamer">rabbitmq_streamer</a> — open-source tooling referenced, not measured.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/rabbitmq_streamer">rabbitmq_streamer</a> · <a href="https://crates.io/crates/rabbitmq_streamer">crates.io</a> — Rust client for RabbitMQ Streams, the ingest path above; <a href="https://github.com/neurono-ml/k8s-maestro">k8s-maestro</a> · <a href="https://crates.io/crates/k8s-maestro">crates.io</a> — type-safe Kubernetes workflows for backfills and materialization; <a href="https://github.com/neurono-ml/sciencekit">sciencekit</a> · <a href="https://neurono-ml.github.io/sciencekit/">docs site</a> — scikit-learn reimplemented in Rust for the transform layer.</li>
+<li><strong>Product:</strong> <a href="https://indie-sync.pages.dev/">IndieSync</a> — AI-assisted audiobook/podcast production.</li>
+<li><a href="/articles/kubernetes-ml-platform/">Kubernetes ML Platform: Orchestration Patterns That Keep the Bill Down</a></li>
+<li><a href="/articles/infra-kubernetes-gpu-autoscaling/">Kubernetes GPU Autoscaling: Getting the Right Accelerator at the Right Time</a></li>
+<li><a href="/articles/mlops-continuous-training/">MLOps Continuous Training: Keeping Models Fresh Without Breaking Them</a></li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/gta6-cpu-vs-gpu-llm-inference/"><span>Newer</span><strong>GTA 6 Is CPU-Bound. LLMs Are GPU-Bound. Both Are Wrong About Inference.</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/infra-kubernetes-gpu-autoscaling/"><span>Older</span><strong>Kubernetes GPU Autoscaling: Getting the Right Accelerator at the Right Time</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

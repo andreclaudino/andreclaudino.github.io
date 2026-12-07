@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<rect width="1200" height="760" fill="#0A0F1C"/>
+<text x="60" y="80" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="800" fill="#F7FEE7">How this breaks down</text>
+<text x="60" y="120" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#9DB08A">Kubernetes GPU Autoscaling: The Right Accelerator at the Right Time</text>
+<line x1="70" y1="195" x2="70" y2="697" stroke="#A3E635" stroke-width="4" opacity="0.45"/>
+<rect x="96" y="166" width="1010" height="58" rx="14" fill="#A3E635" opacity="0.18"/>
+<text x="126" y="203" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#F7FEE7">CPU autoscaling is easy. GPU autoscaling is a different animal.</text>
+<circle cx="70" cy="195" r="17" fill="#A3E635"/>
+<text x="70" y="201" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#0A0F1C" text-anchor="middle">→</text>
+<rect x="96" y="236" width="1010" height="50" rx="14" fill="#A3E635" opacity="0.10"/>
+<text x="126" y="268" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#F7FEE7">1. Why GPU autoscaling is not CPU autoscaling</text>
+<circle cx="70" cy="261" r="17" fill="#A3E635"/>
+<text x="70" y="267" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#0A0F1C" text-anchor="middle">1</text>
+<rect x="96" y="298" width="1010" height="50" rx="14" fill="#A3E635" opacity="0.18"/>
+<text x="126" y="330" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#F7FEE7">2. The autoscaling stack has layers</text>
+<circle cx="70" cy="323" r="17" fill="#A3E635"/>
+<text x="70" y="329" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#0A0F1C" text-anchor="middle">2</text>
+<rect x="96" y="360" width="1010" height="50" rx="14" fill="#A3E635" opacity="0.10"/>
+<text x="126" y="392" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#F7FEE7">3. Scale to zero, keep a warm path for latency</text>
+<circle cx="70" cy="385" r="17" fill="#A3E635"/>
+<text x="70" y="391" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#0A0F1C" text-anchor="middle">3</text>
+<rect x="96" y="422" width="1010" height="50" rx="14" fill="#A3E635" opacity="0.18"/>
+<text x="126" y="454" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#F7FEE7">4. Spot plus checkpointing is the biggest lever</text>
+<circle cx="70" cy="447" r="17" fill="#A3E635"/>
+<text x="70" y="453" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#0A0F1C" text-anchor="middle">4</text>
+<rect x="96" y="484" width="1010" height="50" rx="14" fill="#A3E635" opacity="0.10"/>
+<text x="126" y="516" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#F7FEE7">5. Share one GPU across many jobs</text>
+<circle cx="70" cy="509" r="17" fill="#A3E635"/>
+<text x="70" y="515" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#0A0F1C" text-anchor="middle">5</text>
+<rect x="96" y="546" width="1010" height="50" rx="14" fill="#A3E635" opacity="0.18"/>
+<text x="126" y="578" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#F7FEE7">6. Queue, prioritize, and coordinate</text>
+<circle cx="70" cy="571" r="17" fill="#A3E635"/>
+<text x="70" y="577" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#0A0F1C" text-anchor="middle">6</text>
+<rect x="96" y="608" width="1010" height="50" rx="14" fill="#A3E635" opacity="0.10"/>
+<text x="126" y="640" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="23" font-weight="600" fill="#F7FEE7">7. Measure utilization and cost as an SLO</text>
+<circle cx="70" cy="633" r="17" fill="#A3E635"/>
+<text x="70" y="639" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#0A0F1C" text-anchor="middle">7</text>
+<rect x="96" y="670" width="1010" height="54" rx="14" fill="#A3E635" opacity="0.24"/>
+<text x="126" y="705" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#F7FEE7">Payoff: the right accelerator, at the right time, at the right price</text>
+<circle cx="70" cy="697" r="17" fill="#A3E635"/>
+<text x="70" y="703" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#0A0F1C" text-anchor="middle">★</text>
+</svg>

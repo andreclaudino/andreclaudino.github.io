@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AIOps Incident Response for LLM Systems: From Silent Failure to Closed Loop</title>
+  <meta name="description" content="LLM incidents rarely fail fast — they answer wrong, quietly. A practical incident-response playbook for AI systems: trace-first triage, turning incidents into eval cases, AI-assisted investigations with human accountability, and executable runbooks." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/aiops-llm-incident-response/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="AIOps Incident Response for LLM Systems: From Silent Failure to Closed Loop" />
+  <meta property="og:description" content="LLM incidents rarely fail fast — they answer wrong, quietly. A practical incident-response playbook for AI systems: trace-first triage, turning incidents into eval cases, AI-assisted investigations with human accountability, and executable runbooks." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/aiops-llm-incident-response/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "AIOps Incident Response for LLM Systems: From Silent Failure to Closed Loop",
+    "description": "LLM incidents rarely fail fast \u2014 they answer wrong, quietly. A practical incident-response playbook for AI systems: trace-first triage, turning incidents into eval cases, AI-assisted investigations with human accountability, and executable runbooks.",
+    "image": "https://andreclaudino.com/assets/articles/aiops-llm-incident-response-cover.png",
+    "datePublished": "2026-12-01",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/aiops-llm-incident-response/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>AIOps</span></nav>
+      <header class="article__head">
+        <span class="pill">AIOps</span>
+        <h1 class="article__title">AIOps Incident Response for LLM Systems: From Silent Failure to Closed Loop</h1>
+        <p class="article__lead">LLM incidents rarely fail fast — they answer wrong, quietly. A practical incident-response playbook for AI systems: trace-first triage, turning incidents into eval cases, AI-assisted investigations with human accountability, and executable runbooks.</p>
+        <p class="article__meta">01 Dec 2026 · 5 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/aiops-incident-response-llm-systems-from-silent-failure-claudino-koa0f/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/aiops-incident-response-for-llm-systems-from-silent-failure-to-closed-loop-95953d3d89d4" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/aiops-llm-incident-response-cover.png" alt="AIOps Incident Response for LLM Systems: From Silent Failure to Closed Loop" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<figure>
+<img src="/assets/articles/aiops-llm-incident-response-diagram.png" alt="How this breaks down" />
+<figcaption aria-hidden="true">How this breaks down</figcaption>
+</figure>
+<h2 id="incidents-dont-fail-fast-anymore">Incidents don’t fail fast anymore</h2>
+<p>In a classic service, an incident announces itself: a 500 spike, a latency cliff, a pager. An LLM incident usually does not. The endpoint returns 200, the latency is fine, and the answer is <strong>confidently wrong</strong> — a bad number handed to a customer with a smile.</p>
+<p>That changes what incident response means. If the failure does not throw an error, your alerting has to be built on <strong>quality and trace signals</strong>, and your triage has to reconstruct <em>why</em> a non-deterministic system produced what it did. Logs of the final output are useless. You need the trajectory.</p>
+<h2 id="trace-first-triage">1. Trace-first triage</h2>
+<p>When an LLM incident fires, the trace is the crime scene. Build the habit of reading it before guessing:</p>
+<ul>
+<li>Reconstruct the <strong>model calls, tool calls, retrievals and retries</strong> as spans (OpenTelemetry).</li>
+<li>Find where the trajectory diverged — a malformed tool output, empty retrieval, a wrong-tier escalation, a schema drift.</li>
+<li>Compare the failing trace against a <strong>healthy baseline trace</strong> for the same task.</li>
+</ul>
+<p>An agent that “answered the wrong question” almost never failed at the model call. It failed at the boundary around it. Trace-first triage finds the boundary.</p>
+<h2 id="turn-every-incident-into-an-eval-case">2. Turn every incident into an eval case</h2>
+<p>The most valuable output of an incident is not the fix — it is the <strong>regression test</strong> that stops it recurring.</p>
+<ul>
+<li>Every production failure becomes a new case in the <strong>golden set</strong>. MLflow’s 2026 guidance recommends starting with <strong>50–200 curated examples</strong> and treating the dataset as a <em>living asset</em>.</li>
+<li>Grade the <strong>trajectory</strong>, not just the final answer — an unauthorized tool call is a failure even when the text looks right (Anthropic’s 2026 task / trial / grader / trace framing).</li>
+<li>Gate the next deploy on the expanded set (Braintrust’s 2026 <em>traces → eval cases → deploy gate</em> pipeline). The incident closes when the test that would have caught it is in place.</li>
+</ul>
+<p>This is the difference between putting out a fire and fireproofing the building.</p>
+<h2 id="ai-assisted-triage-proposals-not-verdicts">3. AI-assisted triage — proposals, not verdicts</h2>
+<p>AIOps earns its name in triage, but only with the right boundaries. Use AI to compress the investigation, not to own it:</p>
+<ul>
+<li><strong>Summarize the alert storm</strong> into a timeline a human can read in seconds.</li>
+<li><strong>Surface candidate root causes and relevant runbooks</strong> for the on-call engineer to confirm.</li>
+<li><strong>Draft the post-incident summary</strong> from the trace, so documentation is not the last thing written and the first thing skipped.</li>
+<li><strong>Cluster recurring incidents</strong> so a class of failure gets one fix, not ten tickets.</li>
+</ul>
+<p>The model proposes; the engineer decides. Keep AI on the reversible, verifiable work — the same principle that governs using AI for operations at all.</p>
+<h2 id="keep-humans-accountable">4. Keep humans accountable</h2>
+<p>For anything regulated, financial, or irreversible, the agent is an <strong>accelerator and reviewer, not the final authority.</strong> Incident response is exactly that category:</p>
+<ul>
+<li>Destructive remediations (rollbacks, credential rotation, data repair) always have a <strong>human gate</strong>.</li>
+<li>The model may recommend; a person owns the decision and the record.</li>
+<li>Preserve the trace and the decision in the same timeline so accountability is auditable.</li>
+</ul>
+<p>Human-in-the-loop is not a brake on AIOps. It is what makes it safe to move fast.</p>
+<h2 id="shift-left-make-the-runbook-executable">5. Shift left: make the runbook executable</h2>
+<p>A runbook nobody runs during an incident is fiction. Make response steps <strong>checkable and repeatable</strong> before the incident:</p>
+<ul>
+<li>Encode behavior expectations as executable specs. <a href="https://github.com/neurono-ml/cucumber-openspec">cucumber-openspec</a> turns OpenSpec behavior specs into Gherkin scenarios, so “the agent must not call tool X without approval” becomes a test, not a paragraph.</li>
+<li>Validate Kubernetes changes locally before they touch production with <a href="https://github.com/neurono-ml/kind-testcontainers-skill">kind-testcontainers-skill</a> — the same class of mistake caught in a cluster you can throw away.</li>
+<li>Express remediation as declarative, type-safe workflows with <a href="https://github.com/neurono-ml/k8s-maestro">k8s-maestro</a> so rollback is a known operation, not improvisation.</li>
+</ul>
+<p>Shift-left validation works because it converts team knowledge into automation — engineering that captures what people know instead of losing it to attrition.</p>
+<h2 id="build-the-loop-detect-triage-codify">6. Build the loop: detect → triage → codify</h2>
+<p>A mature LLM incident response is a loop, not an event:</p>
+<ol type="1">
+<li><strong>Detect</strong> on quality, drift and cost signals — not just uptime.</li>
+<li><strong>Triage</strong> trace-first, with AI summarizing and proposing.</li>
+<li><strong>Fix</strong> behind a human gate for anything irreversible.</li>
+<li><strong>Codify</strong> the failure as an eval case and a runbook step.</li>
+<li><strong>Gate</strong> the next deploy on the expanded eval set.</li>
+</ol>
+<p>Each pass through the loop makes the system harder to break the same way twice.</p>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>LLM incidents fail <strong>silently</strong> — detect on quality and traces, not just errors.</li>
+<li><strong>Trace-first triage</strong> reconstructs the trajectory; the boundary, not the model, is usually the culprit.</li>
+<li>Every incident should become an <strong>eval case</strong> (start with 50–200 golden examples, MLflow 2026) and gate the next deploy (Braintrust 2026).</li>
+<li>Use AI to <strong>summarize, propose and cluster</strong>; keep humans accountable for irreversible action.</li>
+<li>Make runbooks <strong>executable</strong> (cucumber-openspec, kind-testcontainers-skill, k8s-maestro) so response is repeatable under pressure.</li>
+<li>Close the loop: <strong>detect → triage → fix → codify → gate.</strong></li>
+</ul>
+<h2 id="a-question-for-you">A question for you</h2>
+<p>Where do you draw the line between AI-assisted remediation and a mandatory human gate? Would you let an agent auto-rollback a deployment on a clear eval regression, or does every production change still need a person on the hook — even at 3 a.m.?</p>
+<p>If this was useful, react, save it for your next incident review, or share it with someone building LLM ops. And if you have run into a silent LLM failure in production, I would like to hear how you caught it — comment with the signal that gave it away.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Anthropic — agent evaluation guidance (task / trial / grader / trace), 2026.</li>
+<li>MLflow — <em>Integrating Evaluation into AI Workflows</em>, 2026 (golden datasets: start 50–200; living asset).</li>
+<li>Braintrust — <em>Agent Observability: complete guide</em>, 2026 (traces → eval cases → deploy gate).</li>
+<li>Own production experience (company-agnostic): human-in-the-loop review for irreversible actions; codifying team knowledge into shift-left validation.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/cucumber-openspec">cucumber-openspec</a> — OpenSpec → executable Gherkin; <a href="https://github.com/neurono-ml/kind-testcontainers-skill">kind-testcontainers-skill</a> — local Kubernetes testing for shift-left validation; <a href="https://github.com/neurono-ml/k8s-maestro">k8s-maestro</a> · <a href="https://crates.io/crates/k8s-maestro">crates.io</a> — type-safe Kubernetes workflows; <a href="https://github.com/neurono-ml/typed-lm">typed-lm</a> — typed LLM routing in Rust.</li>
+<li><a href="/articles/aiops-observability/">AIOps Observability: Making AI Systems Explain Themselves in Production</a></li>
+<li><a href="/articles/llm-agents-in-production/">LLM Agents in Production: Evals, Cost, and the Failure Modes Nobody Demos</a></li>
+<li><a href="/articles/mlops-production-checklist/">The MLOps Production Checklist</a></li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/gta6-aiops-observability-at-scale/"><span>Newer</span><strong>GTA 6 Has 39 Million Players. Your Dashboard Cannot Watch Them All.</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/gta6-cpu-bottleneck-scheduling/"><span>Older</span><strong>GTA 6 Is CPU-Bound. Your Services Are Too (And Nobody Profiles Them).</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

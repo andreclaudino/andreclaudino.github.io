@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kubernetes GPU Autoscaling: Getting the Right Accelerator at the Right Time</title>
+  <meta name="description" content="GPUs are expensive, scarce, slow to provision and stateful, so GPU autoscaling is a stack, not a controller: HPA/VPA, KEDA on queue depth, the node provisioner, scale-to-zero with a warm pool for tail latency, spot plus checkpointing, MIG and time-slicing, gang scheduling and quotas, and utilization as an SLO." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/infra-kubernetes-gpu-autoscaling/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Kubernetes GPU Autoscaling: Getting the Right Accelerator at the Right Time" />
+  <meta property="og:description" content="GPUs are expensive, scarce, slow to provision and stateful, so GPU autoscaling is a stack, not a controller: HPA/VPA, KEDA on queue depth, the node provisioner, scale-to-zero with a warm pool for tail latency, spot plus checkpointing, MIG and time-slicing, gang scheduling and quotas, and utilization as an SLO." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/infra-kubernetes-gpu-autoscaling/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Kubernetes GPU Autoscaling: Getting the Right Accelerator at the Right Time",
+    "description": "Why GPU autoscaling is not CPU autoscaling \u2014 scale-to-zero and warm pools, provisioning latency, spot with checkpointing, MIG and time-slicing, queueing and gang scheduling, and treating GPU utilization as a first-class SLO.",
+    "image": "https://andreclaudino.com/assets/articles/infra-kubernetes-gpu-autoscaling-cover.png",
+    "datePublished": "2026-11-19",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/infra-kubernetes-gpu-autoscaling/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>Infra/Data</span></nav>
+      <header class="article__head">
+        <span class="pill">Infra/Data</span>
+        <h1 class="article__title">Kubernetes GPU Autoscaling: Getting the Right Accelerator at the Right Time</h1>
+        <p class="article__lead">Why GPU autoscaling is not CPU autoscaling — scale-to-zero and warm pools, provisioning latency, spot with checkpointing, MIG and time-slicing, queueing and gang scheduling, and treating GPU utilization as a first-class SLO.</p>
+        <p class="article__meta">19 Nov 2026 · 5 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/kubernetes-gpu-autoscaling-getting-right-accelerator-time-claudino-qoyhf/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/kubernetes-gpu-autoscaling-getting-the-right-accelerator-at-the-right-time-d8cdebc71f02" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/infra-kubernetes-gpu-autoscaling-cover.png" alt="Kubernetes GPU Autoscaling: Getting the Right Accelerator at the Right Time" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<figure>
+<img src="/assets/articles/infra-kubernetes-gpu-autoscaling-diagram.png" alt="How this breaks down" />
+<figcaption aria-hidden="true">How this breaks down</figcaption>
+</figure>
+<h2 id="cpu-autoscaling-is-easy.-gpu-autoscaling-is-a-different-animal.">CPU autoscaling is easy. GPU autoscaling is a different animal.</h2>
+<p>Adding a CPU pod is cheap and fast. Adding a GPU pod means requesting an expensive, scarce device, waiting for a node that may not exist, and paying for it the entire time it is idle. Autoscaling GPUs badly is worse than not autoscaling at all: you either pay for idle cards or starve jobs in a queue while accelerators sit unused.</p>
+<p>The mechanics look familiar — a metrics-driven autoscaler, a cluster-level scaler, horizontal pod scaling. The <em>economics</em> are not. On GPUs, every scaling decision moves real money and real latency, and the two are in tension. This is how to make that tension work for you.</p>
+<h2 id="why-gpu-autoscaling-is-not-cpu-autoscaling">1. Why GPU autoscaling is not CPU autoscaling</h2>
+<p>Three properties break the CPU mental model:</p>
+<ul>
+<li><strong>The resource is expensive and scarce.</strong> A GPU node costs orders of magnitude more than a CPU node, so idle time is far more costly. <em>(Exact price ratios vary by cloud and region — verify your own before planning; treat any number as an estimate.)</em></li>
+<li><strong>Provisioning is slow.</strong> GPU nodes often take minutes to become schedulable, so a pure reactive scaler reacts too late for interactive work.</li>
+<li><strong>The workload is not stateless.</strong> Long training jobs and warm model replicas cannot be dropped and recreated casually; interruption has to be made safe.</li>
+</ul>
+<p>Any autoscaling design that ignores these three will oscillate between an idle fleet and a queue of starving jobs.</p>
+<h2 id="the-autoscaling-stack-has-layers">2. The autoscaling stack has layers</h2>
+<p>GPU autoscaling is not one controller. It is a stack, and each layer answers a different question:</p>
+<ul>
+<li><strong>Horizontal Pod Autoscaler (HPA)</strong> — how many replicas should serve this workload?</li>
+<li><strong>Vertical Pod Autoscaler (VPA)</strong> — how much CPU/memory does each replica actually need?</li>
+<li><strong>KEDA</strong> — scale on external signals (queue depth, stream lag) rather than only CPU.</li>
+<li><strong>Cluster autoscaler / node provisioner</strong> — how many nodes, and of which instance class?</li>
+</ul>
+<p>The failure mode is tuning one layer and ignoring the others: pods scale but nodes cannot keep up, or nodes scale but pods have no reason to exist. Design the layers together, and drive them from the signal that reflects demand — not from a proxy like CPU that GPUs rarely saturate.</p>
+<h2 id="scale-to-zero-but-keep-a-warm-path-for-latency">3. Scale to zero, but keep a warm path for latency</h2>
+<p>Scale-to-zero is where GPU autoscaling earns its keep — and where it hurts.</p>
+<ul>
+<li><strong>Batch, training and async inference</strong> can scale to zero and pay nothing while idle; the queue is the demand signal.</li>
+<li><strong>Latency-critical serving</strong> cannot cold-start a GPU per request, so it needs a <em>minimum warm pool</em> sized to the tail, not the peak.</li>
+<li><strong>Mix the two</strong>: a small always-on replica set for interactive traffic, plus elastic capacity that absorbs bursts.</li>
+</ul>
+<p>The art is choosing the minimum warm pool from real request distribution — enough to cover the latency SLO, not the daily peak.</p>
+<h2 id="spot-plus-checkpointing-is-the-biggest-lever">4. Spot plus checkpointing is the biggest lever</h2>
+<p>The single largest GPU cost lever is moving interruptible work onto spot/preemptible capacity — and making preemption safe.</p>
+<ul>
+<li><strong>Checkpoint frequently</strong> so a preemption costs minutes, not hours.</li>
+<li><strong>Let the scheduler requeue</strong> interrupted jobs instead of failing the pipeline.</li>
+<li><strong>Keep serving on stable capacity</strong>; push batch and training onto spot.</li>
+</ul>
+<p>Combining spot with autoscaling delivered a <strong>~56% cloud cost reduction</strong> on a real data/ML platform I worked on. A broader cluster redesign with autoscaling and right-sized node groups contributed to an <strong>~87% infrastructure cost reduction</strong> on a high-volume platform — the same workloads, a fraction of the bill. The trade-off is orchestration complexity, and it is worth it.</p>
+<h2 id="share-one-gpu-across-many-jobs">5. Share one GPU across many jobs</h2>
+<p>Most small workloads do not need a whole card. Two mechanisms make sharing practical:</p>
+<ul>
+<li><strong>MIG (Multi-Instance GPU)</strong> partitions a single device into isolated slices, so many small jobs share one card instead of each reserving a full one.</li>
+<li><strong>Time-slicing / multi-process serving</strong> lets several inference processes share a device, trading isolation for density.</li>
+</ul>
+<p>On a GenAI analytics platform I built, the most effective GPU optimization was to <em>need less GPU</em>: right-sizing the model, not the hardware, cut analytics/LLM cost by <strong>~77%</strong>. Density beats procurement.</p>
+<h2 id="queue-prioritize-and-coordinate">6. Queue, prioritize, and coordinate</h2>
+<p>GPUs are a shared pool, and the scheduling layer decides who gets them.</p>
+<ul>
+<li><strong>Queue training jobs</strong> rather than spawning them immediately, so demand is visible and batchable.</li>
+<li><strong>Prioritize interactive work</strong> and let batch/preemptible jobs yield.</li>
+<li><strong>Gang-schedule distributed jobs</strong> so a multi-worker training run does not hold half a node group while waiting for the rest of its workers.</li>
+<li><strong>Enforce namespace quotas</strong> so one team cannot monopolize the accelerator pool.</li>
+</ul>
+<p>Typesafe, declarative orchestration helps: <a href="https://github.com/neurono-ml/k8s-maestro">k8s-maestro</a> (<a href="https://crates.io/crates/k8s-maestro">crates.io</a>) expresses jobs, ETL and ML steps as Kubernetes workflows with checkpointing and RBAC built in — exactly the machinery preemption and sharing require.</p>
+<h2 id="measure-utilization-and-cost-as-an-slo">7. Measure utilization and cost as an SLO</h2>
+<p>You cannot govern what you do not attribute. Instrument the GPU <em>before</em> you resize anything.</p>
+<ul>
+<li><strong>Track steady-state GPU utilization per pool</strong> (SM occupancy, memory bandwidth, power draw — DCGM is the standard surface), not just the peak.</li>
+<li><strong>Track provisioning latency</strong> so you know how early you must scale.</li>
+<li><strong>Attribute cost per job, per inference and per training run</strong> as SLOs next to latency and quality.</li>
+<li><strong>Gate every change on evals</strong> — if quality holds and GPU cost drops, ship it.</li>
+</ul>
+<p>The GPU bill becomes an architecture diagram the moment each line has an owner.</p>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>GPU autoscaling is a <strong>different problem</strong> from CPU autoscaling: expensive, scarce, slow to provision, and not stateless.</li>
+<li>Treat it as a <strong>stack</strong> — HPA/VPA, KEDA, and the node provisioner — driven by demand signals.</li>
+<li><strong>Scale to zero for batch</strong>, keep a <strong>warm pool</strong> sized to the tail for latency-critical work.</li>
+<li><strong>Spot + checkpointing</strong> delivered <strong>~56%</strong> cloud cost reduction, and a broader redesign contributed to <strong>~87%</strong> infrastructure cost reduction (first-person experience).</li>
+<li><strong>Share devices</strong> with MIG and time-slicing; on a platform I built, needing less GPU cut analytics/LLM cost <strong>~77%</strong>.</li>
+<li><strong>Measure utilization and cost</strong> as SLOs; gate every change on evals.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Own production experience (company-agnostic), 2026 — spot + autoscaling cloud cost cut (~56%); KEDA / cluster redesign infrastructure cost cut (~87%); GenAI analytics model right-sizing LLM cost cut (~77%).</li>
+<li>General technical facts: HPA/VPA, KEDA event-driven autoscaling, cluster autoscaler, MIG partitioning, time-slicing, gang scheduling, DCGM GPU metrics, spot/preemptible interruption — no numeric claims.</li>
+<li><a href="https://github.com/neurono-ml/k8s-maestro">k8s-maestro</a> — open-source tooling referenced, not measured.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/k8s-maestro">k8s-maestro</a> · <a href="https://crates.io/crates/k8s-maestro">crates.io</a> — type-safe Kubernetes workflows for the scheduling and checkpointing described above; <a href="https://github.com/neurono-ml/kind-testcontainers-skill">kind-testcontainers-skill</a> — local Kubernetes testing for autoscaling policies; <a href="https://github.com/neurono-ml/rabbitmq_streamer">rabbitmq_streamer</a> · <a href="https://crates.io/crates/rabbitmq_streamer">crates.io</a> — Rust RabbitMQ Streams client for queue-depth signals.</li>
+<li><strong>Product:</strong> <a href="https://indie-sync.pages.dev/">IndieSync</a> — AI-assisted audiobook/podcast production.</li>
+<li><a href="/articles/kubernetes-ml-platform/">Kubernetes ML Platform: Orchestration Patterns That Keep the Bill Down</a></li>
+<li><a href="/articles/finops-gpu-cost-optimization/">GPU Cost Optimization: Getting More Work Out of Every Accelerator</a></li>
+<li><a href="/articles/ml-cost-optimization-finops/">ML Cost Optimization: The FinOps Levers That Actually Move the Bill</a></li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/infra-realtime-features-lakehouse/"><span>Newer</span><strong>Real-Time Feature Engineering in a Lakehouse: Consistency, Freshness and Cost</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/genai-slm-fine-tuning/"><span>Older</span><strong>Small Language Models: Fine-Tuning the Work That Never Needed a Frontier Model</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

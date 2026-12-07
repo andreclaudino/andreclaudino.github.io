@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Small Language Models: Fine-Tuning the Work That Never Needed a Frontier Model</title>
+  <meta name="description" content="Most production LLM traffic is narrow: classification, extraction, summarization, routing. Why specialists win on cost and latency, how to draw a task boundary, the data work that decides whether fine-tuning pays off, LoRA/PEFT loops, evals beyond loss, and serving plus routing." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/genai-slm-fine-tuning/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Small Language Models: Fine-Tuning the Work That Never Needed a Frontier Model" />
+  <meta property="og:description" content="Most production LLM traffic is narrow: classification, extraction, summarization, routing. Why specialists win on cost and latency, how to draw a task boundary, the data work that decides whether fine-tuning pays off, LoRA/PEFT loops, evals beyond loss, and serving plus routing." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/genai-slm-fine-tuning/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Small Language Models: Fine-Tuning the Work That Never Needed a Frontier Model",
+    "description": "Why small language models win in production \u2014 choosing a base model and a task boundary, the data that makes fine-tuning work, LoRA/PEFT training loops, evals beyond loss, serving, and routing. With sourced cost and latency numbers.",
+    "image": "https://andreclaudino.com/assets/articles/genai-slm-fine-tuning-cover.png",
+    "datePublished": "2026-11-17",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/genai-slm-fine-tuning/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>GenAI/LLMs</span></nav>
+      <header class="article__head">
+        <span class="pill">GenAI/LLMs</span>
+        <h1 class="article__title">Small Language Models: Fine-Tuning the Work That Never Needed a Frontier Model</h1>
+        <p class="article__lead">Why small language models win in production — choosing a base model and a task boundary, the data that makes fine-tuning work, LoRA/PEFT training loops, evals beyond loss, serving, and routing. With sourced cost and latency numbers.</p>
+        <p class="article__meta">17 Nov 2026 · 6 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/small-language-models-fine-tuning-work-never-needed-model-claudino-ippqf/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/small-language-models-fine-tuning-the-work-that-never-needed-a-frontier-model-d374a1609376" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/genai-slm-fine-tuning-cover.png" alt="Small Language Models: Fine-Tuning the Work That Never Needed a Frontier Model" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<figure>
+<img src="/assets/articles/genai-slm-fine-tuning-diagram.png" alt="How this breaks down" />
+<figcaption aria-hidden="true">How this breaks down</figcaption>
+</figure>
+<h2 id="using-a-frontier-model-for-a-narrow-task-is-hiring-a-surgeon-to-cut-bread.">Using a frontier model for a narrow task is hiring a surgeon to cut bread.</h2>
+<p>Most production LLM traffic is not open-ended reasoning. It is classification, extraction, summarization, routing, tagging and templated generation over a bounded domain. Paying frontier prices and frontier latency for that work is not sophistication — it is waste.</p>
+<p>The industry framing in 2026 is blunt: <strong>self-hosted small language models can be ~90% cheaper at high volume.</strong> That is the headline. The engineering behind it is where the real decisions live, and it is the part nobody demos.</p>
+<p>A small language model is not a weaker assistant. It is a <strong>specialist</strong> — and specialties are where production value is created.</p>
+<h2 id="why-small-models-win-in-production">1. Why small models win in production</h2>
+<p>The case for SLMs is not sentimentality about open weights. It is economics and latency:</p>
+<ul>
+<li><strong>Cost:</strong> smaller models need less compute per token, and self-hosting removes per-token markup. Self-hosted small models land at <strong>~90% cheaper</strong> for high-volume, repetitive work (SLM industry reports, 2026).</li>
+<li><strong>Latency:</strong> fewer parameters means faster tokens. On a real NLP inference workload, moving to an optimized small-model path took inference from <strong>~10 minutes to ~10 milliseconds</strong>. Speed is a product feature.</li>
+<li><strong>Control:</strong> you own the model, the data boundary and the upgrade cadence. No silent deprecation letter.</li>
+<li><strong>Determinism and locality:</strong> a narrow model on owned infrastructure is easier to audit, cache and pin than an API that shifts under you.</li>
+</ul>
+<p>The counterargument — “a frontier model is more capable” — is true and irrelevant. The question is never “is the big model better?” It is “is the big model <em>necessary for this task</em>, and what does the difference cost?”</p>
+<h2 id="choose-a-base-model-and-draw-a-task-boundary">2. Choose a base model and draw a task boundary</h2>
+<p>Fine-tuning fails most often because the task was never defined tightly enough.</p>
+<ul>
+<li><strong>Draw a boundary you can write down.</strong> “Answer support questions” is not a task. “Classify an inbound ticket into one of eleven categories with a reason code” is.</li>
+<li><strong>Start from an open base</strong> that fits your latency and hardware budget — parameter count is an operational decision, not a leaderboard decision.</li>
+<li><strong>Prefer a model you can serve natively.</strong> If inference runs through ONNX or a native runtime, you control quantization, batching and memory rather than inheriting a vendor’s defaults.</li>
+<li><strong>Decide what stays outside the model.</strong> Rules, lookups and validation belong in code. The SLM should do the part that genuinely needs language understanding — and nothing more.</li>
+</ul>
+<h2 id="the-data-is-the-hard-part-of-fine-tuning">3. The data is the hard part of fine-tuning</h2>
+<p>Fine-tuning is mostly data engineering; the training code is the easy part. Teams that skip the data work repackage a worse model and wonder why.</p>
+<ul>
+<li><strong>Quality beats quantity.</strong> A few thousand clean, consistently labeled examples beat hundreds of thousands of noisy ones.</li>
+<li><strong>Consistency is the whole game.</strong> If two annotators label the same input differently, the model learns ambiguity. Define the label schema before you collect a single example.</li>
+<li><strong>Cover the negative and edge cases.</strong> The failure modes live at the boundaries — empty input, out-of-domain requests, adversarial text, and “none of the above”.</li>
+<li><strong>Hold out a real test set.</strong> The same golden set discipline applies here: MLflow’s 2026 guide suggests starting with <strong>50–200</strong> curated examples and growing the set with every production failure.</li>
+<li><strong>Version data like code.</strong> A fine-tune is <code>(base model, dataset, config)</code>. If you cannot reproduce the dataset, you cannot reproduce the model.</li>
+</ul>
+<h2 id="lora-peft-and-a-training-loop-you-can-trust">4. LoRA, PEFT and a training loop you can trust</h2>
+<p>You rarely need to update every weight.</p>
+<ul>
+<li><strong>Parameter-efficient fine-tuning (LoRA/PEFT)</strong> trains small adapter matrices, cutting GPU memory and cost dramatically while preserving base-model capability.</li>
+<li><strong>Freeze, adapt, merge.</strong> Train adapters against a frozen base, evaluate, then merge for serving when it helps latency.</li>
+<li><strong>Keep the loop reproducible.</strong> Pipeline the training job (Argo Workflows, Kubeflow) instead of running notebooks by hand — record the data version, commit and hyperparameters.</li>
+<li><strong>Test the pipeline, not just the model.</strong> The training job is code: it deserves CI and a reproducible run before it ever touches a GPU cluster.</li>
+</ul>
+<h2 id="evaluate-the-slm-loss-is-not-a-product-metric">5. Evaluate the SLM — loss is not a product metric</h2>
+<p>A falling training loss tells you the model memorized the training distribution. It does not tell you the model is <em>useful</em>.</p>
+<ul>
+<li><strong>Evaluate on the task</strong>, with the same golden set you would use for a frontier model.</li>
+<li><strong>Compare against the baseline you replaced.</strong> The SLM must beat the rules engine <em>and</em> hold its own against the model it displaces on the metrics that matter.</li>
+<li><strong>Grade the output, not just the label.</strong> Extraction, schema validity and refusal behavior are part of the result.</li>
+<li><strong>Reason about variance.</strong> Models are stochastic; a single run can give false confidence. Anthropic’s 2026 guidance frames an eval as <strong>task + trial + grader + trace</strong> — use all four.</li>
+<li><strong>Gate promotion on the eval.</strong> If a fine-tune can reach users without passing the golden set, you do not have a promotion process. You have a hope.</li>
+</ul>
+<h2 id="serve-it-then-route-to-it">6. Serve it, then route to it</h2>
+<p>A fine-tuned model is only a win once it is cheap and fast to serve.</p>
+<ul>
+<li><strong>Optimize the serving path.</strong> ONNX, quantization and native runtimes are the difference between a demo and a workload that survives peak traffic.</li>
+<li><strong>Route by difficulty.</strong> Send easy requests to the SLM and escalate only when needed. Public routing benchmarks (RouteLLM, 2024–2026) report up to <strong>~85% cost reduction while retaining ~95% of GPT-4-level quality</strong> on selected model pairs.</li>
+<li><strong>Cache and gate at the proxy.</strong> Per-team quotas, ACLs and response caching change unit economics and security posture together.</li>
+<li><strong>Measure your own platform.</strong> On a real GenAI analytics platform, domain SLMs plus routing cut analytics/LLM cost by <strong>~77%</strong> — the headline came from architecture, not prompt golf.</li>
+</ul>
+<p>The reported gap is large enough to be strategic: routing versus non-routing can differ by <strong>~$200k–$400k per month</strong> at scale (Inworld, 2026, report estimate). The exact figure depends on your volume — treat it as a signal to measure, not a promise.</p>
+<h2 id="when-not-to-fine-tune">7. When <em>not</em> to fine-tune</h2>
+<p>Fine-tuning is a tool, not a default.</p>
+<ul>
+<li><strong>Don’t fine-tune to add facts.</strong> Use retrieval for knowledge — it is updatable; weights are not.</li>
+<li><strong>Don’t fine-tune to fix formatting.</strong> A schema and a validator solve that cheaper.</li>
+<li><strong>Don’t fine-tune without evals.</strong> You will ship regressions you cannot see.</li>
+<li><strong>Don’t fine-tune if a prompt and a smaller base model already pass.</strong> Start with the cheapest thing that works and escalate only on evidence.</li>
+</ul>
+<h2 id="what-actually-moves-the-needle">What actually moves the needle</h2>
+<p>The wins from small models are unglamorous:</p>
+<ul>
+<li>Self-hosted small models at <strong>~90% cheaper</strong> at high volume turn a variable bill into a predictable platform cost (SLM industry reports, 2026).</li>
+<li>On a real platform, SLMs plus routing cut analytics/LLM cost by <strong>~77%</strong> — a design change.</li>
+<li>Moving NLP inference from <strong>~10 minutes to ~10 milliseconds</strong> was an infrastructure decision, not a model-size flex.</li>
+</ul>
+<p>The pattern is consistent: match the model to the task, prove it with your own numbers, then route by difficulty so the frontier model is reserved for the work that truly needs it.</p>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>Most production LLM traffic is narrow; specialists win on cost and latency.</li>
+<li>A written task boundary and clean, consistent data decide whether fine-tuning works.</li>
+<li>LoRA/PEFT makes fine-tuning affordable — but data engineering is the real work.</li>
+<li>Evaluate against the model you replaced; training loss is not a product metric.</li>
+<li>Optimize serving (ONNX, quantization) and route by difficulty to capture the savings.</li>
+<li>Don’t fine-tune for facts or formatting — use retrieval and schemas for those.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>SLM industry reports, 2026 (self-hosted small models ~90% cheaper at high volume).</li>
+<li>RouteLLM / model-routing benchmarks, 2024–2026 (~85% cost reduction at ~95% quality on selected pairs).</li>
+<li>Inworld, 2026 — routing vs non-routing cost difference ~$200k–$400k/month (report estimate).</li>
+<li>MLflow — <em>Integrating Evaluation into AI Workflows</em>, 2026 (golden datasets: start 50–200).</li>
+<li>Anthropic — agent evaluation guidance (task / trial / grader / trace), 2026.</li>
+<li>Own production experience: domain SLM + routing cut LLM/analytics cost ~77%; NLP inference ~10 minutes → ~10 milliseconds.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/typed-lm">typed-lm</a> — typed, single-forward-pass LLM routing in Rust (the routing lever from §6, as a library); <a href="https://github.com/neurono-ml/sciencekit">sciencekit</a> · <a href="https://neurono-ml.github.io/sciencekit/">docs site</a> — scikit-learn reimplemented in Rust for feature and evaluation tooling; <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a> · <a href="https://crates.io/crates/serde-onnx">crates.io</a> — serde-first ONNX IR for optimized SLM serving.</li>
+<li><strong>Product:</strong> <a href="https://indie-sync.pages.dev/">IndieSync</a> — AI-assisted audiobook/podcast production on a small-model-friendly pipeline.</li>
+<li>Sibling articles: <a href="/articles/llm-agents-in-production/">LLM Agents in Production</a> · <a href="/articles/ml-cost-optimization-finops/">ML Cost Optimization &amp; FinOps</a></li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/infra-kubernetes-gpu-autoscaling/"><span>Newer</span><strong>Kubernetes GPU Autoscaling: Getting the Right Accelerator at the Right Time</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/genai-rag-in-production/"><span>Older</span><strong>RAG in Production: Retrieval Is Data Engineering, Not a Prompt Trick</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GPU Cost Optimization: Getting More Work Out of Every Accelerator</title>
+  <meta name="description" content="Why GPU cost is a utilization problem, not a procurement one — right-sizing accelerators, preemptible capacity with checkpointing, batching and quantization, fleet sharing, and measuring GPU cost as a" />
+  <link rel="canonical" href="https://andreclaudino.com/articles/finops-gpu-cost-optimization/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="GPU Cost Optimization: Getting More Work Out of Every Accelerator" />
+  <meta property="og:description" content="Why GPU cost is a utilization problem, not a procurement one — right-sizing accelerators, preemptible capacity with checkpointing, batching and quantization, fleet sharing, and measuring GPU cost as a" />
+  <meta property="og:url" content="https://andreclaudino.com/articles/finops-gpu-cost-optimization/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "GPU Cost Optimization: Getting More Work Out of Every Accelerator",
+    "description": "Why GPU cost is a utilization problem, not a procurement one \u2014 right-sizing accelerators, preemptible capacity with checkpointing, batching and quantization, fleet sharing, and measuring GPU cost as a first-class SLO.",
+    "image": "https://andreclaudino.com/assets/articles/finops-gpu-cost-optimization-cover.png",
+    "datePublished": "2026-11-26",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/finops-gpu-cost-optimization/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>FinOps</span></nav>
+      <header class="article__head">
+        <span class="pill">FinOps</span>
+        <h1 class="article__title">GPU Cost Optimization: Getting More Work Out of Every Accelerator</h1>
+        <p class="article__lead">Why GPU cost is a utilization problem, not a procurement one — right-sizing accelerators, preemptible capacity with checkpointing, batching and quantization, fleet sharing, and measuring GPU cost as a first-class SLO.</p>
+        <p class="article__meta">26 Nov 2026 · 5 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/gpu-cost-optimization-getting-more-work-out-every-andr%25C3%25A9-claudino-21jtf/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/gpu-cost-optimization-getting-more-work-out-of-every-accelerator-272369344db1" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/finops-gpu-cost-optimization-cover.png" alt="GPU Cost Optimization: Getting More Work Out of Every Accelerator" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<h2 id="you-dont-have-a-gpu-price-problem.-you-have-a-gpu-utilization-problem.">You don’t have a GPU price problem. You have a GPU utilization problem.</h2>
+<p>GPUs are expensive because they are scarce and always-on. But a GPU sitting at low utilization still bills at one hundred percent. The cheapest accelerator is the work you never schedule on it, and the second cheapest is the utilization you were already paying for but not using.</p>
+<p>GPU cost optimization is therefore not a procurement negotiation. It is a utilization and scheduling discipline — the same FinOps thinking that governs the rest of your ML platforms, applied to the most expensive resource in the rack.</p>
+<h2 id="utilization-is-the-metric-that-pays">1. Utilization is the metric that pays</h2>
+<figure>
+<img src="/assets/articles/finops-gpu-cost-optimization-diagram.png" alt="How this breaks down" />
+<figcaption aria-hidden="true">How this breaks down</figcaption>
+</figure>
+<p>Before you buy or resize anything, measure what you already have. The questions that matter:</p>
+<ul>
+<li>What is the <strong>steady-state</strong> utilization of each GPU pool, not the peak?</li>
+<li>Which jobs sit in a <strong>queue</strong> while GPUs idle, and which GPUs idle while jobs wait?</li>
+<li>How much of the fleet is reserved for a peak that lasts minutes a day?</li>
+</ul>
+<p>A pool sized for the daily peak spends most of its life over-provisioned. If you cannot answer the three questions above, you do not have a GPU cost problem you can fix yet — you have a visibility problem. Instrument first with metrics such as SM occupancy, memory bandwidth, and power draw (DCGM is the standard surface).</p>
+<h2 id="right-size-the-accelerator-dont-buy-the-peak">2. Right-size the accelerator, don’t buy the peak</h2>
+<p>Not every workload needs the biggest card. Match the accelerator to the job:</p>
+<ul>
+<li><strong>Small models and preprocessing</strong> often run fine on a fraction of a GPU. <strong>MIG</strong> (Multi- Instance GPU) lets you partition one device so many small jobs share it instead of each reserving a whole card.</li>
+<li><strong>Right-size memory</strong> to the working set. Over-allocating VRAM for a model that fits smaller wastes the most contended resource.</li>
+<li><strong>Separate training from serving.</strong> Training tolerates interruption and burst; serving needs steady, small footprints. They deserve different instance classes.</li>
+</ul>
+<p>On a GenAI analytics platform I built, right-sizing the model — not the hardware — cut analytics/LLM cost by <strong>~77%</strong>. The most effective GPU optimization was to need less GPU.</p>
+<h2 id="make-gpus-preemptible-then-make-it-safe">3. Make GPUs preemptible — then make it safe</h2>
+<p>Spot / preemptible GPU capacity is often a fraction of on-demand price, at the cost of interruption. That trade is only safe if work is <strong>checkpointable</strong>:</p>
+<ul>
+<li>Checkpoint frequently so a preemption costs minutes, not hours.</li>
+<li>Let the scheduler requeue interrupted jobs instead of failing the pipeline.</li>
+<li>Keep latency-critical serving on stable capacity; push batch and training onto spot.</li>
+</ul>
+<p>Combining spot with autoscaling delivered a <strong>~56% cloud cost reduction</strong> on a real data/ML platform I worked on — the headline lever, earned by accepting orchestration complexity. A broader cluster redesign with autoscaling and right-sized node groups contributed to an <strong>~87% infrastructure cost reduction</strong> on a high-volume platform.</p>
+<h2 id="serve-less-batching-quantization-smaller-models">4. Serve less: batching, quantization, smaller models</h2>
+<p>The most reliable way to cut GPU cost is to stop paying for unnecessary GPU work.</p>
+<ul>
+<li><strong>Batch requests</strong> so one forward pass serves many users; utilization rises and cost per request falls.</li>
+<li><strong>Quantize</strong> weights (FP8 / FP4) to shrink footprint and latency — then prove the quality holds with evals, not vibes. <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a> is a serde-first ONNX IR library useful for this tooling.</li>
+<li><strong>Route by difficulty.</strong> Public routing benchmarks (RouteLLM, 2024–2026) report up to <strong>~85% cost reduction at ~95% of GPT-4-level quality</strong> on selected model pairs — easy requests never touch the expensive accelerator.</li>
+<li><strong>Fine-tune domain SLMs.</strong> For high-volume repetitive work, self-hosted small models are reported <strong>~90% cheaper</strong> than a frontier-model call (SLM industry reporting, 2026).</li>
+</ul>
+<p>On a recommender platform I built, serving peaks of <strong>~10M requests/minute</strong> were absorbed by dynamic scaling rather than a permanently oversized fleet — elasticity, not bigger hardware. On an NLP inference service, a Rust rewrite moved latency from <strong>~10 minutes to ~10 milliseconds</strong> (first-person), collapsing the compute needed per job.</p>
+<h2 id="share-the-fleet-scheduling-and-multi-tenancy">5. Share the fleet: scheduling and multi-tenancy</h2>
+<p>GPUs are a shared resource, and the scheduling layer is where sharing happens or fails.</p>
+<ul>
+<li>Give batch jobs <strong>lower priority</strong> so interactive work can claim GPUs when needed.</li>
+<li>Use <strong>gang scheduling / queues</strong> so a distributed training job doesn’t hold half a node group while waiting for the rest.</li>
+<li>Enforce <strong>namespace quotas</strong> so one team’s runaway job cannot monopolize the accelerator pool.</li>
+<li>Consolidate many small inference services onto shared nodes instead of one service per GPU.</li>
+</ul>
+<p>Typesafe, declarative orchestration helps here: <a href="https://github.com/neurono-ml/k8s-maestro">k8s-maestro</a> lets you express jobs, ETL and ML steps as Kubernetes workflows with checkpointing and RBAC built in — which is exactly the machinery preemption and sharing require.</p>
+<h2 id="measure-gpu-cost-like-a-first-class-slo">6. Measure GPU cost like a first-class SLO</h2>
+<p>You cannot govern what you do not attribute. Make GPU cost an SLO next to latency and quality:</p>
+<ul>
+<li>Track <strong>cost per job</strong>, <strong>cost per inference</strong>, and <strong>cost per training run</strong> — not just cluster spend.</li>
+<li>Publish a <strong>GPU utilization</strong> dashboard per pool so idle capacity is visible to the owners.</li>
+<li>Set <strong>budgets and quotas</strong> per team, and alert on burn rate before the invoice.</li>
+<li>Gate any optimization on evals: if quality holds and GPU cost drops, ship it.</li>
+</ul>
+<p>The GPU bill becomes an architecture diagram the moment you attribute it. Once each line has an owner, optimization stops being a monthly argument and becomes continuous engineering.</p>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>GPU cost is a <strong>utilization and scheduling problem</strong>, not a procurement one — measure first.</li>
+<li>Right-size accelerators, partition with MIG, and separate training from serving.</li>
+<li>Spot plus autoscaling delivered <strong>~56%</strong> (own experience) and a broader redesign <strong>~87%</strong>.</li>
+<li>Serve less: batching, quantization, routing (up to ~85%, RouteLLM 2024–2026) and domain SLMs (~90% cheaper, SLM industry 2026).</li>
+<li>Attribute GPU cost per job as an SLO and gate every change on evals.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>RouteLLM / model-routing benchmarks, 2024–2026 — up to ~85% cost reduction at ~95% of GPT-4-level quality on selected pairs.</li>
+<li>SLM industry reporting, 2026 — self-hosted small models ~90% cheaper at high volume.</li>
+<li>Own production experience (company-agnostic): spot + autoscaling cloud cost cut (~56%); KEDA / cluster redesign infrastructure cost cut (~87%); GenAI analytics SLM + routing cost cut (~77%); recommender serving peaks ~10M req/min sustained by dynamic scaling; Rust NLP inference ~10 min → ~10 ms.</li>
+<li>General technical facts: MIG partitioning, DCGM GPU metrics, FP8/FP4 quantization, spot checkpointing, gang scheduling (no numeric claims).</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/k8s-maestro">k8s-maestro</a> · <a href="https://crates.io/crates/k8s-maestro">crates.io</a> — type-safe Kubernetes workflows; <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a> · <a href="https://crates.io/crates/serde-onnx">crates.io</a> — serde-first ONNX IR; <a href="https://github.com/neurono-ml/typed-lm">typed-lm</a> — typed LLM routing in Rust; <a href="https://github.com/neurono-ml/kind-testcontainers-skill">kind-testcontainers-skill</a> — local Kubernetes testing for the sharing/scheduling layer.</li>
+<li><a href="/articles/ml-cost-optimization-finops/">ML Cost Optimization: The FinOps Levers That Actually Move the Bill</a></li>
+<li><a href="/articles/kubernetes-ml-platform/">Building a Kubernetes ML Platform That Doesn’t Cost a Fortune</a></li>
+<li><a href="/articles/llm-agents-in-production/">LLM Agents in Production: Evals, Cost, and the Failure Modes Nobody Demos</a></li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/gta6-predictive-streaming/"><span>Newer</span><strong>GTA 6 Streams a City Without Loading Screens. Your Feature Store Should Too.</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/gta6-180ms-latency/"><span>Older</span><strong>GTA 6 Just Shipped a 180ms Latency Lesson for Engineers</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

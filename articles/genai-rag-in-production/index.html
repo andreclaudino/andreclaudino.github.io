@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RAG in Production: Retrieval Is Data Engineering, Not a Prompt Trick</title>
+  <meta name="description" content="The answer can never be better than the retrieval that fed it. Golden sets and Recall@K, structure-aware chunking, reranking, grounding and citation checks, retrieval evals that gate deploys, plus the freshness and permissions nobody wants to own." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/genai-rag-in-production/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="RAG in Production: Retrieval Is Data Engineering, Not a Prompt Trick" />
+  <meta property="og:description" content="The answer can never be better than the retrieval that fed it. Golden sets and Recall@K, structure-aware chunking, reranking, grounding and citation checks, retrieval evals that gate deploys, plus the freshness and permissions nobody wants to own." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/genai-rag-in-production/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "RAG in Production: Retrieval Is Data Engineering, Not a Prompt Trick",
+    "description": "What actually breaks when you ship RAG in production \u2014 retrieval quality as the ceiling, chunking and reranking, grounding and citation checks, evals for retrieval, and the data pipeline nobody wants to own. Grounded in real platform numbers.",
+    "image": "https://andreclaudino.com/assets/articles/genai-rag-in-production-cover.png",
+    "datePublished": "2026-11-12",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/genai-rag-in-production/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/#roles">Roles</a>
+        <a class="nav__link" href="/#about">About</a>
+        <a class="nav__link" href="/#skills">Skills</a>
+        <a class="nav__link" href="/#experience">Experience</a>
+        <a class="nav__link" href="/#projects">Open source</a>
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/#education">Education</a>
+        <a class="nav__link" href="/#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>GenAI/LLMs</span></nav>
+      <header class="article__head">
+        <span class="pill">GenAI/LLMs</span>
+        <h1 class="article__title">RAG in Production: Retrieval Is Data Engineering, Not a Prompt Trick</h1>
+        <p class="article__lead">What actually breaks when you ship RAG in production — retrieval quality as the ceiling, chunking and reranking, grounding and citation checks, evals for retrieval, and the data pipeline nobody wants to own. Grounded in real platform numbers.</p>
+        <p class="article__meta">12 Nov 2026 · 6 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/rag-production-retrieval-data-engineering-prompt-trick-andr%C3%A9-claudino-bujwf/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/rag-in-production-retrieval-is-data-engineering-not-a-prompt-trick-d07c3defe223" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/genai-rag-in-production-cover.png" alt="RAG in Production: Retrieval Is Data Engineering, Not a Prompt Trick" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<figure>
+<img src="/assets/articles/genai-rag-in-production-diagram.png" alt="How this breaks down" />
+<figcaption aria-hidden="true">How this breaks down</figcaption>
+</figure>
+<h2 id="a-demo-answers-from-memory.-production-answers-from-evidence.">A demo answers from memory. Production answers from evidence.</h2>
+<p>In a demo, RAG looks trivial: embed some PDFs, store vectors, stuff the top matches into a prompt, answer. It works because the demo asks the one question the index happens to answer.</p>
+<p>In production the same pipeline meets messy documents, stale indexes, ambiguous queries and users who ask about things that were never ingested. And it fails <em>quietly</em>. A hallucination does not throw a 500 — it confidently cites a passage that says the opposite. That is the part nobody demos.</p>
+<p>The uncomfortable truth: <strong>the answer can never be better than the retrieval that fed it.</strong> Generation is the easy half. Retrieval is a data-engineering problem wearing an AI costume.</p>
+<h2 id="retrieval-quality-sets-the-ceiling">1. Retrieval quality sets the ceiling</h2>
+<p>The single most useful mental model for RAG is a ceiling: your grounded answer quality cannot exceed the quality of what retrieval puts in the context window. If the right passage is never retrieved, no prompt, no model and no temperature setting will recover it.</p>
+<p>That reframes the work. Instead of prompt golf, you measure retrieval directly — precision and <strong>Recall@K</strong> (did the relevant passage appear in the top-K results at all?) and ranking quality (did it come back near the top?). Recall tells you whether the answer is even <em>possible</em>; ranking tells you whether the model will actually notice it.</p>
+<p>Practical rules that survived contact with production:</p>
+<ul>
+<li><strong>Measure retrieval separately from generation.</strong> If you only grade the final answer, you cannot tell a retrieval failure from a generation failure.</li>
+<li><strong>Build a golden set of question → relevant-passage pairs first.</strong> MLflow’s 2026 guide suggests starting with <strong>50–200</strong> curated examples and treating that set as a living asset — every bad production answer becomes a new case.</li>
+<li><strong>Tune K deliberately.</strong> Too few passages and you miss the evidence; too many and you dilute the signal and pay for tokens the model ignores.</li>
+</ul>
+<h2 id="chunking-embeddings-and-reranking">2. Chunking, embeddings and reranking</h2>
+<p>Most RAG bugs are committed before the model is ever called.</p>
+<ul>
+<li><strong>Chunking is a design decision, not a default.</strong> Fixed-size character splits cut sentences and tables in half. Structure-aware chunking (headings, sections, records) keeps meaning intact and makes citations meaningful.</li>
+<li><strong>Embeddings must match the domain.</strong> A general-purpose embedding model may miss the vocabulary of your domain. When retrieval quality plateaus, evaluate domain-tuned embeddings rather than rewriting prompts.</li>
+<li><strong>Rerank before you generate.</strong> Cheap vector search is optimized for recall; a cross-encoder reranker is optimized for precision. Retrieve a wide candidate set, then rerank down to the few passages that actually earn a place in the context window.</li>
+<li><strong>Keep metadata with every chunk.</strong> Source, version, timestamp and permission — because retrieval that ignores access control is a data leak with good manners.</li>
+</ul>
+<h2 id="grounding-and-citation-checks-at-runtime">3. Grounding and citation checks at runtime</h2>
+<p>A RAG system that “sounds right” is not grounded. Grounding has to be <em>checked</em>, not assumed.</p>
+<ul>
+<li><strong>Ground every claim in retrieved context.</strong> If the answer is not supported by the passages, the system should say it does not know — not improvise.</li>
+<li><strong>Cite the exact chunks.</strong> A citation the user can open is the difference between a trustworthy system and a plausible one.</li>
+<li><strong>Validate at runtime, not only in tests.</strong> Grounding checks, citation checks and schema-drift alarms catch the failure modes that unit tests never see.</li>
+<li><strong>Treat the retrieved context as untrusted input.</strong> Documents can contain instructions; never let retrieved text silently become a tool call or a system override.</li>
+</ul>
+<p>This is where RAG meets agent safety: the blast radius of a wrong retrieval is proportional to what the downstream system is allowed to <em>do</em> with it.</p>
+<h2 id="evals-for-rag-are-retrieval-evals-too">4. Evals for RAG are retrieval evals too</h2>
+<p>You cannot improve what you cannot see, and RAG has two things to see: did we retrieve the right evidence, and did the model use it honestly?</p>
+<p>Anthropic’s 2026 guidance frames an eval as four parts — a <strong>task</strong>, a <strong>trial</strong>, a <strong>grader</strong> and the <strong>transcript/trace</strong>. For RAG, add the retrieval step to that transcript:</p>
+<ul>
+<li><strong>Retrieval metrics:</strong> Recall@K, ranking quality, and coverage across your corpus.</li>
+<li><strong>Answer metrics:</strong> groundedness (is every claim supported?) and faithfulness (does it contradict the source?).</li>
+<li><strong>Trajectory, not just the answer.</strong> Log which chunks were retrieved, which were cited and which were ignored.</li>
+<li><strong>Gate deployment on the eval.</strong> If a change to chunking, embeddings or prompts can reach users without passing the golden set, you do not have evals — you have a dashboard.</li>
+</ul>
+<p>One caveat worth internalizing: retrieval and generation are both noisy, so a single run can give <em>false confidence</em>. Average across runs, but reason about the spread before you claim “we improved”.</p>
+<h2 id="the-pipeline-nobody-wants-to-own">5. The pipeline nobody wants to own</h2>
+<p>RAG is not a model endpoint. It is a pipeline with owners, SLAs and a freshness budget.</p>
+<ul>
+<li><strong>Ingestion and freshness:</strong> how fast does a new document become retrievable? What is the acceptable staleness? Make it an explicit number, not a hope.</li>
+<li><strong>Index versioning:</strong> a change to chunking or embeddings is a new index, not an in-place edit. Keep the ability to roll back.</li>
+<li><strong>Deletes and permissions:</strong> removing a source must remove its chunks; access control must be enforced at retrieval time.</li>
+<li><strong>Observability:</strong> trace each retrieval as a span (OpenTelemetry) with the query, the chunks returned and the scores. Braintrust’s 2026 observability guide makes the loop blunt: production failures become eval cases, and eval cases gate the next deployment.</li>
+</ul>
+<p>This is unglamorous work. It is also where most RAG projects succeed or die.</p>
+<h2 id="cost-and-latency-are-retrieval-decisions">6. Cost and latency are retrieval decisions</h2>
+<p>Retrieval changes the bill twice: the vectors you store and query, and the tokens you stuff into every prompt.</p>
+<ul>
+<li><strong>Retrieval size is a cost lever.</strong> Sending ten passages when three would do multiplies input tokens across every request.</li>
+<li><strong>Cache aggressively.</strong> Repeated queries, shared context and stable system prompts are all cacheable at the gateway.</li>
+<li><strong>Match the model to the task.</strong> On a real GenAI analytics platform, routing and small domain models cut analytics/LLM cost by <strong>~77%</strong> — the retrieval pipeline was designed to keep context small precisely so cheaper models could handle it.</li>
+<li><strong>Latency budget first.</strong> Retrieval, rerank and generation each add millis; decide the budget before you pick the architecture.</li>
+</ul>
+<h2 id="what-actually-moves-the-needle">What actually moves the needle</h2>
+<p>The wins in production RAG are boring:</p>
+<ul>
+<li>An autonomous LLM analytics agent took executive reporting from <strong>~3 weeks to immediate access</strong> — because retrieval was scoped, grounded and traceable, not because the prompt was clever.</li>
+<li>Cost dropped <strong>~77%</strong> through routing, caching and small domain models — the retrieval design kept the context window cheap.</li>
+<li>Reliability came from <strong>retrieval evals that gate deploys</strong>, not from a bigger model.</li>
+</ul>
+<p>The takeaway: if your RAG has no golden set, no retrieval metrics and no trace of which chunks were used, you do not have a grounded system. You have a confident autocomplete over a pile of documents.</p>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>The answer is capped by retrieval — measure Recall@K and ranking before touching prompts.</li>
+<li>Chunking, embeddings and reranking are data-engineering decisions that decide the ceiling.</li>
+<li>Ground and cite at runtime; treat retrieved text as untrusted input.</li>
+<li>Eval retrieval and generation separately, and gate deploys on the golden set.</li>
+<li>Freshness, versioning, deletes and permissions are part of the product.</li>
+<li>Keep context small so cheaper, faster models can do the generation.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Anthropic — agent evaluation guidance (task / trial / grader / trace), 2026.</li>
+<li>MLflow — <em>Integrating Evaluation into AI Workflows</em>, 2026 (golden datasets: start 50–200).</li>
+<li>Braintrust — <em>Agent Observability: complete guide</em>, 2026 (traces → eval cases → deploy gate).</li>
+<li>Own production experience: analytics agent ~3 weeks → immediate; retrieval design enabled ~77% LLM/analytics cost reduction with routing and small domain models.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/typed-lm">typed-lm</a> — typed, single-forward-pass LLM routing in Rust (keeping context small so cheaper models can serve); <a href="https://github.com/neurono-ml/sciencekit">sciencekit</a> · <a href="https://neurono-ml.github.io/sciencekit/">docs site</a> — scikit-learn reimplemented in Rust, useful for retrieval scoring experiments; <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a> · <a href="https://crates.io/crates/serde-onnx">crates.io</a> — serde-first ONNX IR for embedding/rerank models.</li>
+<li><strong>Product:</strong> <a href="https://indie-sync.pages.dev/">IndieSync</a> — AI-assisted audiobook/podcast production (retrieval-grounded generation over long-form content).</li>
+<li>Sibling articles: <a href="/articles/llm-agents-in-production/">LLM Agents in Production</a> · <a href="/articles/aiops-observability/">AIOps and Observability</a></li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/genai-slm-fine-tuning/"><span>Newer</span><strong>Small Language Models: Fine-Tuning the Work That Never Needed a Frontier Model</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/rust-typed-llm-routing/"><span>Older</span><strong>Typed LLM Routing in Rust: Cut Cost Without Cutting Quality</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>
