@@ -1,0 +1,78 @@
+    <section class="section reveal" id="about" aria-labelledby="about-title">
+      <span class="section__eyebrow">What I do</span>
+      <h2 id="about-title">Breadth across the stack, depth where it matters</h2>
+      <p class="section__lead">
+        I work end to end: from product idea and architecture to production operations.
+        My background spans software engineering, machine learning, generative AI, data and
+        infrastructure, which lets me own a problem from the first prototype to scale.
+      </p>
+
+      <div class="note">
+        <strong>In plain terms:</strong> I help companies use AI and data to make better
+        decisions, faster and cheaper, and I build the software and infrastructure that makes
+        those systems dependable.
+      </div>
+
+      <div class="grid grid--3" style="margin-top:22px">
+        <article class="card">
+          <span class="card__icon">💬</span>
+          <h3 class="card__title">Generative AI &amp; LLM agents</h3>
+          <p>Autonomous agents, RAG, tool calling and MCP, fine-tuning and domain-specific small models. Built an analytics agent that lets executives query data lakes in natural language (report time from ~3 weeks to immediate, ~77% cost reduction).</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">🎯</span>
+          <h3 class="card__title">Machine learning in production</h3>
+          <p>Recommender systems serving peaks of ~10M requests/minute, fraud and risk, churn, LTV and VIP detection, pricing and optimization, and computer vision.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">⚙️</span>
+          <h3 class="card__title">Backend &amp; distributed systems</h3>
+          <p>High-throughput, low-latency services and APIs in Rust, Go and Python, event-driven architectures and messaging. Rewrote an NLP serving engine from ~10 minutes to ~10ms per request.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">☸️</span>
+          <h3 class="card__title">MLOps &amp; platform engineering</h3>
+          <p>Kubernetes ML platforms, CI/CT/CD for models, registries, monitoring, drift detection and retraining. Redesigned a platform to cut infrastructure costs by ~87%.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">📊</span>
+          <h3 class="card__title">Data engineering &amp; big data</h3>
+          <p>Lakehouse architectures, distributed computing and streaming with Spark, Trino and Kafka, feature stores and reliable ingestion pipelines.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">☁️</span>
+          <h3 class="card__title">Cloud &amp; FinOps</h3>
+          <p>AWS, GCP and Azure with Terraform. I treat cost as a first-class requirement, with a track record of up to ~87% reduction in infrastructure and inference spend.</p>
+        </article>
+      </div>
+
+      <!-- Architecture diagram -->
+      <div class="diagram reveal">
+        <pre class="mermaid">
+flowchart LR
+  src["Data sources&lt;br/&gt;events · APIs · DBs"]:::neutral
+  lake[("Data lakehouse&lt;br/&gt;Trino · Spark · S3")]:::data
+  feat["Feature store&lt;br/&gt;offline + online"]:::data
+  train["Training&lt;br/&gt;Argo · Kubeflow · MLflow"]:::ai
+  reg["Model registry&lt;br/&gt;versioned artifacts"]:::ai
+  serve["Serving&lt;br/&gt;K8s · Knative · Triton"]:::system
+  obs["Monitoring &amp; drift&lt;br/&gt;OpenTelemetry"]:::infra
+  client["Clients&lt;br/&gt;APIs · apps"]:::actor
+
+  src --&gt; lake --&gt; feat --&gt; train --&gt; reg --&gt; serve --&gt; client
+  serve --&gt; obs
+  obs -. retrain .-&gt; train
+
+  classDef actor fill:#fef3c7,stroke:#f59e0b,color:#78350f,stroke-width:1.5px
+  classDef system fill:#dbeafe,stroke:#2563eb,color:#0c4a6e,stroke-width:1.5px
+  classDef data fill:#d1fae5,stroke:#059669,color:#064e3b,stroke-width:1.5px
+  classDef ai fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:1.5px
+  classDef infra fill:#e4e4e7,stroke:#71717a,color:#18181b,stroke-width:1.5px
+          classDef neutral fill:#f4f4f5,stroke:#a1a1aa,color:#18181b,stroke-width:1.5px
+        </pre>
+      </div>
+
+      <div class="statement reveal">
+        <p class="statement__text">Models are software.<br />They need tests, observability, rollbacks and cost control, not just good metrics.</p>
+      </div>
+    </section>

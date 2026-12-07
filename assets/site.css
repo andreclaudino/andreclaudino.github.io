@@ -1487,3 +1487,12 @@ html[data-theme="dark"] .project__link {
 @media (max-width: 640px) {
   .prevnext { grid-template-columns: 1fr; }
 }
+
+/* ---------- Home: minimal action bar ---------- */
+.home-actions {
+  padding: 26px 0 10px;
+}
+
+.home-actions__row {
+  margin-top: 0;
+}

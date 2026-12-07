@@ -209,7 +209,7 @@ def build_article(a, prev=None, nxt=None):
         <div class="article__cta">
           <h2>Building something like this?</h2>
           <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
-          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+          <p><a class="btn btn--primary" href="/contact/">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
         </div>
       </footer>
     </article>"""
@@ -278,26 +278,21 @@ def build_articles_index(articles):
 
 
 # ---------------------------------------------------------------- resume
-def home_section(section_id, home):
-    m = re.search(rf'    <section class="section reveal" id="{section_id}".*?\n    </section>\n', home, re.S)
-    if not m:
-        m = re.search(rf'    <section class="[^"]*" id="{section_id}".*?\n    </section>\n', home, re.S)
-    assert m, section_id
-    return m.group(0).replace('href="#', 'href="/#').replace('id="', 'data-sec="')
+def partial(name):
+    return read(ROOT / "content" / "sections" / f"{name}.html").replace('href="#', 'href="/#')
 
 
 def build_resume():
-    home = read(ROOT / "index.html")
-    about = home_section("about", home)
-    skills = home_section("skills", home)
-    experience = home_section("experience", home)
-    education = home_section("education", home)
+    about = partial("about")
+    skills = partial("skills")
+    experience = partial("experience")
+    education = partial("education")
     content = f"""    <section class="page-head">
       <span class="section__eyebrow">Resume</span>
       <h1 class="page-title">André Claudino</h1>
       <p class="section__lead">AI/ML engineer working across generative AI, machine learning, backend and distributed systems, data and cloud infrastructure. Thirteen years shipping software, eight of them running ML in production.</p>
       <div class="btn-row">
-        <a class="btn btn--primary" href="mailto:claudino@d2x.com.br">Email me</a>
+        <a class="btn btn--primary js-email" href="#" data-user="claudino" data-domain="d2x.com.br">Email me</a>
         <a class="btn btn--secondary" href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
         <a class="btn btn--ghost" href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
       </div>
@@ -310,7 +305,7 @@ def build_resume():
       <div class="cta">
         <h2 class="cta__title">Open to consulting and senior roles</h2>
         <p>Remote, working from Brazil, for teams building AI and data products.</p>
-        <p><a class="btn btn--primary" href="/#contact">Get in touch</a></p>
+        <p><a class="btn btn--primary" href="/contact/">Get in touch</a></p>
       </div>
     </section>"""
     out = ROOT / "resume" / "index.html"
@@ -318,12 +313,67 @@ def build_resume():
     out.write_text(page("Resume · André Claudino", "Resume of André Claudino, AI/ML engineer: experience, skills and education.", f"{SITE}/resume/", content), encoding="utf-8")
 
 
+def build_about():
+    content = f"""    {partial("hero")}
+    {partial("stats")}
+    {partial("roles")}
+    {partial("about")}
+    {partial("skills")}
+    {partial("experience")}
+    {partial("education")}
+    <section class="section reveal">
+      <div class="cta">
+        <h2 class="cta__title">Let's work together</h2>
+        <p>Open to consulting and senior AI/ML roles, remote from Brazil.</p>
+        <p><a class="btn btn--primary" href="/contact/">Contact me</a> <a class="btn btn--ghost" href="/resume/">Resume</a></p>
+      </div>
+    </section>"""
+    out = ROOT / "about" / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page("About · André Claudino", "About André Claudino: AI/ML engineer across generative AI, machine learning, backend and data.", f"{SITE}/about/", content), encoding="utf-8")
+
+
+def build_work():
+    projects = partial("projects")
+    projects = projects.replace('<span class="section__eyebrow">Open source</span>', "")
+    projects = re.sub(r'\s*<h2 id="projects-title">.*?</h2>', "", projects, flags=re.S)
+    content = f"""    <section class="page-head">
+      <span class="section__eyebrow">Work</span>
+      <h1 class="page-title">Things I build</h1>
+      <p class="section__lead">Open source, products and the systems behind them. Most of it runs in production or is used by teams shipping ML.</p>
+    </section>
+    {partial("stats")}
+    {projects}
+    <section class="section reveal">
+      <div class="cta">
+        <h2 class="cta__title">Need something built?</h2>
+        <p>I take AI and data systems from prototype to production, and keep them fast and cheap.</p>
+        <p><a class="btn btn--primary" href="/contact/">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">Read the articles</a></p>
+      </div>
+    </section>"""
+    out = ROOT / "work" / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page("Work · André Claudino", "Open source projects and products by André Claudino: typed-lm, sciencekit, serde-onnx, k8s-maestro, IndieSync.", f"{SITE}/work/", content), encoding="utf-8")
+
+
+def build_contact():
+    content = f"""    <section class="page-head">
+      <span class="section__eyebrow">Contact</span>
+      <h1 class="page-title">Get in touch</h1>
+      <p class="section__lead">Consulting, senior AI/ML roles and technical collaborations. Email and LinkedIn both reach me.</p>
+    </section>
+    {partial("contact")}"""
+    out = ROOT / "contact" / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page("Contact · André Claudino", "Contact André Claudino for consulting, senior AI/ML roles and technical collaborations.", f"{SITE}/contact/", content), encoding="utf-8")
+
+
 # ---------------------------------------------------------------- home + assets
 def update_home(articles):
     p = ROOT / "index.html"
     s = read(p)
     start, end = s.index("<!-- ARTICLES:START -->"), s.index("<!-- ARTICLES:END -->")
-    latest = [a for a in articles if a.get("published", True)][:4]
+    latest = [a for a in articles if a.get("published", True)][:6]
     grid = '      <div class="grid grid--2" style="margin-top:26px">\n' + "\n".join(card(a) for a in latest) + '\n      </div>\n'
     s = s[:start] + "<!-- ARTICLES:START -->\n" + grid + "      <!-- ARTICLES:END -->" + s[end + len("<!-- ARTICLES:END -->"):]
     s = s.replace('<span class="footer__build">build 2026-12-04a</span>', f'<span class="footer__build">build {BUILD}</span>')
@@ -367,7 +417,7 @@ def copy_assets():
 
 
 def build_sitemap(articles):
-    urls = [f"{SITE}/", f"{SITE}/articles/", f"{SITE}/resume/", f"{SITE}/privacy.html"]
+    urls = [f"{SITE}/", f"{SITE}/articles/", f"{SITE}/about/", f"{SITE}/work/", f"{SITE}/resume/", f"{SITE}/contact/", f"{SITE}/privacy.html"]
     urls += [f"{SITE}/articles/{a['slug']}/" for a in articles if a.get("published", True)]
     today = datetime.date.today().isoformat()
     items = "\n".join(
@@ -387,6 +437,9 @@ def main():
                       nxt=articles[i - 1] if i > 0 else None)
     build_articles_index(articles)
     build_resume()
+    build_about()
+    build_work()
+    build_contact()
     update_home(articles)
     build_sitemap(articles)
     print(f"built {len(articles)} articles, index, resume, sitemap ({BUILD})")

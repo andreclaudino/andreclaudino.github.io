@@ -1,0 +1,165 @@
+    <section class="section reveal" id="projects" aria-labelledby="projects-title">
+      <span class="section__eyebrow">Open source</span>
+      <h2 id="projects-title">Things I build in the open</h2>
+      <p class="section__lead">
+        Rust-first projects across ML, LLM systems, Kubernetes tooling, voice interfaces and developer agents.
+        Most live under the <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a> org.
+      </p>
+
+      <div class="grid grid--3" style="margin-top:26px">
+        <article class="project">
+          <div class="project__top">
+            <span class="project__icon">🎙️</span>
+            <span class="project__name">opencode-voice</span>
+          </div>
+          <p class="project__desc">Voice assistant plugin for opencode: the agent speaks its answers and listens to yours. Local Kokoro-82M TTS and faster-whisper STT, CPU only, faster than realtime, multilingual (English, Portuguese and more).</p>
+          <div class="tags"><span class="tag">TypeScript</span><span class="tag">Python</span><span class="tag">Kokoro TTS</span><span class="tag">Whisper</span></div>
+          <div class="project__links">
+            <a class="project__link" href="https://github.com/neurono-ml/opencode-voice" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project__top">
+            <span class="project__icon">🧭</span>
+            <span class="project__name">typed-lm</span>
+          </div>
+          <p class="project__desc">Single-forward-pass semantic routing in Rust: turns dense LLMs into a typed decision API: booleans, choices and scores instead of generated text. Built on Candle, with LoRA/QLoRA training and FP8/FP4 quantization.</p>
+          <div class="tags"><span class="tag">Rust</span><span class="tag">LLMs</span><span class="tag">Candle</span></div>
+          <div class="project__links">
+            <a class="project__link" href="https://github.com/neurono-ml/typed-lm" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project__top">
+            <span class="project__icon">🧪</span>
+            <span class="project__name">sciencekit</span>
+          </div>
+          <p class="project__desc">A classical machine learning library, similar to scikit-learn, written and optimized in Rust. Zero-copy APIs, pluggable execution (CPU/SIMD/BLAS/GPU) and native out-of-core processing, with Python bindings via PyO3.</p>
+          <div class="tags"><span class="tag">Rust</span><span class="tag">ML</span><span class="tag">PyO3</span></div>
+          <div class="project__links">
+            <a class="project__link" href="https://github.com/neurono-ml/sciencekit" target="_blank" rel="noopener">GitHub ↗</a>
+            <a class="project__link" href="https://neurono-ml.github.io/sciencekit/" target="_blank" rel="noopener">Docs ↗</a>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project__top">
+            <span class="project__icon">📦</span>
+            <span class="project__name">serde-onnx</span>
+          </div>
+          <p class="project__desc">Serde-first ONNX intermediate representation in Rust with a generated protobuf codec and typed ai.onnx.ml operator bindings. Pure Rust, no C/C++ dependency.</p>
+          <div class="tags"><span class="tag">Rust</span><span class="tag">ONNX</span><span class="tag">Serde</span></div>
+          <div class="project__links">
+            <a class="project__link" href="https://github.com/neurono-ml/serde-onnx" target="_blank" rel="noopener">GitHub ↗</a>
+            <a class="project__link" href="https://crates.io/crates/serde-onnx" target="_blank" rel="noopener">crates.io ↗</a>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project__top">
+            <span class="project__icon">☸️</span>
+            <span class="project__name">k8s-maestro</span>
+          </div>
+          <p class="project__desc">Type-safe Kubernetes workflow orchestration in Rust. Define multi-step workflows with a fluent API: DAG dependencies, parallelism, retries, checkpointing, RBAC and network policies.</p>
+          <div class="tags"><span class="tag">Rust</span><span class="tag">Kubernetes</span><span class="tag">MLOps</span></div>
+          <div class="project__links">
+            <a class="project__link" href="https://github.com/neurono-ml/k8s-maestro" target="_blank" rel="noopener">GitHub ↗</a>
+            <a class="project__link" href="https://crates.io/crates/k8s-maestro" target="_blank" rel="noopener">crates.io ↗</a>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project__top">
+            <span class="project__icon">🐇</span>
+            <span class="project__name">rabbitmq_streamer</span>
+          </div>
+          <p class="project__desc">Rust library wrapping RabbitMQ publish/consume behind streams: high-level APIs, manual acks, automatic reconnection and exponential backoff, tested against real brokers.</p>
+          <div class="tags"><span class="tag">Rust</span><span class="tag">RabbitMQ</span><span class="tag">Streams</span></div>
+          <div class="project__links">
+            <a class="project__link" href="https://github.com/neurono-ml/rabbitmq_streamer" target="_blank" rel="noopener">GitHub ↗</a>
+            <a class="project__link" href="https://crates.io/crates/rabbitmq_streamer" target="_blank" rel="noopener">crates.io ↗</a>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project__top">
+            <span class="project__icon">🥒</span>
+            <span class="project__name">cucumber-openspec</span>
+          </div>
+          <p class="project__desc">Deterministic converter from OpenSpec spec.md behavior specifications into Cucumber/Gherkin .feature files in 80 languages, with zero AI. Keeps specs and tests in sync via CI.</p>
+          <div class="tags"><span class="tag">BDD</span><span class="tag">Cucumber</span><span class="tag">TypeScript</span></div>
+          <div class="project__links">
+            <a class="project__link" href="https://github.com/neurono-ml/cucumber-openspec" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project__top">
+            <span class="project__icon">🧰</span>
+            <span class="project__name">kind-testcontainers-skill</span>
+          </div>
+          <p class="project__desc">AI-agent skill that scaffolds ephemeral Kubernetes integration tests with Testcontainers and Kind: isolated cluster per test, kubeconfig port-mapping and CI templates across 7 languages.</p>
+          <div class="tags"><span class="tag">Kubernetes</span><span class="tag">Testing</span><span class="tag">AI agents</span></div>
+          <div class="project__links">
+            <a class="project__link" href="https://github.com/neurono-ml/kind-testcontainers-skill" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project__top">
+            <span class="project__icon">🦀</span>
+            <span class="project__name">rust-dev-agents &amp; leptos-coder</span>
+          </div>
+          <p class="project__desc">OpenCode agents and skills for Rust development: ML/DataFusion, Actix-web APIs, Tonic gRPC, Leptos web apps, Kubernetes deployment and Docker optimization.</p>
+          <div class="tags"><span class="tag">Rust</span><span class="tag">AI agents</span><span class="tag">Leptos</span></div>
+          <div class="project__links">
+            <a class="project__link" href="https://github.com/andreclaudino/rust-dev-agents" target="_blank" rel="noopener">GitHub ↗</a>
+            <a class="project__link" href="https://github.com/andreclaudino/leptos-coder" target="_blank" rel="noopener">Leptos ↗</a>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project__top">
+            <span class="project__icon">🎙️</span>
+            <span class="project__name">IndieSync</span>
+          </div>
+          <p class="project__desc">AI-assisted platform that turns a manuscript into a full-cast audiobook/podcast with consistent character voices, SFX and music. Event-driven pipeline (Rust + Python, Qwen3-TTS), broadcast-ready mastering. Private beta.</p>
+          <div class="tags"><span class="tag">Rust</span><span class="tag">Python</span><span class="tag">Audio AI</span></div>
+          <div class="project__links">
+            <a class="project__link" href="https://indie-sync.pages.dev/" target="_blank" rel="noopener">Site ↗</a>
+          </div>
+        </article>
+      </div>
+
+      <!-- Agent architecture diagram -->
+      <div class="diagram reveal">
+        <pre class="mermaid">
+flowchart LR
+  user["Executive&lt;br/&gt;natural language"]:::actor
+  agent["Analytics agent&lt;br/&gt;LLM orchestrator&lt;br/&gt;tool calling · MCP"]:::ai
+  sql["SQL / Trino&lt;br/&gt;query tool"]:::tool
+  rag["RAG&lt;br/&gt;vector store"]:::tool
+  code["Python&lt;br/&gt;analysis tool"]:::tool
+  guard["Guardrails&lt;br/&gt;access · cost · safety"]:::infra
+  lake[("Data lake")]:::data
+  answer["Answer + charts&lt;br/&gt;auditable"]:::actor
+
+  user --&gt; agent
+  agent --&gt; sql --&gt; lake
+  agent --&gt; rag
+  agent --&gt; code
+  sql --&gt; guard
+  rag --&gt; guard
+  code --&gt; guard
+  guard --&gt; answer
+
+  classDef actor fill:#fef3c7,stroke:#f59e0b,color:#78350f,stroke-width:1.5px
+  classDef ai fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:1.5px
+  classDef tool fill:#fee2e2,stroke:#ef4444,color:#7f1d1d,stroke-width:1.5px
+  classDef data fill:#d1fae5,stroke:#059669,color:#064e3b,stroke-width:1.5px
+  classDef infra fill:#e4e4e7,stroke:#71717a,color:#18181b,stroke-width:1.5px
+        </pre>
+      </div>
+    </section>

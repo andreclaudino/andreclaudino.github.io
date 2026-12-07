@@ -101,15 +101,11 @@
       </a>
 
       <nav class="nav" id="nav" aria-label="Primary">
-        <a class="nav__link" href="/#roles">Roles</a>
-        <a class="nav__link" href="/#about">About</a>
-        <a class="nav__link" href="/#skills">Skills</a>
-        <a class="nav__link" href="/#experience">Experience</a>
-        <a class="nav__link" href="/#projects">Open source</a>
         <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/about/">About</a>
+        <a class="nav__link" href="/work/">Work</a>
         <a class="nav__link" href="/resume/">Resume</a>
-        <a class="nav__link" href="/#education">Education</a>
-        <a class="nav__link" href="/#contact">Contact</a>
+        <a class="nav__link" href="/contact/">Contact</a>
       </nav>
 
       <div class="topbar__actions">
@@ -132,12 +128,16 @@
         <p class="article__meta">09 Dec 2026 · 8 min read · André Claudino</p>
         <div class="btn-row"></div>
       </header>
-      
+      <figure class="article__cover"><img src="/assets/articles/finetuning-70b-vs-distill-3b-cover.png" alt="You Fine-Tuned a 70B. Now Pay for It Forever." loading="lazy" width="1200" height="627" /></figure>
       <div class="prose">
 <h2 id="the-eval-passed.-then-the-invoice-arrived.">The eval passed. Then the invoice arrived.</h2>
 <p>The launch meeting is always the same. The fine-tuned 70B beat the baseline on the golden set, the demo answered questions in the house style, and the team shipped it behind a feature flag. Two weeks later the bill lands, and nobody in the room can explain why a task that classifies support tickets costs more per month than the team that reads them.</p>
 <p>This is not a failure of the model. It is a failure to notice that <strong>fine-tuning a frontier model is a procurement decision, and distilling the task into a small model is the engineering decision.</strong> The first buys behavior. The second buys the right to keep that behavior at scale.</p>
 <p>Most teams stop after the first step, because the first step is the one that demos well.</p>
+<figure>
+<img src="/assets/articles/finetuning-70b-vs-distill-3b-diagram.png" alt="The invoice is the model, not the adapter" />
+<figcaption aria-hidden="true">The invoice is the model, not the adapter</figcaption>
+</figure>
 <h2 id="what-fine-tuning-actually-buys">What fine-tuning actually buys</h2>
 <p>Fine-tuning changes how a model behaves, not what it knows. Used well, it buys four things:</p>
 <ul>
@@ -318,7 +318,7 @@
         <div class="article__cta">
           <h2>Building something like this?</h2>
           <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
-          <p><a class="btn btn--primary" href="/#contact">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+          <p><a class="btn btn--primary" href="/contact/">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
         </div>
       </footer>
     </article>

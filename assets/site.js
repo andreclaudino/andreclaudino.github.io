@@ -330,3 +330,14 @@ document.getElementById("year").textContent = new Date().getFullYear();
     bootMermaid();
   }
 })();
+
+/* Obfuscated email links: the address is assembled at runtime so scrapers do not see it. */
+(function () {
+  "use strict";
+  document.querySelectorAll("a.js-email").forEach(function (a) {
+    var user = a.getAttribute("data-user");
+    var domain = a.getAttribute("data-domain");
+    if (!user || !domain) return;
+    a.setAttribute("href", "mailto:" + user + "@" + domain);
+  });
+})();

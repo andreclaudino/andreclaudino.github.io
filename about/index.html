@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>About · André Claudino</title>
+  <meta name="description" content="About André Claudino: AI/ML engineer across generative AI, machine learning, backend and data." />
+  <link rel="canonical" href="https://andreclaudino.com/about/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="About · André Claudino" />
+  <meta property="og:description" content="About André Claudino: AI/ML engineer across generative AI, machine learning, backend and data." />
+  <meta property="og:url" content="https://andreclaudino.com/about/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/about/">About</a>
+        <a class="nav__link" href="/work/">Work</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/contact/">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+        <section class="hero reveal" aria-labelledby="hero-title">
+      <span class="hero__announce">
+        <span class="hero__tag">Open to work</span>
+        Senior AI/ML · Backend · MLOps · Forward Deployed · Remote
+      </span>
+      <h1 class="hero__title" id="hero-title">I turn AI and data into reliable products.</h1>
+      <p class="hero__subtitle">
+        I'm <strong>André Claudino</strong>, a senior engineer who works across the stack:
+        <strong>generative AI</strong> and LLM agents, <strong>machine learning</strong>,
+        <strong>backend and distributed systems</strong>, <strong>data</strong> and
+        <strong>cloud infrastructure</strong>. For over a decade I've taken ideas from
+        prototype to production at scale, and kept them fast, reliable and cost-efficient.
+        I work as a <strong>consultant</strong>, <strong>author</strong>,
+        <strong>speaker</strong>, <strong>professor</strong> and
+        <strong>creator of advanced software</strong>.
+      </p>
+
+      <p class="hero__roles">Consultant · Author · Speaker · Professor · Creator · AI/ML · MLOps · Backend</p>
+
+      <div class="hero__meta">
+        <span class="chip">💬 Generative AI &amp; LLM agents</span>
+        <span class="chip">🧠 Machine learning</span>
+        <span class="chip">⚙️ Backend &amp; distributed systems</span>
+        <span class="chip">☸️ MLOps &amp; platform</span>
+        <span class="chip">📊 Data engineering</span>
+        <span class="chip">☁️ Cloud &amp; FinOps</span>
+      </div>
+      <div class="hero__meta">
+        <span class="chip">📍 Rio de Janeiro, Brazil · Remote</span>
+        <span class="chip">🦀 Rust &amp; Python</span>
+        <span class="chip">🎓 Ph.D. in Computational Physics</span>
+      </div>
+
+      <div class="btn-row">
+        <a class="btn btn--primary" href="/work/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          See my work
+        </a>
+        <a class="btn btn--dark" href="https://github.com/andreclaudino" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.9 4.6 18.9 5 18.9 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+          GitHub
+        </a>
+        <a class="btn btn--secondary" href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3V9zm6 0h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.4 8.65 21 11 21 14.1V21h-4v-6.1c0-1.45-.03-3.3-2-3.3-2 0-2.3 1.57-2.3 3.2V21H9V9z"/></svg>
+          LinkedIn
+        </a>
+      </div>
+    </section>
+
+        <section class="stats reveal" aria-label="Highlights">
+      <div class="stat">
+        <div class="stat__value js-count" data-target="13" data-suffix="+">13+</div>
+        <span class="stat__label">years shipping software</span>
+      </div>
+      <div class="stat">
+        <div class="stat__value js-count" data-target="8">8</div>
+        <span class="stat__label">years ML &amp; MLOps in production</span>
+      </div>
+      <div class="stat">
+        <div class="stat__value js-count" data-target="10" data-suffix="M+">10M+</div>
+        <span class="stat__label">peak requests / minute</span>
+      </div>
+      <div class="stat">
+        <div class="stat__value js-count" data-target="87" data-prefix="−" data-suffix="%">−87%</div>
+        <span class="stat__label">infra &amp; inference cost cut</span>
+      </div>
+    </section>
+
+        <section class="section reveal" id="roles" aria-labelledby="roles-title">
+      <span class="section__eyebrow">Roles</span>
+      <h2 id="roles-title">Consultant, author, speaker, professor and creator</h2>
+      <p class="section__lead">
+        My work takes several shapes, from hands-on delivery to teaching and building in the
+        open. These are the roles I bring to a team.
+      </p>
+
+      <div class="grid grid--3" style="margin-top:26px">
+        <article class="card">
+          <span class="card__icon">🧑💼</span>
+          <h3 class="card__title">Consultant</h3>
+          <p>I embed with product and engineering teams to design, build and ship AI/ML and data systems end to end. Recent clients include The RealReal, Paramount, Offerpad and FlatWorld.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">✍️</span>
+          <h3 class="card__title">Author</h3>
+          <p>I write long-form technical articles on MLOps, generative AI, Rust for ML, data and FinOps, and I publish open-source software and libraries.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">🎤</span>
+          <h3 class="card__title">Speaker</h3>
+          <p>I speak at technology events including Python Brasil and Python Rio, bringing production lessons to engineering and business audiences.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">🎓</span>
+          <h3 class="card__title">Professor</h3>
+          <p>I taught at the State University of Rio de Janeiro (UERJ) and designed and coordinated a graduate Machine Learning &amp; MLOps course (Unyleya), mentoring engineers on high-performance systems and production ML.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">🚀</span>
+          <h3 class="card__title">Creator of advanced software</h3>
+          <p>I build and maintain demanding software: typed-lm, sciencekit, serde-onnx, k8s-maestro and IndieSync, an AI audiobook production platform.</p>
+        </article>
+      </div>
+    </section>
+
+        <section class="section reveal" id="about" aria-labelledby="about-title">
+      <span class="section__eyebrow">What I do</span>
+      <h2 id="about-title">Breadth across the stack, depth where it matters</h2>
+      <p class="section__lead">
+        I work end to end: from product idea and architecture to production operations.
+        My background spans software engineering, machine learning, generative AI, data and
+        infrastructure, which lets me own a problem from the first prototype to scale.
+      </p>
+
+      <div class="note">
+        <strong>In plain terms:</strong> I help companies use AI and data to make better
+        decisions, faster and cheaper, and I build the software and infrastructure that makes
+        those systems dependable.
+      </div>
+
+      <div class="grid grid--3" style="margin-top:22px">
+        <article class="card">
+          <span class="card__icon">💬</span>
+          <h3 class="card__title">Generative AI &amp; LLM agents</h3>
+          <p>Autonomous agents, RAG, tool calling and MCP, fine-tuning and domain-specific small models. Built an analytics agent that lets executives query data lakes in natural language (report time from ~3 weeks to immediate, ~77% cost reduction).</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">🎯</span>
+          <h3 class="card__title">Machine learning in production</h3>
+          <p>Recommender systems serving peaks of ~10M requests/minute, fraud and risk, churn, LTV and VIP detection, pricing and optimization, and computer vision.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">⚙️</span>
+          <h3 class="card__title">Backend &amp; distributed systems</h3>
+          <p>High-throughput, low-latency services and APIs in Rust, Go and Python, event-driven architectures and messaging. Rewrote an NLP serving engine from ~10 minutes to ~10ms per request.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">☸️</span>
+          <h3 class="card__title">MLOps &amp; platform engineering</h3>
+          <p>Kubernetes ML platforms, CI/CT/CD for models, registries, monitoring, drift detection and retraining. Redesigned a platform to cut infrastructure costs by ~87%.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">📊</span>
+          <h3 class="card__title">Data engineering &amp; big data</h3>
+          <p>Lakehouse architectures, distributed computing and streaming with Spark, Trino and Kafka, feature stores and reliable ingestion pipelines.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">☁️</span>
+          <h3 class="card__title">Cloud &amp; FinOps</h3>
+          <p>AWS, GCP and Azure with Terraform. I treat cost as a first-class requirement, with a track record of up to ~87% reduction in infrastructure and inference spend.</p>
+        </article>
+      </div>
+
+      <!-- Architecture diagram -->
+      <div class="diagram reveal">
+        <pre class="mermaid">
+flowchart LR
+  src["Data sources&lt;br/&gt;events · APIs · DBs"]:::neutral
+  lake[("Data lakehouse&lt;br/&gt;Trino · Spark · S3")]:::data
+  feat["Feature store&lt;br/&gt;offline + online"]:::data
+  train["Training&lt;br/&gt;Argo · Kubeflow · MLflow"]:::ai
+  reg["Model registry&lt;br/&gt;versioned artifacts"]:::ai
+  serve["Serving&lt;br/&gt;K8s · Knative · Triton"]:::system
+  obs["Monitoring &amp; drift&lt;br/&gt;OpenTelemetry"]:::infra
+  client["Clients&lt;br/&gt;APIs · apps"]:::actor
+
+  src --&gt; lake --&gt; feat --&gt; train --&gt; reg --&gt; serve --&gt; client
+  serve --&gt; obs
+  obs -. retrain .-&gt; train
+
+  classDef actor fill:#fef3c7,stroke:#f59e0b,color:#78350f,stroke-width:1.5px
+  classDef system fill:#dbeafe,stroke:#2563eb,color:#0c4a6e,stroke-width:1.5px
+  classDef data fill:#d1fae5,stroke:#059669,color:#064e3b,stroke-width:1.5px
+  classDef ai fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:1.5px
+  classDef infra fill:#e4e4e7,stroke:#71717a,color:#18181b,stroke-width:1.5px
+          classDef neutral fill:#f4f4f5,stroke:#a1a1aa,color:#18181b,stroke-width:1.5px
+        </pre>
+      </div>
+
+      <div class="statement reveal">
+        <p class="statement__text">Models are software.<br />They need tests, observability, rollbacks and cost control, not just good metrics.</p>
+      </div>
+    </section>
+
+        <section class="section reveal" id="skills" aria-labelledby="skills-title">
+      <span class="section__eyebrow">Skills</span>
+      <h2 id="skills-title">What I work with</h2>
+      <p class="section__lead">
+        A decade of production engineering across AI, backend, data and infrastructure,
+        with a bias toward performance and low latency. Rust, Python and Kubernetes are
+        my daily tools.
+      </p>
+
+      <div class="skills-layout" style="margin-top:26px">
+        <div class="skills-bars">
+          <div class="skillbar">
+            <div class="skillbar__head"><span class="skillbar__name">Software engineering</span><span class="skillbar__years">13 yrs · backend · distributed</span></div>
+            <div class="skillbar__track"><div class="skillbar__fill" data-value="100"></div></div>
+          </div>
+          <div class="skillbar">
+            <div class="skillbar__head"><span class="skillbar__name">Python</span><span class="skillbar__years">10 yrs · ML / data</span></div>
+            <div class="skillbar__track"><div class="skillbar__fill" data-value="100"></div></div>
+          </div>
+          <div class="skillbar">
+            <div class="skillbar__head"><span class="skillbar__name">Rust</span><span class="skillbar__years">8 yrs · low-latency services</span></div>
+            <div class="skillbar__track"><div class="skillbar__fill" data-value="80"></div></div>
+          </div>
+          <div class="skillbar">
+            <div class="skillbar__head"><span class="skillbar__name">Machine Learning</span><span class="skillbar__years">8 yrs</span></div>
+            <div class="skillbar__track"><div class="skillbar__fill" data-value="80"></div></div>
+          </div>
+          <div class="skillbar">
+            <div class="skillbar__head"><span class="skillbar__name">MLOps</span><span class="skillbar__years">8 yrs · CI/CT/CD for ML</span></div>
+            <div class="skillbar__track"><div class="skillbar__fill" data-value="80"></div></div>
+          </div>
+          <div class="skillbar">
+            <div class="skillbar__head"><span class="skillbar__name">Kubernetes</span><span class="skillbar__years">8 yrs · EKS · GKE · Knative</span></div>
+            <div class="skillbar__track"><div class="skillbar__fill" data-value="80"></div></div>
+          </div>
+          <div class="skillbar">
+            <div class="skillbar__head"><span class="skillbar__name">Spark &amp; Data Engineering</span><span class="skillbar__years">8 yrs · Trino · Kafka</span></div>
+            <div class="skillbar__track"><div class="skillbar__fill" data-value="80"></div></div>
+          </div>
+          <div class="skillbar">
+            <div class="skillbar__head"><span class="skillbar__name">LLMs &amp; Generative AI</span><span class="skillbar__years">5 yrs · RAG · agents</span></div>
+            <div class="skillbar__track"><div class="skillbar__fill" data-value="65"></div></div>
+          </div>
+          <div class="skillbar">
+            <div class="skillbar__head"><span class="skillbar__name">AWS · GCP · Terraform</span><span class="skillbar__years">4 yrs</span></div>
+            <div class="skillbar__track"><div class="skillbar__fill" data-value="45"></div></div>
+          </div>
+        </div>
+
+        <div class="skills-side">
+          <article class="card">
+            <h3 class="card__title">Backend &amp; Distributed Systems</h3>
+            <p>High-throughput, low-latency services and APIs, event-driven architectures, messaging and streaming. Rust, Go and Python, with an emphasis on reliability and performance.</p>
+            <div class="tags">
+              <span class="tag">Rust</span><span class="tag">Go</span><span class="tag">gRPC</span>
+              <span class="tag">REST APIs</span><span class="tag">Kafka</span><span class="tag">RabbitMQ</span>
+              <span class="tag">Microservices</span>
+            </div>
+          </article>
+          <article class="card">
+            <h3 class="card__title">Machine Learning &amp; Generative AI</h3>
+            <p>LLMs (RAG, fine-tuning, prompt policy), autonomous agents, tool calling, MCP, NLP, computer vision, recommender systems, small language models and ONNX optimization.</p>
+            <div class="tags">
+              <span class="tag">PyTorch</span><span class="tag">TensorFlow</span><span class="tag">scikit-learn</span>
+              <span class="tag">XGBoost</span><span class="tag">LightGBM</span><span class="tag">ONNX</span>
+              <span class="tag">RAG</span><span class="tag">Agents</span><span class="tag">MCP</span>
+            </div>
+          </article>
+          <article class="card">
+            <h3 class="card__title">MLOps &amp; Platform</h3>
+            <p>Enterprise MLOps infrastructure: Kubernetes, Knative, Argo Workflows, Kubeflow, CI/CT/CD for ML, shift-left validation, model versioning, monitoring and retraining loops.</p>
+            <div class="tags">
+              <span class="tag">Kubernetes</span><span class="tag">Argo</span><span class="tag">Knative</span>
+              <span class="tag">KEDA</span><span class="tag">MLflow</span><span class="tag">Triton</span>
+              <span class="tag">OpenTelemetry</span>
+            </div>
+          </article>
+          <article class="card">
+            <h3 class="card__title">Data &amp; Cloud</h3>
+            <p>Lakehouse architectures, distributed computing and streaming, plus cloud-native scalability and FinOps across AWS, GCP and Azure.</p>
+            <div class="tags">
+              <span class="tag">Spark</span><span class="tag">Trino</span><span class="tag">Kafka</span>
+              <span class="tag">Databricks</span><span class="tag">AWS</span><span class="tag">GCP</span>
+              <span class="tag">Azure</span><span class="tag">Terraform</span>
+            </div>
+          </article>
+          <article class="card">
+            <h3 class="card__title">Languages &amp; Optimization</h3>
+            <p>Rust, Go, Python, Scala and SQL, with a focus on ONNX optimization, low-latency API design and high-concurrency execution.</p>
+            <div class="tags">
+              <span class="tag">Rust</span><span class="tag">Go</span><span class="tag">Python</span>
+              <span class="tag">Scala</span><span class="tag">SQL</span><span class="tag">FinOps</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+        <section class="section reveal" id="experience" aria-labelledby="experience-title">
+      <span class="section__eyebrow">Experience</span>
+      <h2 id="experience-title">Where I've built things</h2>
+      <p class="section__lead">Employment and consulting engagements, most recent first.</p>
+
+      <div class="timeline" style="margin-top:26px">
+        <article class="timeline__item timeline__item--current">
+          <div class="timeline__head">
+            <span class="timeline__role">Senior Machine Learning Engineer</span>
+            <span class="timeline__company">The RealReal</span>
+            <span class="timeline__period">07/2025 – present</span>
+          </div>
+          <div class="timeline__place">Consulting · Remote</div>
+          <div class="timeline__body">
+            <ul>
+              <li>Owns pricing ML end to end at a luxury consignment marketplace: LightGBM price models (BPM/LPM/LDM).</li>
+              <li>Serving through Triton and a gRPC price-estimation API, with a Rust port of the serving path for performance.</li>
+              <li>MLOps on GCP Vertex AI, contrastive image embeddings for taxon understanding, and observability across the pricing stack.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline__item">
+          <div class="timeline__head">
+            <span class="timeline__role">AI/ML Consultant</span>
+            <span class="timeline__company">Offerpad</span>
+            <span class="timeline__period">04/2026 – 07/2026</span>
+          </div>
+          <div class="timeline__place">Consulting · Remote</div>
+          <div class="timeline__body">
+            <ul>
+              <li>Architected an automated real-estate appraisal system assisted by computer vision, integrating classical ML with visual LLMs (Gemini, Claude).</li>
+              <li>Codified expert underwriting knowledge into reproducible ML pipelines, minimizing individual bias.</li>
+              <li>Deployed and optimized models with ONNX, moving humans to a reviewer role and shrinking the end-to-end workflow to minutes.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline__item">
+          <div class="timeline__head">
+            <span class="timeline__role">AI/ML Consultant</span>
+            <span class="timeline__company">Paramount</span>
+            <span class="timeline__period">12/2025 – 03/2026</span>
+          </div>
+          <div class="timeline__place">Consulting · Rio de Janeiro</div>
+          <div class="timeline__body">
+            <ul>
+              <li>Designed the core MLOps architecture for distributed initiatives: recommendation engines, automated image tagging, preference learning and LLM-assisted search.</li>
+              <li>Integrated AI-assisted shift-left validation into CI/CD, building end-to-end testing agents that codify team knowledge.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline__item">
+          <div class="timeline__head">
+            <span class="timeline__role">Staff AI/MLOps Engineer</span>
+            <span class="timeline__company">Stellar Gaming (EstrelaBet)</span>
+            <span class="timeline__period">01/2024 – 04/2026</span>
+          </div>
+          <div class="timeline__body">
+            <ul>
+              <li>Autonomous GenAI analytics agent: an LLM agent letting C-levels query data lakes in natural language; report time from ~3 weeks to immediate, ~77% cost reduction.</li>
+              <li>High-volume recommendation &amp; betting: a recommender serving peaks of ~10M requests/minute during live events, plus an NLP "Tipster" platform for natural-language sports bets.</li>
+              <li>Cost optimization &amp; SLMs: trained domain-specific small language models and redesigned the Kubernetes ML platform, cutting infrastructure costs by ~87%.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline__item">
+          <div class="timeline__head">
+            <span class="timeline__role">Manager, Data Engineering &amp; ML</span>
+            <span class="timeline__company">Kognita Labs</span>
+            <span class="timeline__period">04/2022 – 10/2024</span>
+          </div>
+          <div class="timeline__body">
+            <ul>
+              <li>Architected a high-performance ML/Data platform on Trino, Argo and Kubernetes, achieving a 56% cloud infrastructure cost reduction via dynamic scaling and Spot instances.</li>
+              <li>Rewrote a legacy NLP inference service's multi-threaded serving engine in Rust and optimized models via ONNX for CPU: latency from 10 minutes to ~10ms, operating cost −87%.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline__item">
+          <div class="timeline__head">
+            <span class="timeline__role">Head of Data &amp; ML (Consultant)</span>
+            <span class="timeline__company">FlatWorld.co</span>
+            <span class="timeline__period">05/2022 – 03/2023</span>
+          </div>
+          <div class="timeline__body">
+            <ul>
+              <li>Built a Lakehouse (Trino/GCP) from scratch, consolidating fragmented spreadsheet data for real-time analytics.</li>
+              <li>Built explainable ML models generating transparent audit records for algorithmic recruitment, cutting inference match time from days to real-time.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline__item">
+          <div class="timeline__head">
+            <span class="timeline__role">Head of Data &amp; ML</span>
+            <span class="timeline__company">Talentify.io</span>
+            <span class="timeline__period">03/2021 – 03/2022</span>
+          </div>
+          <div class="timeline__body">
+            <ul>
+              <li>Created a platform for fine-tuning text foundation models on specific role domains and built conversion-based candidate matching models.</li>
+              <li>Re-architected monolithic role classification into event-driven, multi-model solutions on Kubernetes.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline__item">
+          <div class="timeline__head">
+            <span class="timeline__role">Machine Learning &amp; MLOps Manager</span>
+            <span class="timeline__company">B2W Digital</span>
+            <span class="timeline__period">08/2018 – 03/2021</span>
+          </div>
+          <div class="timeline__body">
+            <ul>
+              <li>Pioneered MLOps adoption within Latin America's largest e-commerce company, merging software engineering and data-science workflows.</li>
+              <li>Architected a high-performance freight optimization model and predictive systems that anticipate API failures ~10 minutes in advance.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline__item">
+          <div class="timeline__head">
+            <span class="timeline__role">Software Engineering Specialist</span>
+            <span class="timeline__company">Stone Pagamentos</span>
+            <span class="timeline__period">10/2017 – 02/2018</span>
+          </div>
+          <div class="timeline__body">
+            <ul>
+              <li>Spearheaded an architectural transformation for back-office big data processing, resolving cascading failures across on-premise nodes.</li>
+              <li>Containerized and orchestrated the environment with Marathon, enforcing strict CPU/memory boundaries for financial transaction processing.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline__item">
+          <div class="timeline__head">
+            <span class="timeline__role">Software Engineer Specialist</span>
+            <span class="timeline__company">B2W Digital</span>
+            <span class="timeline__period">04/2018 – 08/2018</span>
+          </div>
+        </article>
+
+        <article class="timeline__item">
+          <div class="timeline__head">
+            <span class="timeline__role">Graduate Coordinator, ML &amp; MLOps</span>
+            <span class="timeline__company">Unyleya</span>
+            <span class="timeline__period">06/2018 – 03/2019</span>
+          </div>
+          <div class="timeline__body">
+            <ul>
+              <li>Built, coordinated and managed the team of a Machine Learning and MLOps course focused on high-performance systems.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline__item">
+          <div class="timeline__head">
+            <span class="timeline__role">Software Development Analyst</span>
+            <span class="timeline__company">WebRadar</span>
+            <span class="timeline__period">07/2016 – 07/2017</span>
+          </div>
+          <div class="timeline__body">
+            <ul>
+              <li>Developed and improved a complex suite of applications and APIs for processing and visualizing big data for the telecommunications market.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline__item">
+          <div class="timeline__head">
+            <span class="timeline__role">Senior Software Engineer</span>
+            <span class="timeline__company">Tecgraf / PUC-Rio</span>
+            <span class="timeline__period">07/2013 – 03/2016</span>
+          </div>
+          <div class="timeline__body">
+            <ul>
+              <li>Planning, scheduling, demand management, customer contact and testing for large systems (e.g. Petrobras ERP).</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="timeline__item">
+          <div class="timeline__head">
+            <span class="timeline__role">Software Engineering Technical Leader</span>
+            <span class="timeline__company">K2 Sistemas</span>
+            <span class="timeline__period">07/2013 – 03/2016</span>
+          </div>
+          <div class="timeline__body">
+            <ul>
+              <li>Led software development in spatial data, real-time demand and embedded software.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <!-- Eval / observability pipeline diagram -->
+      <div class="diagram reveal">
+        <pre class="mermaid">
+flowchart LR
+  offline["Offline eval&lt;br/&gt;golden sets · metrics"]:::ai
+  gate["CI/CT gates&lt;br/&gt;quality thresholds"]:::system
+  canary["Shadow / canary&lt;br/&gt;traffic split"]:::system
+  online["Online monitoring&lt;br/&gt;latency · cost · quality"]:::infra
+  drift["Drift detection&lt;br/&gt;data &amp; concept"]:::infra
+  retrain["Retrain trigger&lt;br/&gt;automated pipeline"]:::ai
+
+  offline --&gt; gate --&gt; canary --&gt; online --&gt; drift --&gt; retrain
+  retrain -. feedback .-&gt; offline
+
+  classDef system fill:#dbeafe,stroke:#2563eb,color:#0c4a6e,stroke-width:1.5px
+  classDef ai fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:1.5px
+  classDef infra fill:#e4e4e7,stroke:#71717a,color:#18181b,stroke-width:1.5px
+        </pre>
+      </div>
+    </section>
+
+        <section class="section reveal" id="education" aria-labelledby="education-title">
+      <span class="section__eyebrow">Education</span>
+      <h2 id="education-title">Academic background</h2>
+      <p class="section__lead">A physics foundation with a focus on artificial intelligence and symbolic computation, plus ongoing specialization in data and AI engineering.</p>
+
+      <div class="grid grid--2" style="margin-top:26px">
+        <article class="card">
+          <span class="card__icon">🎓</span>
+          <h3 class="card__title">Ph.D. in Computational Physics</h3>
+          <p>AI &amp; Symbolic Computation, State University of Rio de Janeiro (UERJ), 2013–2016.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">🔬</span>
+          <h3 class="card__title">M.Sc. in Computational Physics</h3>
+          <p>Symbolic NLP Frameworks, UERJ, 2010–2012.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">🧮</span>
+          <h3 class="card__title">B.Sc. in Physics</h3>
+          <p>Distributed Big Data Research, UERJ, 2007–2010.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">📚</span>
+          <h3 class="card__title">Postgraduate Specialization in Data Science</h3>
+          <p>PUC-Rio, 2025–2026.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">🧠</span>
+          <h3 class="card__title">MBA in AI Engineering</h3>
+          <p>Full Cycle, 2025–2026.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon">🏗️</span>
+          <h3 class="card__title">MBA in Software and Systems Architecture</h3>
+          <p>Full Cycle, 2025–2026 (completed September 2026).</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section reveal">
+      <div class="cta">
+        <h2 class="cta__title">Let's work together</h2>
+        <p>Open to consulting and senior AI/ML roles, remote from Brazil.</p>
+        <p><a class="btn btn--primary" href="/contact/">Contact me</a> <a class="btn btn--ghost" href="/resume/">Resume</a></p>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-07a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

@@ -18,13 +18,17 @@ Generative AI.
 ```
 build.py                        site generator (articles, index, resume, home grid, sitemap)
 content/meta.json               article metadata (slug, date, pillar, summary, LinkedIn/Medium)
-index.html                      home: profile markup + generated recent-articles grid
+index.html                      home: minimal action bar + generated recent-articles grid
 privacy.html                    privacy & cookie policy (consent reset)
 404.html                        custom not-found page
 robots.txt                      crawl rules + sitemap pointer
 sitemap.xml                     sitemap (index + privacy)
 site.webmanifest                PWA manifest (name, icons, theme)
 google*.html                    Google Search Console verification file
+content/sections/*.html         profile partials (hero, about, skills, experience, projects, contact)
+about/index.html                generated about page (profile presentation)
+work/index.html                 generated work page (open source + highlights)
+contact/index.html              generated contact page
 articles/index.html             generated article index (pillar filter)
 articles/<slug>/index.html      generated article pages (full text)
 resume/index.html               generated resume page
@@ -48,6 +52,8 @@ The page CSS lives in a `<style>` block and the page JS in a `<script>` block in
 - **Google Analytics 4**, property `andreclaudino.com`, measurement ID `G-N0STBT71P9`.
   The ID is set once in `index.html` (`window.GA4_ID`) — change it there and in the
   `<noscript>` fallback image if the property ever moves.
+- Email addresses are assembled at runtime from `data-user`/`data-domain` on `.js-email`
+  links, so the raw address is not in the HTML (spam bots scrape static markup).
 - **Consent Mode v2**: every consent type defaults to `denied`; `gtag.js` is only injected
   after the visitor presses *Accept*, and the choice is stored in `localStorage`
   (`ac-consent`). Visitors can reset it on `privacy.html`.

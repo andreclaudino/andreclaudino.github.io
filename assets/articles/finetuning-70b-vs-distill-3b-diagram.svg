@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<rect width="1200" height="760" fill="#1A0B2E"/>
+<circle cx="1150" cy="30" r="230" fill="#FF4D9D" opacity="0.14"/>
+<text x="60" y="82" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="42" font-weight="800" fill="#FFFFFF">The invoice is the model, not the adapter</text>
+<line x1="70" y1="199" x2="70" y2="640" stroke="#FFB020" stroke-width="4" opacity="0.45"/>
+<text x="60" y="122" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#C9B8D8">Fine-tune for behavior. Distill for the right to keep it at scale.</text>
+<rect x="96" y="170" width="1010" height="58" rx="14" fill="#FF4D9D" opacity="0.22"/>
+<text x="128" y="207" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF">A fine-tune changes behavior, not the serving bill.</text>
+<text x="128" y="225" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#C9B8D8">the 70B underneath the LoRA still answers every request</text>
+<circle cx="70" cy="199" r="17" fill="#FF4D9D"/>
+<text x="70" y="205" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#1A0B2E" text-anchor="middle">→</text>
+<rect x="96" y="240" width="1010" height="50" rx="14" fill="#FF4D9D" opacity="0.12"/>
+<text x="128" y="263" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#FFFFFF">1. Fine-tuning buys behavior, not knowledge</text>
+<text x="128" y="289" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#C9B8D8">format, vocabulary, consistency, shorter prompts</text>
+<circle cx="70" cy="265" r="17" fill="#FF4D9D"/>
+<text x="70" y="271" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#1A0B2E" text-anchor="middle">1</text>
+<rect x="96" y="302" width="1010" height="50" rx="14" fill="#FF4D9D" opacity="0.22"/>
+<text x="128" y="325" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#FFFFFF">2. Weights decide the hardware floor</text>
+<text x="128" y="351" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#C9B8D8">70B bf16 = ~140 GB: two 80 GB GPUs before the first token; 3B = ~6 GB</text>
+<circle cx="70" cy="327" r="17" fill="#FF4D9D"/>
+<text x="70" y="333" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#1A0B2E" text-anchor="middle">2</text>
+<rect x="96" y="364" width="1010" height="50" rx="14" fill="#FF4D9D" opacity="0.12"/>
+<text x="128" y="387" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#FFFFFF">3. KV cache is the number teams forget</text>
+<text x="128" y="413" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#C9B8D8">70B: ~320 KiB/token, ~2.6 GiB per 8k conversation</text>
+<circle cx="70" cy="389" r="17" fill="#FF4D9D"/>
+<text x="70" y="395" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#1A0B2E" text-anchor="middle">3</text>
+<rect x="96" y="426" width="1010" height="50" rx="14" fill="#FF4D9D" opacity="0.22"/>
+<text x="128" y="449" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#FFFFFF">4. Decode is memory-bound</text>
+<text x="128" y="475" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#C9B8D8">tokens/s follows bandwidth; batching helps only until compute binds</text>
+<circle cx="70" cy="451" r="17" fill="#FF4D9D"/>
+<text x="70" y="457" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#1A0B2E" text-anchor="middle">4</text>
+<rect x="96" y="488" width="1010" height="50" rx="14" fill="#FF4D9D" opacity="0.12"/>
+<text x="128" y="511" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#FFFFFF">5. Distill: label, filter, train, gate</text>
+<text x="128" y="537" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#C9B8D8">teacher on production inputs, confidence filter, student on the golden set</text>
+<circle cx="70" cy="513" r="17" fill="#FF4D9D"/>
+<text x="70" y="519" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#1A0B2E" text-anchor="middle">5</text>
+<rect x="96" y="550" width="1010" height="50" rx="14" fill="#FF4D9D" opacity="0.22"/>
+<text x="128" y="573" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#FFFFFF">6. Route instead of replacing</text>
+<text x="128" y="599" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#C9B8D8">student by default, teacher as the measured exception</text>
+<circle cx="70" cy="575" r="17" fill="#FF4D9D"/>
+<text x="70" y="581" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#1A0B2E" text-anchor="middle">6</text>
+<rect x="96" y="612" width="1010" height="56" rx="14" fill="#FFB020" opacity="0.30"/>
+<text x="128" y="638" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="25" font-weight="700" fill="#FFFFFF">Payoff: ~10x cheaper per 1M tokens at the same bar</text>
+<text x="128" y="664" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#C9B8D8">restore quality with evals, not with a bigger default model</text>
+<circle cx="70" cy="640" r="17" fill="#FFB020"/>
+<text x="70" y="646" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#1A0B2E" text-anchor="middle">★</text>
+</svg>

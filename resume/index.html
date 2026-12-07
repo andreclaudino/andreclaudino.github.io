@@ -89,15 +89,11 @@
       </a>
 
       <nav class="nav" id="nav" aria-label="Primary">
-        <a class="nav__link" href="/#roles">Roles</a>
-        <a class="nav__link" href="/#about">About</a>
-        <a class="nav__link" href="/#skills">Skills</a>
-        <a class="nav__link" href="/#experience">Experience</a>
-        <a class="nav__link" href="/#projects">Open source</a>
         <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/about/">About</a>
+        <a class="nav__link" href="/work/">Work</a>
         <a class="nav__link" href="/resume/">Resume</a>
-        <a class="nav__link" href="/#education">Education</a>
-        <a class="nav__link" href="/#contact">Contact</a>
+        <a class="nav__link" href="/contact/">Contact</a>
       </nav>
 
       <div class="topbar__actions">
@@ -116,14 +112,14 @@
       <h1 class="page-title">André Claudino</h1>
       <p class="section__lead">AI/ML engineer working across generative AI, machine learning, backend and distributed systems, data and cloud infrastructure. Thirteen years shipping software, eight of them running ML in production.</p>
       <div class="btn-row">
-        <a class="btn btn--primary" href="mailto:claudino@d2x.com.br">Email me</a>
+        <a class="btn btn--primary js-email" href="#" data-user="claudino" data-domain="d2x.com.br">Email me</a>
         <a class="btn btn--secondary" href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
         <a class="btn btn--ghost" href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
       </div>
     </section>
-    <section class="section reveal" data-sec="about" aria-labelledby="about-title">
+    <section class="section reveal" id="about" aria-labelledby="about-title">
       <span class="section__eyebrow">What I do</span>
-      <h2 data-sec="about-title">Breadth across the stack, depth where it matters</h2>
+      <h2 id="about-title">Breadth across the stack, depth where it matters</h2>
       <p class="section__lead">
         I work end to end: from product idea and architecture to production operations.
         My background spans software engineering, machine learning, generative AI, data and
@@ -200,9 +196,9 @@ flowchart LR
       </div>
     </section>
 
-    <section class="section reveal" data-sec="experience" aria-labelledby="experience-title">
+    <section class="section reveal" id="experience" aria-labelledby="experience-title">
       <span class="section__eyebrow">Experience</span>
-      <h2 data-sec="experience-title">Where I've built things</h2>
+      <h2 id="experience-title">Where I've built things</h2>
       <p class="section__lead">Employment and consulting engagements, most recent first.</p>
 
       <div class="timeline" style="margin-top:26px">
@@ -420,9 +416,9 @@ flowchart LR
       </div>
     </section>
 
-    <section class="section reveal" data-sec="skills" aria-labelledby="skills-title">
+    <section class="section reveal" id="skills" aria-labelledby="skills-title">
       <span class="section__eyebrow">Skills</span>
-      <h2 data-sec="skills-title">What I work with</h2>
+      <h2 id="skills-title">What I work with</h2>
       <p class="section__lead">
         A decade of production engineering across AI, backend, data and infrastructure,
         with a bias toward performance and low latency. Rust, Python and Kubernetes are
@@ -518,9 +514,9 @@ flowchart LR
       </div>
     </section>
 
-    <section class="section reveal" data-sec="education" aria-labelledby="education-title">
+    <section class="section reveal" id="education" aria-labelledby="education-title">
       <span class="section__eyebrow">Education</span>
-      <h2 data-sec="education-title">Academic background</h2>
+      <h2 id="education-title">Academic background</h2>
       <p class="section__lead">A physics foundation with a focus on artificial intelligence and symbolic computation, plus ongoing specialization in data and AI engineering.</p>
 
       <div class="grid grid--2" style="margin-top:26px">
@@ -561,7 +557,7 @@ flowchart LR
       <div class="cta">
         <h2 class="cta__title">Open to consulting and senior roles</h2>
         <p>Remote, working from Brazil, for teams building AI and data products.</p>
-        <p><a class="btn btn--primary" href="/#contact">Get in touch</a></p>
+        <p><a class="btn btn--primary" href="/contact/">Get in touch</a></p>
       </div>
     </section>
   </main>
