@@ -212,13 +212,12 @@
   {
     "slug": "finetuning-70b-vs-distill-3b",
     "title": "You Fine-Tuned a 70B. Now Pay for It Forever.",
-    "description": "Fine-tuning a frontier model is a procurement decision; distilling the task into a small model is the engineering one. The memory math, the cost per million tokens, the distillation pipeline and a decision matrix.",
-    "summary": "The eval passed. Then the invoice arrived. Why fine-tuning a 70B is a procurement decision and distilling into a 3B is the engineering one, with the memory and token math.",
-    "linkedin": "",
-    "medium": "",
+    "description": "The story of a fine-tune that passed every demo and almost doubled the serving bill, the distillation pipeline that fixed it, the things that broke on the way, and the code and checklists I would reuse.",
+    "summary": "The eval passed, the demo shipped, and the invoice arrived. Fine-tuning a 70B is a procurement decision; distilling the task into a 3B is the engineering one. The pipeline, the code, and the parts that broke.",
+    "linkedin": "https://www.linkedin.com/pulse/you-fine-tuned-70b-now-pay-forever-andr%C3%A9-claudino-q14sf/",
+    "medium": "https://medium.com/@andrelgcclaudino/you-fine-tuned-a-70b-now-pay-for-it-forever-b4263d198477",
     "date": "2026-12-09",
-    "pillar": "ML Engineering",
-    "published": false
+    "pillar": "ML Engineering"
   },
   {
     "slug": "gta6-cpu-vs-gpu-llm-inference",

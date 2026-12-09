@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<rect width="1200" height="760" fill="#06120E"/>
+<circle cx="1150" cy="30" r="230" fill="#34D399" opacity="0.14"/>
+<text x="60" y="82" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="41" font-weight="800" fill="#FFFFFF">Four layers, one debugging order</text>
+<line x1="70" y1="199" x2="70" y2="640" stroke="#22D3EE" stroke-width="4" opacity="0.45"/>
+<text x="60" y="122" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9CC7B8">The model is a consumer of features. Audit the features first.</text>
+<rect x="96" y="170" width="1010" height="58" rx="14" fill="#34D399" opacity="0.22"/>
+<text x="128" y="207" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF">The model was fine. The features were lying.</text>
+<text x="128" y="225" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#9CC7B8">offline AUC 0.74 → 0.81; fourteen days of A/B: zero lift</text>
+<circle cx="70" cy="199" r="17" fill="#34D399"/>
+<text x="70" y="205" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#06120E" text-anchor="middle">→</text>
+<rect x="96" y="240" width="1010" height="50" rx="14" fill="#34D399" opacity="0.12"/>
+<text x="128" y="263" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#FFFFFF">1. Freshness</text>
+<text x="128" y="289" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#9CC7B8">training saw 0–5 min; serving saw 30–60 min of age</text>
+<circle cx="70" cy="265" r="17" fill="#34D399"/>
+<text x="70" y="271" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#06120E" text-anchor="middle">1</text>
+<rect x="96" y="302" width="1010" height="50" rx="14" fill="#34D399" opacity="0.22"/>
+<text x="128" y="325" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#FFFFFF">2. Exposure bias</text>
+<text x="128" y="351" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#9CC7B8">negatives sampled from what we showed, not what exists</text>
+<circle cx="70" cy="327" r="17" fill="#34D399"/>
+<text x="70" y="333" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#06120E" text-anchor="middle">2</text>
+<rect x="96" y="364" width="1010" height="50" rx="14" fill="#34D399" opacity="0.12"/>
+<text x="128" y="387" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#FFFFFF">3. Leakage</text>
+<text x="128" y="413" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#9CC7B8">feature newer than label; univariate AUC &gt; 0.95 is a smell</text>
+<circle cx="70" cy="389" r="17" fill="#34D399"/>
+<text x="70" y="395" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#06120E" text-anchor="middle">3</text>
+<rect x="96" y="426" width="1010" height="50" rx="14" fill="#34D399" opacity="0.22"/>
+<text x="128" y="449" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#FFFFFF">4. Train/serve skew</text>
+<text x="128" y="475" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#9CC7B8">one definition, two materializations, one parity test</text>
+<circle cx="70" cy="451" r="17" fill="#34D399"/>
+<text x="70" y="457" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#06120E" text-anchor="middle">4</text>
+<rect x="96" y="488" width="1010" height="50" rx="14" fill="#34D399" opacity="0.12"/>
+<text x="128" y="511" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#FFFFFF">5. Snapshot + manifest</text>
+<text x="128" y="537" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#9CC7B8">pinned partition at boot; /ready gates the rollout</text>
+<circle cx="70" cy="513" r="17" fill="#34D399"/>
+<text x="70" y="519" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#06120E" text-anchor="middle">5</text>
+<rect x="96" y="550" width="1010" height="50" rx="14" fill="#34D399" opacity="0.22"/>
+<text x="128" y="573" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#FFFFFF">6. Debugging order</text>
+<text x="128" y="599" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#9CC7B8">deploy spike → skew; gradual decay → freshness or drift</text>
+<circle cx="70" cy="575" r="17" fill="#34D399"/>
+<text x="70" y="581" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#06120E" text-anchor="middle">6</text>
+<rect x="96" y="612" width="1010" height="56" rx="14" fill="#22D3EE" opacity="0.30"/>
+<text x="128" y="638" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="25" font-weight="700" fill="#FFFFFF">Payoff: a flat A/B test was a data bug</text>
+<text x="128" y="664" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#9CC7B8">fix the feature layer before touching the model</text>
+<circle cx="70" cy="640" r="17" fill="#22D3EE"/>
+<text x="70" y="646" font-family="Inter, Manrope, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="800" fill="#06120E" text-anchor="middle">★</text>
+</svg>
