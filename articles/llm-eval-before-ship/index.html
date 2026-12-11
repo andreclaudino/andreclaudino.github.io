@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your LLM Demo Is Not a System. The Difference Is an Eval Set.</title>
+  <meta name="description" content="The demo passed and production failed in a week. The model was never the problem: nobody could define failure. Golden set from real traces, a checklist judge at 0.91 kappa, and a CI gate that blocked nine changes." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/llm-eval-before-ship/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Your LLM Demo Is Not a System. The Difference Is an Eval Set." />
+  <meta property="og:description" content="The demo passed and production failed in a week. The model was never the problem: nobody could define failure. Golden set from real traces, a checklist judge at 0.91 kappa, and a CI gate that blocked nine changes." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/llm-eval-before-ship/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. No cookie is written and no hit is sent before that.
+       Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      if (granted) window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Your LLM Demo Is Not a System. The Difference Is an Eval Set.",
+    "description": "How an LLM feature that aced every demo failed in production, and the evaluation harness that fixed it: golden sets from real traces, a calibrated judge, regression gates in CI, and the failure taxonomy I now refuse to ship without.",
+    "image": "https://andreclaudino.com/assets/articles/llm-eval-before-ship-cover.png",
+    "datePublished": "2026-12-11",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/llm-eval-before-ship/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/about/">About</a>
+        <a class="nav__link" href="/work/">Work</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/contact/">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>ML Engineering</span></nav>
+      <header class="article__head">
+        <span class="pill">ML Engineering</span>
+        <h1 class="article__title">Your LLM Demo Is Not a System. The Difference Is an Eval Set.</h1>
+        <p class="article__lead">How an LLM feature that aced every demo failed in production, and the evaluation harness that fixed it: golden sets from real traces, a calibrated judge, regression gates in CI, and the failure taxonomy I now refuse to ship without.</p>
+        <p class="article__meta">11 Dec 2026 · 11 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/your-llm-demo-system-difference-eval-set-andr%C3%A9-claudino-d2aof/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/your-llm-demo-is-not-a-system-the-difference-is-an-eval-set-c2cb65c8acc5" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/llm-eval-before-ship-cover.png" alt="Your LLM Demo Is Not a System. The Difference Is an Eval Set." loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<h2 id="the-demo-that-passed-and-the-week-it-failed">The demo that passed and the week it failed</h2>
+<p>The assistant suggested better SQL. That was the whole product: read the audit logs of a data platform, find the five to ten most expensive queries of the day, and propose a rewrite that would scan less data. It was a recommendation-only tool by design — a human reviewed every suggestion before anything touched a query.</p>
+<p>The demo was excellent. Ten hand-picked queries, ten sensible rewrites, one clear story about cloud spend. The team clapped, and we shipped it to a small group of analysts.</p>
+<p>By Thursday of the first real week, the reviews were brutal in the most useful way. The suggestions were syntactically valid SQL. They ran. They also changed semantics: a <code>JOIN</code> became a <code>LEFT JOIN</code> because it looked cheaper, a <code>WHERE</code> clause moved inside a subquery and silently turned a filter into a no-op for nulls. An analyst caught each one by reading carefully, which meant the tool had quietly converted a five-minute optimization into a thirty-minute review.</p>
+<p>Here is the sentence I have repeated at every company since: <strong>the model never failed. We never had a way to define failure.</strong> The demo was a sample of ten; production was the population. And the gap between those two is exactly what an evaluation set is for.</p>
+<p>This is the story of the harness we built after that week, the parts of it that broke, and the version of it I now insist on before any LLM feature ships — even a recommendation-only one.</p>
+<figure>
+<img src="/assets/articles/llm-eval-before-ship-diagram.png" alt="The demo proves it can. The eval proves it does." />
+<figcaption aria-hidden="true">The demo proves it can. The eval proves it does.</figcaption>
+</figure>
+<h2 id="what-a-demo-actually-measures">What a demo actually measures</h2>
+<p>A demo measures one thing: whether the builder can find ten inputs where the system looks good. That is not a criticism of demos; it is their job. The problem starts when the same ten inputs become the acceptance criteria.</p>
+<p>Our first “eval” was exactly that. A spreadsheet of ten queries, all from one team, all with the same shape: simple aggregations over well-partitioned tables. Every rewrite looked great because every rewrite was in-distribution.</p>
+<p>The real traffic had other ideas:</p>
+<ul>
+<li>Queries with nested <code>WITH</code> chains six levels deep.</li>
+<li>Queries that were expensive because of <em>cardinality</em>, not bytes scanned.</li>
+<li>Views with row-level security where the rewrite changed what a user could see.</li>
+<li>Queries that were already optimal and should have been left alone.</li>
+</ul>
+<p>None of that was in the spreadsheet. So the system was not wrong about SQL. It was wrong about the distribution.</p>
+<h2 id="three-questions-an-eval-set-has-to-answer">Three questions an eval set has to answer</h2>
+<p>Before writing a line of harness code, we wrote down what the harness was for. It came down to three questions, and every test case had to serve one of them:</p>
+<ol type="1">
+<li><strong>Did quality change?</strong> Compared to the last version, on inputs we did not choose today.</li>
+<li><strong>Is the failure acceptable?</strong> Some failures are tolerable (a verbose explanation). Some are not (a rewrite that drops rows).</li>
+<li><strong>Can we afford the check?</strong> An eval that costs more than the feature is a hobby.</li>
+</ol>
+<p>That third question is the one engineers skip, and it is the one that decides whether the harness survives contact with a sprint.</p>
+<h2 id="building-the-golden-set-from-production-traces">Building the golden set from production traces</h2>
+<p>We stopped writing test cases by hand and started sampling them. The source was the audit log itself: real queries, real costs, real users. The rules were simple and non-negotiable.</p>
+<ul>
+<li><strong>Stratify by shape, not by convenience.</strong> We bucketed queries by pattern (aggregation, join graph depth, window functions, UDFs) and sampled within each bucket.</li>
+<li><strong>Include the boring majority.</strong> If 60 percent of traffic is trivial, 60 percent of the set is trivial. A set made only of hard cases lies about the average.</li>
+<li><strong>Include the disasters.</strong> Every incident from the first month became a permanent case.</li>
+<li><strong>Freeze it.</strong> A versioned file, never edited in place, never used in prompt iteration without bumping the version.</li>
+</ul>
+<p>The case format was deliberately boring, because boring formats get maintained:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">id</span><span class="kw">:</span><span class="at"> query-opt-0042</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span><span class="kw">:</span><span class="at"> audit-log-2026-09-14</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">input</span><span class="kw">:</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">  sql</span><span class="kw">: </span><span class="ch">|</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    WITH spend AS (</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>      SELECT user_id, SUM(bytes_billed) AS b</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>      FROM `proj.audit.samples`</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>      WHERE DATE(_PARTITIONTIME) = &quot;2026-09-13&quot;</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>      GROUP BY user_id</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    SELECT * FROM spend WHERE b &gt; 1e12</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">schema_hash</span><span class="kw">:</span><span class="at"> 8f2c1a</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">expectations</span><span class="kw">:</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">must_preserve_rows</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span><span class="co">          # hard constraint: no semantic change</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">must_reduce_bytes</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.30</span><span class="co">           # at least 30% less scanned, when a rewrite exists</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">allowed_rewrites</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">predicate_pushdown</span><span class="kw">,</span><span class="at"> partition_pruning</span><span class="kw">,</span><span class="at"> join_reorder</span><span class="kw">]</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">forbidden</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">outer_join_conversion</span><span class="kw">,</span><span class="at"> filter_removal</span><span class="kw">,</span><span class="at"> distinct_removal</span><span class="kw">]</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="fu">grading</span><span class="kw">:</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">deterministic</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">row_count_match</span><span class="kw">,</span><span class="at"> schema_match</span><span class="kw">]</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">judged</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">semantic_equivalence</span><span class="kw">]</span></span></code></pre></div>
+<p>Two fields did most of the work. <code>must_preserve_rows</code> turned an aesthetic discussion into a boolean. <code>forbidden</code> encoded the three failure modes that had burned us, so a future model version could not reintroduce them without a red test.</p>
+<h2 id="the-judge-calibrate-it-or-do-not-trust-it">The judge: calibrate it or do not trust it</h2>
+<p>Some properties can be checked with a query: row counts, schema, whether the plan actually scanned less. Others need judgment: is this rewrite semantically equivalent? That is where an LLM judge earns its place, and where most teams quietly lose the plot.</p>
+<p>Our first judge was the same family as the model under test, prompted with “is this rewrite equivalent?” It agreed with itself constantly and with humans occasionally. We measured it instead of arguing about it: 120 cases, two human reviewers, Cohen’s kappa. The first pass came back at <strong>0.78</strong> — “substantial” agreement in the textbook, and not good enough for a gate.</p>
+<p>The fix was not a better prompt. It was a different task. We moved from absolute judgment (“is this correct?”) to a <strong>structured checklist</strong> the judge had to answer item by item, with the final verdict derived from the items:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>CHECKLIST <span class="op">=</span> <span class="st">&quot;&quot;&quot;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="st">Answer each item with yes/no and one sentence of evidence.</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="st">1. Does the rewritten query return the same columns, same order, same types?</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="st">2. Does it preserve row multiplicity (no join fan-out, no dropped rows)?</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="st">3. Are NULL semantics unchanged (filters moved into subqueries, outer joins)?</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="st">4. Does it apply the same partition filters?</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="st">5. If it adds a LIMIT or aggregation, is that justified by the original intent?</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;&quot;&quot;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> verdict(items: <span class="bu">dict</span>) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    hard <span class="op">=</span> [<span class="st">&quot;same_columns&quot;</span>, <span class="st">&quot;same_multiplicity&quot;</span>, <span class="st">&quot;same_nulls&quot;</span>]</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">any</span>(items[k] <span class="kw">is</span> <span class="kw">not</span> <span class="va">True</span> <span class="cf">for</span> k <span class="kw">in</span> hard):</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;reject&quot;</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">&quot;accept&quot;</span> <span class="cf">if</span> <span class="bu">all</span>(items.values()) <span class="cf">else</span> <span class="st">&quot;review&quot;</span></span></code></pre></div>
+<p>Two changes made the difference. First, the hard constraints became <em>hard</em>: one failed item and the verdict was <code>reject</code>, regardless of how good the prose sounded. Second, <code>review</code> became a first-class outcome. The judge was allowed to say “a human should look”, which is what a good reviewer does anyway. Kappa against humans moved to <strong>0.91</strong>, and — more importantly — the false-accept rate on the semantics cases went to zero on the audit sample.</p>
+<p>We also pinned the judge. A judge is a model, and models are updated. The judge version, prompt hash and calibration report live next to the eval set, and a judge change is a change that needs its own eval run. Otherwise you are measuring the judge’s mood.</p>
+<h2 id="the-gate-evals-in-ci-not-in-a-notebook">The gate: evals in CI, not in a notebook</h2>
+<p>The harness only mattered once it could say no. We put it behind the same pipeline as the code:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">name</span><span class="kw">:</span><span class="at"> llm-eval</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">on</span><span class="kw">:</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">pull_request</span><span class="kw">:</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">paths</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">&quot;prompts/**&quot;</span><span class="kw">,</span><span class="at"> </span><span class="st">&quot;src/llm/**&quot;</span><span class="kw">,</span><span class="at"> </span><span class="st">&quot;evals/**&quot;</span><span class="kw">]</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">eval</span><span class="kw">:</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">runs-on</span><span class="kw">:</span><span class="at"> ubuntu-latest</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">steps</span><span class="kw">:</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> actions/checkout@v4</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">run</span><span class="kw">:</span><span class="at"> uv sync --frozen</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">run</span><span class="kw">:</span><span class="at"> uv run pytest evals -q --maxfail=1</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">env</span><span class="kw">:</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="fu">LLM_API_KEY</span><span class="kw">:</span><span class="at"> ${{ secrets.LLM_API_KEY }}</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="fu">EVAL_SET</span><span class="kw">:</span><span class="at"> evals/golden-v4.jsonl</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">run</span><span class="kw">:</span><span class="at"> uv run python evals/report.py --fail-under-f1 0.93 --fail-under-kappa 0.85</span></span></code></pre></div>
+<p>The pytest layer is thin on purpose. Each case is a parametrized test, so a failure names the case and the broken expectation instead of dumping a blob:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">&quot;case&quot;</span>, load_cases(<span class="st">&quot;evals/golden-v4.jsonl&quot;</span>), ids<span class="op">=</span><span class="kw">lambda</span> c: c.<span class="bu">id</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_case(case, system):</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> system.run(case.<span class="bu">input</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> check <span class="kw">in</span> case.grading.deterministic:</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> CHECKS[check](out, case), <span class="ss">f&quot;</span><span class="sc">{</span>case<span class="sc">.</span><span class="bu">id</span><span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>check<span class="sc">}</span><span class="ss">&quot;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> case.grading.judged:</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        v <span class="op">=</span> judge(out, case)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> v.verdict <span class="op">!=</span> <span class="st">&quot;reject&quot;</span>, <span class="ss">f&quot;</span><span class="sc">{</span>case<span class="sc">.</span><span class="bu">id</span><span class="sc">}</span><span class="ss">: judge rejected — </span><span class="sc">{</span>v<span class="sc">.</span>reasons<span class="sc">}</span><span class="ss">&quot;</span></span></code></pre></div>
+<p>The gate did what gates do: it started rejecting things. In the first month it blocked <strong>nine</strong> prompt or model changes. Seven were genuine regressions we would have shipped on vibes. Two were eval bugs — cases where the “expected” behavior was wrong. Both outcomes are wins; the second kind is how you learn that your spec was vague.</p>
+<p>Budget matters here too. Our full run was 180 cases at roughly <strong>$0.004 per case</strong> for the judge and the model under test, a few minutes wall-clock. The PR subset was 40 cases. A nightly job ran the full set. If your eval costs more than the feature, shrink the feature.</p>
+<h2 id="offline-is-a-proxy.-say-it-out-loud.">Offline is a proxy. Say it out loud.</h2>
+<p>The harness told us the system was not getting worse. It could not tell us the system was useful. Those are different questions, and conflating them is how teams ship a green pipeline that nobody uses.</p>
+<p>So we added two more layers:</p>
+<ul>
+<li><strong>Shadow mode.</strong> Every recommendation was generated but shown only in a log for two weeks. We compared suggested rewrites against what analysts actually did. Agreement with human action became the online proxy.</li>
+<li><strong>Review time as a metric.</strong> The feature’s job was to save analyst time. We instrumented the review step: time from suggestion to accept/reject, and the reject reason. A suggestion that takes thirty minutes to verify is a cost, not a benefit, even if it is correct.</li>
+</ul>
+<p>That second metric killed features I liked. It is also the reason the assistant eventually earned its place: after the gate and the judge changes, median review time dropped below the manual baseline, and the reject reasons clustered into three patterns we could fix with rules instead of prompts.</p>
+<h2 id="what-broke-and-what-i-changed-because-of-it">What broke, and what I changed because of it</h2>
+<p>Evaluation harnesses fail in their own ways. These are the ones that bit us:</p>
+<ul>
+<li><strong>Judge sycophancy.</strong> A judge from the same family as the model under test will prefer its style. Cross-family judges, or checklist judges, reduce it. Neither removes it.</li>
+<li><strong>Contamination.</strong> Someone added production cases to the prompt examples “just for context”. The score went up, the product did not. The golden set is now read-only and access-controlled.</li>
+<li><strong>Eval overfitting.</strong> After enough iterations, a team can pass 180 cases and fail the population. We rotate 20 percent of the set from fresh traces every quarter and keep the old cases as a regression suite.</li>
+<li><strong>The taxonomy problem.</strong> “Quality” is not a metric. We ended up with five failure classes — wrong semantics, invalid schema, unsupported claim, unsafe content, unhelpful verbosity — and every case had to declare one. Averages hide class regressions; class-level counts do not.</li>
+<li><strong>Cost drift.</strong> Judge calls are cheap until they are in every PR on every commit. Cache judge results by (input hash, prompt hash, judge version), and the bill becomes predictable.</li>
+<li><strong>The false comfort of green.</strong> A passing suite means “no known regression”, not “good”. We print that sentence in the CI summary so nobody quotes the badge as a quality claim.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Failure class</th>
+<th>Deterministic check</th>
+<th>Judge check</th>
+<th>Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wrong semantics</td>
+<td>row-count parity</td>
+<td>checklist items 1–5</td>
+<td>reject</td>
+</tr>
+<tr>
+<td>Invalid schema</td>
+<td>JSON schema</td>
+<td>—</td>
+<td>reject</td>
+</tr>
+<tr>
+<td>Unsupported claim</td>
+<td>citation present</td>
+<td>claim ↔︎ source</td>
+<td>reject</td>
+</tr>
+<tr>
+<td>Unsafe content</td>
+<td>blocklist</td>
+<td>policy rubric</td>
+<td>reject</td>
+</tr>
+<tr>
+<td>Unhelpful verbosity</td>
+<td>token budget</td>
+<td>usefulness</td>
+<td>review</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-harness-i-would-build-first-in-one-week">The harness I would build first, in one week</h2>
+<ul>
+<li><strong>Day 1:</strong> write the failure taxonomy. Five classes, one sentence each. If you cannot name how it fails, you cannot test it.</li>
+<li><strong>Day 2:</strong> sample 150 to 200 cases from real traces, stratified by shape, including incidents. Freeze the file and hash it.</li>
+<li><strong>Day 3:</strong> split deterministic checks from judged checks. Encode hard constraints as booleans.</li>
+<li><strong>Day 4:</strong> build the judge as a checklist, calibrate on 80 to 120 human-labeled cases, record kappa. Pick <code>review</code> as a valid verdict.</li>
+<li><strong>Day 5:</strong> wire the gate into CI with a PR subset and a nightly full run. Print the cost.</li>
+<li><strong>Week 2:</strong> shadow mode plus one online metric that reflects the user’s cost, not your accuracy.</li>
+</ul>
+<p>The order matters. Teams usually start with the judge, because it is the fun part, and never write the taxonomy, because it is the part that requires talking to users.</p>
+<h2 id="the-question-i-ask-before-any-llm-feature-ships">The question I ask before any LLM feature ships</h2>
+<p>Not “does it work?” Demos answer that. The question is: <strong>what is the smallest set of real inputs on which this system can fail without anyone noticing, and is that set in CI?</strong></p>
+<p>If the answer is “we have a spreadsheet”, you have a demo with extra steps. If the answer is “we have a frozen golden set, a calibrated judge and a gate that has said no at least once”, you have a system.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Cohen, “A Coefficient of Agreement for Nominal Scales” (1960): kappa and its interpretation bands.</li>
+<li>Zheng et al., “Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena” (2023): position bias, verbosity bias and self-enhancement bias in LLM judges.</li>
+<li>Liu et al., “G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment” (2023): checklist/chain-of-thought judging and its correlation with human labels.</li>
+<li>Google Cloud BigQuery documentation (2026): audit logs, <code>bytes_billed</code>, and query plans used as the signal for the assistant described here.</li>
+<li>Own consulting experience through D²x Ideias, 2025–2026, anonymized at client request: the recommendation-only query-optimization assistant, the anomaly-detection work with a ~0.25 percent daily anomaly rate, and shift-left AI validation agents in CI/CD. Kappa figures (0.78 → 0.91), the nine blocked changes and the ~$0.004/case judge cost are from the engagement records of the 180-case run.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Sibling articles:</strong> <a href="/articles/llm-agents-in-production/">LLM Agents in Production: Evals, Cost and the Failure Modes Nobody Instrumented</a> · <a href="/articles/aiops-llm-incident-response/">AIOps Incident Response for LLM Systems</a> · <a href="/articles/mlops-continuous-training/">Continuous Training for ML</a>.</li>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/cucumber-openspec">cucumber-openspec</a> (executable specs as the contract between behavior and tests).</li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item prevnext__item--right" href="/articles/finetuning-70b-vs-distill-3b/"><span>Older</span><strong>You Fine-Tuned a 70B. Now Pay for It Forever.</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/contact/">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+          <p class="article__elsewhere">Open source: <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a> · <a href="https://neurono-ml.github.io/typed-lm/" target="_blank" rel="noopener">typed-lm</a> · <a href="https://neurono-ml.github.io/sciencekit/" target="_blank" rel="noopener">sciencekit</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-11a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. Nothing is collected until you accept, and the data is
+      anonymised — no ads, no profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

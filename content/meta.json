@@ -228,5 +228,15 @@
     "medium": "https://medium.com/@andrelgcclaudino/gta-6-cpus-and-gpus-why-training-needs-a-gpu-but-inference-often-doesnt-c11fb24df0af",
     "date": "2026-11-25",
     "pillar": "Performance Engineering"
+  },
+  {
+    "slug": "llm-eval-before-ship",
+    "title": "Your LLM Demo Is Not a System. The Difference Is an Eval Set.",
+    "description": "How an LLM feature that aced every demo failed in production, and the evaluation harness that fixed it: golden sets from real traces, a calibrated judge, regression gates in CI, and the failure taxonomy I now refuse to ship without.",
+    "summary": "The demo passed and production failed in a week. The model was never the problem: nobody could define failure. Golden set from real traces, a checklist judge at 0.91 kappa, and a CI gate that blocked nine changes.",
+    "linkedin": "https://www.linkedin.com/pulse/your-llm-demo-system-difference-eval-set-andr%C3%A9-claudino-d2aof/",
+    "medium": "https://medium.com/@andrelgcclaudino/your-llm-demo-is-not-a-system-the-difference-is-an-eval-set-c2cb65c8acc5",
+    "date": "2026-12-11",
+    "pillar": "ML Engineering"
   }
 ]

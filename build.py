@@ -20,7 +20,7 @@ import subprocess
 import datetime
 
 ROOT = pathlib.Path(__file__).resolve().parent
-BUILD = "2026-12-09a"
+BUILD = "2026-12-11a"
 SITE = "https://andreclaudino.com"
 KB = pathlib.Path.home() / "Documentos" / "Curriculos" / "database" / "content" / "articles"
 ASSETS_OUT = ROOT / "assets" / "articles"
