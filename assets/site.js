@@ -22,8 +22,16 @@
             analytics_storage: value
           });
         }
-        if (value === "granted" && typeof window.loadAnalytics === "function") {
-          window.loadAnalytics();
+        if (value === "granted") {
+          if (typeof window.loadAnalytics === "function") window.loadAnalytics();
+          /* The first page_view was sent cookieless while consent was denied.
+             Send it again now that this session can be measured with cookies. */
+          if (typeof window.gtag === "function") {
+            window.gtag("event", "page_view", {
+              page_location: window.location.href,
+              page_title: document.title
+            });
+          }
         }
       }
 

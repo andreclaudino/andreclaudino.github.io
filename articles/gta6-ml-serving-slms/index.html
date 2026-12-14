@@ -26,8 +26,9 @@
   </script>
   <!-- =================== Analytics (Google Analytics 4) ===================
        Consent Mode v2: everything is denied until the visitor opts in through
-       the cookie banner. No cookie is written and no hit is sent before that.
-       Replace GA4_ID in one place to point at another property. -->
+       the cookie banner. gtag.js loads on every page so Google receives only
+       cookieless, aggregate pings before consent; cookies are written only after
+       the visitor accepts. Replace GA4_ID in one place to point at another property. -->
   <script>
     (function () {
       window.GA4_ID = "G-N0STBT71P9";
@@ -63,7 +64,8 @@
       gtag("js", new Date());
       gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
 
-      /* Injects gtag.js only after consent, so a rejecting visitor downloads nothing. */
+      /* Loads gtag.js on every page. With consent denied Google only gets
+         cookieless aggregate pings; accepting upgrades the session to cookies. */
       window.loadAnalytics = function () {
         if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
         window.__gaLoaded = true;
@@ -72,7 +74,7 @@
         s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
         document.head.appendChild(s);
       };
-      if (granted) window.loadAnalytics();
+      window.loadAnalytics();
     })();
   </script>
   <noscript>
@@ -198,7 +200,7 @@
   </main>
   <footer class="footer">
     <div class="container footer__inner">
-      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-11a</span></span>
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-14a</span></span>
       <span class="footer__links">
         <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
@@ -210,8 +212,9 @@
   <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
     <p class="consent__text" id="consent-text">
       <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
-      sections people actually read. Nothing is collected until you accept, and the data is
-      anonymised — no ads, no profiling, no data sold.
+      sections people actually read. No cookies or personal identifiers are stored until you
+      accept; before that, only anonymous cookieless traffic counts are sent. No ads, no
+      profiling, no data sold.
     </p>
     <div class="consent__actions">
       <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>

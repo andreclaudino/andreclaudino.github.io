@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Privacy &amp; cookies · André Claudino</title>
-  <meta name="description" content="How andreclaudino.com handles data: Google Analytics 4 behind consent, anonymised IPs, no advertising or profiling, and how to withdraw consent." />
+  <meta name="description" content="How andreclaudino.com handles data: Google Analytics 4 in Consent Mode v2, cookieless measurements before consent, anonymised IPs, no advertising or profiling, and how to withdraw consent." />
   <link rel="canonical" href="https://andreclaudino.com/privacy.html" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
@@ -37,13 +37,13 @@
 
   <main class="container legal">
     <h1>Privacy &amp; cookies</h1>
-    <p class="legal__lead">Short version: this site uses Google Analytics only after you accept it, collects no advertising data and never sells anything about you.</p>
+    <p class="legal__lead">Short version: this site measures visits with Google Analytics 4 in consent mode. Before you accept, only cookieless aggregate pings are sent; cookies are set only after you accept, no advertising data is collected and nothing about you is ever sold.</p>
 
     <h2>Who is responsible</h2>
     <p>André Claudino, contactable at <a href="mailto:claudino@d2x.com.br">claudino@d2x.com.br</a>.</p>
 
     <h2>What is measured</h2>
-    <p>When you accept analytics cookies, the site loads Google Analytics 4 (Google Ireland Ltd.) and records:</p>
+    <p>The site loads Google Analytics 4 (Google Ireland Ltd.) with Consent Mode v2, every category set to <em>denied</em> until you accept. In that state no cookies are written and the pings carry no persistent identifier. After you accept, analytics cookies let Google distinguish visits. The site records:</p>
     <ul>
       <li>pages and sections viewed, plus scroll and referral source;</li>
       <li>clicks on outbound links (GitHub, LinkedIn, Medium) and on the email link;</li>
@@ -58,7 +58,7 @@
     </ul>
 
     <h2>Consent and how to withdraw it</h2>
-    <p>The site ships with Google Consent Mode v2 and every category set to <em>denied</em>. The analytics script is only downloaded after you press <em>Accept</em>. You can change your mind at any time:</p>
+    <p>The site ships with Google Consent Mode v2 and every category set to <em>denied</em>. Until you press <em>Accept</em>, Google receives only cookieless aggregate measurements without persistent identifiers. Accepting enables analytics cookies and fuller measurement. You can change your mind at any time:</p>
     <p><button type="button" class="btn btn--primary" id="reset-consent">Reset my cookie choice</button> <span id="reset-status" class="legal__status"></span></p>
     <p>You can also block or delete cookies in your browser settings, or install the <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener" target="_blank">Google Analytics opt-out add-on</a>.</p>
 
@@ -66,7 +66,7 @@
     <p>Analytics processing relies on your consent (GDPR Art. 6(1)(a), LGPD Art. 7, I). You may request access, correction, deletion or portability of your data, or object to processing, by email at the address above. Data is processed by Google as a processor and may be transferred outside Brazil/EU under the safeguards described in Google's data processing terms.</p>
     <p>Google Analytics retains event data for 14 months.</p>
 
-    <p class="legal__updated">Last updated: 3 November 2026.</p>
+    <p class="legal__updated">Last updated: 14 December 2026.</p>
   </main>
 
   <footer class="footer">
