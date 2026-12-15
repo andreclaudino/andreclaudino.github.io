@@ -238,5 +238,15 @@
     "medium": "https://medium.com/@andrelgcclaudino/your-llm-demo-is-not-a-system-the-difference-is-an-eval-set-c2cb65c8acc5",
     "date": "2026-12-11",
     "pillar": "ML Engineering"
+  },
+  {
+    "slug": "laravel-rust-url-shortener",
+    "title": "Laravel Rust: I Benchmarked the 18× Claim on a Real App",
+    "description": "Laravel says Laravel Rust is 18× faster than Laravel PHP. I built the same URL shortener three times — Laravel Rust, Laravel 13 and Axum + SQLx — deployed it on Kubernetes with identical limits and benchmarked it. What 18× really means, what it is like to build with Laravel Rust, and where Rust stands in 2026.",
+    "summary": "Laravel says Laravel Rust is 18× faster than PHP. I built the same URL shortener in Laravel Rust, Laravel 13 and Axum + SQLx, deployed all three on Kubernetes with equal limits and benchmarked them: ~38× on the redirect hot path, ~10× on admin writes, and a much smaller gap where PostgreSQL is the bottleneck.",
+    "linkedin": "",
+    "medium": "",
+    "date": "2026-12-15",
+    "pillar": "Performance Engineering"
   }
 ]

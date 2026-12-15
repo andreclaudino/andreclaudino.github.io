@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Laravel Rust: I Benchmarked the 18× Claim on a Real App</title>
+  <meta name="description" content="Laravel says Laravel Rust is 18× faster than PHP. I built the same URL shortener in Laravel Rust, Laravel 13 and Axum + SQLx, deployed all three on Kubernetes with equal limits and benchmarked them: ~38× on the redirect hot path, ~10× on admin writes, and a much smaller gap where PostgreSQL is the bottleneck." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/laravel-rust-url-shortener/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Laravel Rust: I Benchmarked the 18× Claim on a Real App" />
+  <meta property="og:description" content="Laravel says Laravel Rust is 18× faster than PHP. I built the same URL shortener in Laravel Rust, Laravel 13 and Axum + SQLx, deployed all three on Kubernetes with equal limits and benchmarked them: ~38× on the redirect hot path, ~10× on admin writes, and a much smaller gap where PostgreSQL is the bottleneck." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/laravel-rust-url-shortener/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. gtag.js loads on every page so Google receives only
+       cookieless, aggregate pings before consent; cookies are written only after
+       the visitor accepts. Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Loads gtag.js on every page. With consent denied Google only gets
+         cookieless aggregate pings; accepting upgrades the session to cookies. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Laravel Rust: I Benchmarked the 18\u00d7 Claim on a Real App",
+    "description": "Laravel says Laravel Rust is 18\u00d7 faster than Laravel PHP. I built the same URL shortener three times \u2014 Laravel Rust, Laravel 13 and Axum + SQLx \u2014 deployed it on Kubernetes with identical limits and benchmarked it. What 18\u00d7 really means, what it is like to build with Laravel Rust, and where Rust stands in 2026.",
+    "image": "https://andreclaudino.com/assets/articles/laravel-rust-url-shortener-cover.png",
+    "datePublished": "2026-12-15",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/laravel-rust-url-shortener/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/about/">About</a>
+        <a class="nav__link" href="/work/">Work</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/contact/">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>Performance Engineering</span></nav>
+      <header class="article__head">
+        <span class="pill">Performance Engineering</span>
+        <h1 class="article__title">Laravel Rust: I Benchmarked the 18× Claim on a Real App</h1>
+        <p class="article__lead">Laravel says Laravel Rust is 18× faster than Laravel PHP. I built the same URL shortener three times — Laravel Rust, Laravel 13 and Axum + SQLx — deployed it on Kubernetes with identical limits and benchmarked it. What 18× really means, what it is like to build with Laravel Rust, and where Rust stands in 2026.</p>
+        <p class="article__meta">15 Dec 2026 · 21 min read · André Claudino</p>
+        <div class="btn-row"></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/laravel-rust-url-shortener-cover.png" alt="Laravel Rust: I Benchmarked the 18× Claim on a Real App" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<h2 id="the-18-headline-and-the-question-it-hides">The 18× headline and the question it hides</h2>
+<p>On December 1, 2026, Taylor Otwell announced <strong>Laravel Rust</strong>: a full-stack, batteries-included web framework written from the ground up in Rust. The announcement came with a number that traveled faster than any documentation page: in Laravel’s benchmark, Laravel Rust handled <strong>1,774 requests per second against 97 for Laravel PHP</strong> — roughly <strong>18×</strong> — on the same application and instance size, while using about 4% CPU instead of 52% at a steady 50 requests per second.</p>
+<p>It is a fantastic headline. It is also a headline that hides a question every engineer should ask before moving a production service: <strong>18× on what workload?</strong></p>
+<p>The fine print of Laravel’s own benchmark is honest about it: a read-only API, a ramping load from 1 to 2,000 requests per second over 20 minutes, the best 10-second window, run by Laravel on Laravel Cloud. Against Rocket, another Rust framework, the gap was about <strong>9%</strong> (1,623 req/s). The dramatic separation appears against PHP, Django and Rails near saturation — not necessarily in the median request of a real application that also validates input, writes to a database, caches a redirect and queues a background job.</p>
+<p>So I built the same application three times — in <strong>Laravel Rust 0.3</strong>, <strong>Laravel 13 (PHP 8.4)</strong> and <strong>Axum 0.8 + SQLx</strong> — deployed all three on Kubernetes with identical resource limits, and ran the same k6 workloads against them. This article is three things in one: the news of what Laravel actually shipped, a first-hand report of building with it, and a reproducible benchmark. It ends with the part that matters more than any single release: where Rust actually stands in 2026, and what that means for the next web backend you pick.</p>
+<p>Everything is open source: <strong>https://github.com/andreclaudino/laravel-rust-url-shortener</strong>.</p>
+<h2 id="what-laravel-actually-shipped-on-december-1">What Laravel actually shipped on December 1</h2>
+<p>Laravel Rust is in <strong>beta</strong>, MIT-licensed, and lives in two repositories: <code>laravel/rust</code> (the application skeleton, v0.3.0 tagged on December 8) and <code>laravel/rust-framework</code> (the framework crates). It is built on <strong>Axum and Tokio</strong>, and Laravel is careful to say it is not a line-by-line translation of Laravel PHP but “Laravel reimagined in idiomatic Rust.”</p>
+<p>What is in the box:</p>
+<ul>
+<li>Routing, middleware, sessions, authentication, authorization, CSRF and typed validation;</li>
+<li>a compile-time typed ORM — models, relationships, scopes, pagination, migrations for PostgreSQL, MySQL and SQLite;</li>
+<li>queues on database, Redis or SQS, job chains and batches, plus <strong>durable workflows</strong> that can sleep for days and resume after a deploy;</li>
+<li>cache (memory, database, Redis), file storage (local, S3), mail, notifications, broadcasting;</li>
+<li><strong>Inertia</strong> support for React, Vue and Svelte, including SSR, plus server-rendered views;</li>
+<li>automatic <strong>OpenTelemetry</strong> tracing for requests, queries, jobs and console commands;</li>
+<li>testing helpers with parallel test runs and isolated databases.</li>
+</ul>
+<p>The part that got as much attention as the framework: every new application ships with <code>AGENTS.md</code>, <code>CLAUDE.md</code>, eight agent skills and the complete Markdown documentation for the exact <code>laravel-rust</code> version in <code>Cargo.lock</code>. Otwell’s stated thesis is that humans will write and read less application code at scale, and that strong conventions plus a strict compiler are the best guardrails for agent-written software. He said the first beta was built in about two months with cloud agents, and that Laravel PHP is not going into maintenance mode.</p>
+<p>The same day also brought <strong>Laravel Go</strong> (beta) and an expanded Laravel Cloud that now runs Rails, Django, Go and Node apps alongside PHP. Laravel is no longer selling a PHP framework; it is selling a way to build web applications and a platform to run them, whatever the language.</p>
+<p>One practical note: Laravel Rust requires <strong>Rust 1.99 or later</strong> (the crate declares <code>rust-version = "1.99"</code>). My machine had 1.97.1, so every build in this project ran inside a <code>rust:1.100.1</code> container.</p>
+<h2 id="the-lab-one-url-shortener-three-stacks">The lab: one URL shortener, three stacks</h2>
+<p>The application is a URL shortener with a real admin, not a hello-world endpoint:</p>
+<ul>
+<li><strong>Public redirect</strong> <code>GET /{code}</code>: link lookup through Redis (<code>link:{code}</code>, 10-minute TTL) with a PostgreSQL fallback, a click event pushed to a queue, and a <code>302</code> (or <code>301</code>, configurable).</li>
+<li><strong>Click accounting</strong>: a worker persists click events — link, referer, timestamp — into <code>click_events</code>.</li>
+<li><strong>Admin API</strong> under <code>/api/admin/*</code>, authenticated with an <code>X-Admin-Token</code> header: links CRUD with validation, search and pagination; an analytics overview (totals, clicks per day, top links, top referrers); and settings (site title, redirect status, retention).</li>
+<li><strong>Admin UI</strong>: token gate, dashboard with charts, links table with create/edit/delete, settings form.</li>
+<li><strong>Seed</strong>: the same 10,000 links (every 20th disabled) and 50,000 click events across 30 days in every stack.</li>
+</ul>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Laravel Rust</th>
+<th>Laravel PHP</th>
+<th>Axum + SQLx</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Language / runtime</td>
+<td>Rust 1.100.1, laravel-rust 0.3.0</td>
+<td>PHP 8.4.28, Laravel 13.46.0</td>
+<td>Rust 1.100.1, Axum 0.8.9, SQLx 0.8.6</td>
+</tr>
+<tr>
+<td>Server</td>
+<td>built-in Axum server</td>
+<td>nginx + php-fpm (32 static workers, OPcache)</td>
+<td>Axum/Tokio</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>PostgreSQL 17 + Redis 7</td>
+<td>PostgreSQL 17 + Redis 7</td>
+<td>PostgreSQL 17 + Redis 7</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>Redis queue, <code>queue:work redis</code></td>
+<td>Redis queue, <code>queue:work redis</code></td>
+<td>Redis list <code>clicks</code>, <code>linkshort worker</code></td>
+</tr>
+<tr>
+<td>Admin UI</td>
+<td>Inertia v3 + React + Tailwind</td>
+<td>shared static SPA via Blade</td>
+<td>shared static SPA embedded in the binary</td>
+</tr>
+<tr>
+<td>Backend code</td>
+<td>766 lines of Rust</td>
+<td>467 lines of PHP</td>
+<td>1,148 lines of Rust</td>
+</tr>
+</tbody>
+</table>
+<p>The admin SPA is shared between PHP and Axum, while Laravel Rust keeps the Inertia + React starter that <code>laravel new --rust</code> generates. All three expose the same JSON contract, including <code>422</code> validation errors shaped as <code>{ message, errors: { field: [..] } }</code>.</p>
+<p>Deployment is Kubernetes with a single parameterized Helm chart (<code>charts/webapp</code>), one release per stack, each with its own PostgreSQL and Redis subcharts, its own Secret and Ingress host, and identical application limits: <strong>1 CPU limit / 512 MiB memory</strong> (500m CPU and 512 MiB requested). The full source, Helm values, k6 scripts and raw results are in the repository.</p>
+<figure>
+<img src="/assets/articles/laravel-rust-url-shortener-diagram.png" alt="Laravel Rust: news, lab, benchmark, verdict" />
+<figcaption aria-hidden="true">Laravel Rust: news, lab, benchmark, verdict</figcaption>
+</figure>
+<h2 id="building-it-in-laravel-rust">Building it in Laravel Rust</h2>
+<p>I scaffolded the app with the Laravel CLI inside the Rust 1.100.1 container:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">laravel</span> new laravel-rust <span class="at">--rust</span></span></code></pre></div>
+<p>It created the application, generated <code>APP_KEY</code>, installed npm dependencies in about 4 seconds and compiled the debug build in 44 seconds. What I got was not a barebones skeleton: Inertia, React, TypeScript, Tailwind CSS v4, Vite Plus, an example event/listener, a working queue worker script, eight agent skills, <code>AGENTS.md</code>, and the entire framework documentation for version 0.3.0 bundled inside the crate source.</p>
+<h3 id="what-felt-like-laravel">What felt like Laravel</h3>
+<p>The handler style is recognisably Laravel, just typed. A create-link endpoint looks like this:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode rust"><code class="sourceCode rust"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="at">#[</span><span class="pp">laravel::</span>input<span class="at">]</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="at">#[</span>validate<span class="at">(</span>anyone<span class="at">)]</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">pub</span> <span class="kw">struct</span> StoreLink <span class="op">{</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">#[</span>validate<span class="at">(</span>required<span class="op">,</span> max_length<span class="at">(</span><span class="dv">2048</span><span class="at">)</span><span class="op">,</span> url<span class="at">)]</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">pub</span> target_url<span class="op">:</span> <span class="dt">String</span><span class="op">,</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">#[</span>validate<span class="at">(</span>alpha_dash<span class="op">,</span> min_length<span class="at">(</span><span class="dv">3</span><span class="at">)</span><span class="op">,</span> max_length<span class="at">(</span><span class="dv">64</span><span class="at">)</span><span class="op">,</span> unique<span class="at">(</span><span class="pp">Link::</span>code<span class="at">))]</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">pub</span> code<span class="op">:</span> <span class="dt">Option</span><span class="op">&lt;</span><span class="dt">String</span><span class="op">&gt;,</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">#[</span>validate<span class="at">(</span>max_length<span class="at">(</span><span class="dv">255</span><span class="at">))]</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">pub</span> title<span class="op">:</span> <span class="dt">Option</span><span class="op">&lt;</span><span class="dt">String</span><span class="op">&gt;,</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="kw">pub</span> <span class="kw">async</span> <span class="kw">fn</span> store(Valid(input)<span class="op">:</span> Valid<span class="op">&lt;</span>StoreLink<span class="op">&gt;</span>) <span class="op">-&gt;</span> <span class="pp">laravel::</span><span class="dt">Result</span><span class="op">&lt;</span>Created<span class="op">&lt;</span>Value<span class="op">&gt;&gt;</span> <span class="op">{</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">let</span> code <span class="op">=</span> <span class="cf">match</span> input<span class="op">.</span>code <span class="op">{</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>        <span class="cn">Some</span>(code) <span class="op">=&gt;</span> code<span class="op">.</span>to_lowercase()<span class="op">,</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        <span class="cn">None</span> <span class="op">=&gt;</span> generate_unique_code()<span class="op">.</span><span class="kw">await</span><span class="op">?,</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">let</span> link <span class="op">=</span> <span class="pp">create!</span>(Link <span class="op">{</span> code<span class="op">,</span> target_url<span class="op">:</span> input<span class="op">.</span>target_url<span class="op">,</span> title<span class="op">:</span> input<span class="op">.</span>title <span class="op">}</span>)<span class="op">.</span><span class="kw">await</span><span class="op">?;</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="cn">Ok</span>(Created(<span class="pp">json!</span>(<span class="op">{</span> <span class="st">&quot;data&quot;</span><span class="op">:</span> link <span class="op">}</span>)))</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>That handler gives you the same validation messages Laravel developers expect. My first test sent <code>"code": "go"</code> and got back exactly <em>“The code field must be at least 3 characters.”</em> — with the same <code>422</code> JSON envelope as Laravel PHP, before touching the database. <code>Link::query()</code> filters columns with typed constants (<code>Link::code.eq(...)</code>, <code>Link::is_active.eq(true)</code>), so comparing a column to the wrong type fails at compile time.</p>
+<p>Queues use the same mental model with different types: a struct deriving <code>Queueable</code> and a <code>#[job]</code> impl with an async <code>handle</code>. In the redirect handler:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode rust"><code class="sourceCode rust"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>RecordClick <span class="op">{</span> link_id<span class="op">:</span> link<span class="op">.</span>id<span class="op">,</span> referrer<span class="op">,</span> clicked_at<span class="op">:</span> <span class="pp">laravel::</span>now()<span class="op">.</span>timestamp() <span class="op">}</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>dispatch()</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="kw">await</span><span class="op">?;</span></span></code></pre></div>
+<p>The worker is <code>laravel-rust queue:work redis</code> — the same binary as the web server, one argument different. Feature tests use <code>#[laravel::test]</code> with <code>queue::fake()</code>, <code>assert_database_has</code> and an isolated, rolled-back database per test; the five API and redirect tests ran in 0.25 seconds once compiled. The retry loop, the pagination and the cache invalidation were all short Rust code using framework primitives, not hand-written plumbing.</p>
+<h3 id="what-did-not-go-smoothly">What did not go smoothly</h3>
+<p>Three things cost real time, and they are worth knowing before you start.</p>
+<p><strong>1. Small API differences from Laravel PHP are everywhere.</strong> <code>cache::forget</code> takes <code>&amp;str</code>, not a <code>String</code>; the faker’s <code>sentence()</code> takes no arguments; <code>#[validate(authenticated)]</code> only makes sense when the framework’s auth session is in play, so token-protected endpoints use <code>#[validate(anyone)]</code> plus middleware. If you guess from PHP memory you lose time; the bundled version-matched docs and agent skills are not marketing, they are the fastest way to get the right signature.</p>
+<p><strong>2. Production is strict about hosts — and internal service names are hosts too.</strong> My first k6 run against Laravel Rust through the internal ClusterIP Service returned <code>400 Bad Request</code> on every request. In production Laravel Rust only answers for the host in <code>APP_URL</code> and its subdomains. Requests through the Ingress (<code>shortener-rust.127.0.0.1.nip.io</code>) worked; requests to the internal service name <code>shortener-rust-webapp</code> were rejected until I added it to <code>trust_hosts</code>. That is a good security default and a surprising one if you only tested through the Ingress.</p>
+<p><strong>3. The hot path needs to be opt-in stateless.</strong> My first redirect route lived in the <code>web</code> route file, which pulled in sessions, encrypted cookies and CSRF middleware — visible as <code>Set-Cookie</code> headers on every redirect. Moving it to a stateless route file removed that overhead. I did the equivalent on Laravel PHP by registering the redirect outside the <code>web</code> group, so the benchmark compares application paths rather than middleware mistakes.</p>
+<p>The rest of the friction was ordinary Rust: clean release builds are long, and beta APIs move (Laravel Rust went from launch to 0.3.0 in a week). The one bug that looked like a framework bug was mine: I mounted the React dashboard outside the admin token gate, so its first fetch went out without a token, got a <code>401</code>, and triggered a reload loop. Reading it cold, the fix was a one-line architectural change in my own code.</p>
+<h3 id="laravel-rust-versus-axum-sqlx">Laravel Rust versus Axum + SQLx</h3>
+<p>The Axum + SQLx implementation is 1,148 lines of Rust against Laravel Rust’s 766 for the same features — and the difference is exactly where you would expect. Axum gave me full control and a tiny memory footprint, but I hand-wrote pagination metadata, validation rules, the <code>422</code> envelope, the JSON shapes, cache invalidation and a Redis-list worker with <code>BRPOP</code>. Laravel Rust gave me <code>Valid&lt;T&gt;</code>, <code>create!</code>, <code>paginate</code>, <code>cache::remember</code>, <code>#[job]</code> and a worker command. For a team that already thinks in Laravel conventions, that is the real selling point — not the 18×.</p>
+<h2 id="the-benchmark-what-the-18-means-on-a-real-app">The benchmark: what the 18× means on a real app</h2>
+<h3 id="methodology">Methodology</h3>
+<p>All three releases run in one Kubernetes namespace on one node (<code>julia</code>: 12 vCPU, 64 GB RAM), each with its own PostgreSQL 17 and Redis 7 instance. The application pods have identical limits — <strong>1 CPU and 512 MiB</strong> (500m CPU / 512 MiB requested) — and identical worker limits (500m CPU / 256 MiB). k6 runs as a Job inside the same namespace, hitting each stack’s ClusterIP Service directly (no ingress or TLS in the path) with three repetitions per workload, interleaved by repetition, 60 seconds per run. Tables report medians; CPU and memory are sampled every 2 seconds from the node’s cAdvisor endpoint over the steady-state window (first 10 s and last 5 s excluded).</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Workload</th>
+<th>What it does</th>
+<th>Virtual users × duration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>W1 redirect hot</strong></td>
+<td><code>GET /{code}</code> on 19 pre-warmed active links, redirects disabled; every request enqueues a click event while the worker drains the queue</td>
+<td>50 VUs × 60 s</td>
+</tr>
+<tr>
+<td><strong>W2 admin list</strong></td>
+<td><code>GET /api/admin/links</code> with pagination; 50% plain list, 20% search <code>seed0</code>, 10% search <code>target/123</code></td>
+<td>30 VUs × 60 s</td>
+</tr>
+<tr>
+<td><strong>W3 admin CRUD</strong></td>
+<td>per iteration: list + create + update + delete on <code>/api/admin/links</code> (4 requests)</td>
+<td>15 VUs × 60 s</td>
+</tr>
+</tbody>
+</table>
+<h3 id="throughput-and-latency">Throughput and latency</h3>
+<figure>
+<img src="/assets/articles/laravel-rust-url-shortener-throughput.png" alt="Throughput by workload: median req/s for Laravel Rust, Laravel PHP and Axum + SQLx" />
+<figcaption aria-hidden="true">Throughput by workload: median req/s for Laravel Rust, Laravel PHP and Axum + SQLx</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr>
+<th>Workload</th>
+<th>Stack</th>
+<th style="text-align: right;">req/s</th>
+<th style="text-align: right;">p50 (ms)</th>
+<th style="text-align: right;">p95 (ms)</th>
+<th style="text-align: right;">p99 (ms)</th>
+<th style="text-align: right;">Failed</th>
+<th style="text-align: right;">Avg CPU (cores)</th>
+<th style="text-align: right;">Avg RAM (MB)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>W1 redirect hot</strong></td>
+<td>Laravel Rust</td>
+<td style="text-align: right;"><strong>4,718</strong></td>
+<td style="text-align: right;">5.2</td>
+<td style="text-align: right;">51.1</td>
+<td style="text-align: right;">57.9</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">0.51</td>
+<td style="text-align: right;">22.2</td>
+</tr>
+<tr>
+<td></td>
+<td>Laravel PHP</td>
+<td style="text-align: right;"><strong>124</strong></td>
+<td style="text-align: right;">334.1</td>
+<td style="text-align: right;">905.4</td>
+<td style="text-align: right;">1,194.9</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.97</td>
+<td style="text-align: right;">165.9</td>
+</tr>
+<tr>
+<td></td>
+<td>Axum + SQLx</td>
+<td style="text-align: right;"><strong>6,967</strong></td>
+<td style="text-align: right;">2.5</td>
+<td style="text-align: right;">37.5</td>
+<td style="text-align: right;">44.2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.37</td>
+<td style="text-align: right;">4.2</td>
+</tr>
+<tr>
+<td><strong>W2 admin list</strong></td>
+<td>Laravel Rust</td>
+<td style="text-align: right;"><strong>63.9</strong></td>
+<td style="text-align: right;">495.3</td>
+<td style="text-align: right;">696.7</td>
+<td style="text-align: right;">798.4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.03</td>
+<td style="text-align: right;">22.7</td>
+</tr>
+<tr>
+<td></td>
+<td>Laravel PHP</td>
+<td style="text-align: right;"><strong>22.4</strong></td>
+<td style="text-align: right;">1,193.8</td>
+<td style="text-align: right;">2,602.1</td>
+<td style="text-align: right;">3,200.7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.29</td>
+<td style="text-align: right;">166.2</td>
+</tr>
+<tr>
+<td></td>
+<td>Axum + SQLx</td>
+<td style="text-align: right;"><strong>42.8</strong></td>
+<td style="text-align: right;">600.2</td>
+<td style="text-align: right;">1,300.9</td>
+<td style="text-align: right;">1,500.1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.02</td>
+<td style="text-align: right;">4.0</td>
+</tr>
+<tr>
+<td><strong>W3 admin CRUD</strong></td>
+<td>Laravel Rust</td>
+<td style="text-align: right;"><strong>425.6</strong></td>
+<td style="text-align: right;">6.4</td>
+<td style="text-align: right;">93.0</td>
+<td style="text-align: right;">95.3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.15</td>
+<td style="text-align: right;">25.4</td>
+</tr>
+<tr>
+<td></td>
+<td>Laravel PHP</td>
+<td style="text-align: right;"><strong>40.0</strong></td>
+<td style="text-align: right;">391.8</td>
+<td style="text-align: right;">591.4</td>
+<td style="text-align: right;">687.2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.59</td>
+<td style="text-align: right;">171.3</td>
+</tr>
+<tr>
+<td></td>
+<td>Axum + SQLx</td>
+<td style="text-align: right;"><strong>420.2</strong></td>
+<td style="text-align: right;">6.2</td>
+<td style="text-align: right;">93.4</td>
+<td style="text-align: right;">95.7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">4.2</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="/assets/articles/laravel-rust-url-shortener-latency-p99.png" alt="p99 latency by workload" />
+<figcaption aria-hidden="true">p99 latency by workload</figcaption>
+</figure>
+<p>Three findings stand out.</p>
+<p><strong>1. On the redirect hot path, the gap is real — and larger than 18× against PHP.</strong> Laravel Rust served <strong>4,718 req/s</strong> at a 5.2 ms median against <strong>124 req/s</strong> at a 334 ms median for Laravel PHP, about <strong>38×</strong> on this workload with equal CPU limits. The direction matches Laravel’s own benchmark; the exact multiple differs because the workload, hardware and tuning are different. Laravel Rust used roughly half a CPU core at that rate and kept a flat 22 MB working set, while PHP pinned its 1-core limit and used 166 MB.</p>
+<p><strong>2. Raw Axum is still the efficiency king.</strong> For a plain Rust baseline, Axum + SQLx reached <strong>6,967 req/s</strong> — <strong>1.48× Laravel Rust</strong> — using <strong>0.37 cores</strong> against 0.51 and <strong>4.2 MB</strong> against 22.2 MB. In requests per CPU core, that is about <strong>19,100 req/s/core for Axum versus 9,300 for Laravel Rust</strong>. Laravel Rust’s conventions cost something on the hottest path: per-request framework plumbing exists in exchange for everything you did not have to write. That is a very reasonable trade when it turns a week of Axum plumbing into an afternoon — and a poor one if your service is a bare redirector at 10,000 req/s.</p>
+<p><strong>3. The gap shrinks on admin work — and the database becomes the bottleneck.</strong> W2 (paginated list with <code>ILIKE</code> search and a <code>COUNT(*)</code> over 10,000 links) is dominated by PostgreSQL: the three applications used only 0.02–0.29 CPU cores each. Laravel Rust served <strong>63.9 req/s</strong> (p50 495 ms), Axum <strong>42.8 req/s</strong> (p50 600 ms) and Laravel PHP <strong>22.4 req/s</strong> (p50 1,194 ms, p99 3.2 s). The spread here is a mix of query execution under a 500m-CPU database and implementation details, not a clean framework scorecard; treat it as “all three are database-bound, and PHP’s app CPU is noticeably higher”. On W3 (four writes per iteration: list, create, update, delete), Laravel Rust at <strong>425.6 req/s</strong> and Axum at <strong>420.2 req/s</strong> were effectively tied, about <strong>10.6×</strong> Laravel PHP at 40.0 req/s. Laravel Rust’s first two W3 repetitions (640 and 426 req/s) were faster than the third (350 req/s), and Axum followed the same pattern (568 → 420 → 340), consistent with create/delete churn on a shared, small PostgreSQL instance; the medians preserve that caveat.</p>
+<h3 id="the-click-pipeline-async-means-the-worker-is-the-bottleneck">The click pipeline: async means the worker is the bottleneck</h3>
+<p>In W1 every redirect enqueues a click event, and the worker persists it in the background. The numbers show why the redirect stayed fast even when the worker could not keep up:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th>Stack</th>
+<th style="text-align: right;">Redirect requests (median)</th>
+<th style="text-align: right;">Clicks persisted within 120 s after the run</th>
+<th style="text-align: right;">Drain time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Laravel Rust</td>
+<td style="text-align: right;">283,218</td>
+<td style="text-align: right;">24,275</td>
+<td style="text-align: right;">not drained within 120 s</td>
+</tr>
+<tr>
+<td>Laravel PHP</td>
+<td style="text-align: right;">7,542</td>
+<td style="text-align: right;">7,542</td>
+<td style="text-align: right;">0.33 s</td>
+</tr>
+<tr>
+<td>Axum + SQLx</td>
+<td style="text-align: right;">418,196</td>
+<td style="text-align: right;">24,684</td>
+<td style="text-align: right;">not drained within 120 s</td>
+</tr>
+</tbody>
+</table>
+<p>Both Rust stacks produced about <strong>200 persisted clicks per second</strong> at the worker’s 500m CPU limit — a Redis pop plus one PostgreSQL insert per job. Axum’s worker sustained the same rate as Laravel Rust’s. PHP “drained” quickly only because its redirect rate (about 124 req/s) never exceeded what its worker processes; it was not draining a 400,000-click backlog. For production this is a sizing lesson rather than a framework flaw: enqueueing is non-blocking, but workers need batching or more replicas to match redirect peaks in any of the three stacks.</p>
+<h3 id="build-image-size-and-cold-start">Build, image size and cold start</h3>
+<figure>
+<img src="/assets/articles/laravel-rust-url-shortener-build-artifacts.png" alt="Clean Docker build time, image size and binary size by stack" />
+<figcaption aria-hidden="true">Clean Docker build time, image size and binary size by stack</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align: right;">Laravel Rust</th>
+<th style="text-align: right;">Laravel PHP</th>
+<th style="text-align: right;">Axum + SQLx</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clean Docker build (<code>--no-cache</code>, same host, sequential)</td>
+<td style="text-align: right;">124.4 s</td>
+<td style="text-align: right;">96.2 s</td>
+<td style="text-align: right;">39.7 s</td>
+</tr>
+<tr>
+<td>Final image size</td>
+<td style="text-align: right;">51 MB</td>
+<td style="text-align: right;">209 MB</td>
+<td style="text-align: right;">34.8 MB</td>
+</tr>
+<tr>
+<td>Application binary</td>
+<td style="text-align: right;">59.2 MB</td>
+<td style="text-align: right;">— (nginx + PHP-FPM)</td>
+<td style="text-align: right;">8.6 MB</td>
+</tr>
+<tr>
+<td>Cold start: pod recreated → Ready (median of 5)</td>
+<td style="text-align: right;">3.0 s</td>
+<td style="text-align: right;">3.0 s</td>
+<td style="text-align: right;">1.0 s</td>
+</tr>
+<tr>
+<td>Cold start: container started → Ready (median of 5)</td>
+<td style="text-align: right;">1.0 s</td>
+<td style="text-align: right;">1.0 s</td>
+<td style="text-align: right;">1.0 s</td>
+</tr>
+</tbody>
+</table>
+<p>Clean builds were measured sequentially on the same host (20 logical CPUs) with <code>docker build --no-cache</code>. Rust’s release build is the slowest at <strong>124 s</strong>, with PHP close behind because of the PHP extensions and nginx layer, and Axum at <strong>40 s</strong> thanks to its much smaller dependency graph. The Laravel Rust binary is 59 MB, nearly seven times Axum’s 8.6 MB, and the image is 51 MB against 35 MB. PHP ships no binary, but its nginx + php-fpm + OPcache image is the largest at 209 MB.</p>
+<p>Cold start was measured by deleting each webapp pod and timing the new pod’s <code>creationTimestamp → Ready</code> transition over five repetitions. Laravel Rust and Laravel PHP median <strong>3 s</strong> because both run a migration init container before the app starts; Axum runs its embedded migration in-process and becomes ready in <strong>1 s</strong>. Kubernetes timestamps have one-second resolution and the readiness probe runs every second, so <code>started → Ready</code> reads 1.0 s for all three — this measures “how long until the platform says it is up”, not sub-second framework boot time.</p>
+<h3 id="what-the-numbers-do-and-do-not-say">What the numbers do and do not say</h3>
+<ul>
+<li>The 18× headline is directionally right: compiled Laravel Rust is dramatically faster than Laravel PHP on the same CPU budget. In this lab the redirect gap was <strong>~38×</strong>, and even Axum — carrying none of Laravel’s features — was only <strong>1.48×</strong> faster than Laravel Rust.</li>
+<li>The gap depends on the workload: roughly 38× on a cached redirect, 10× on mixed admin writes, and under 3× on a database-bound paginated list/search.</li>
+<li>The benchmark is <strong>not</strong> a replica of Laravel’s: different workload (writes, a queue and an admin API, not only read-only requests), different hardware (one shared Kubernetes node, not Laravel Cloud), and open-source tuning choices for PHP (static 32-worker FPM pool, OPcache, predis). Another PHP configuration could close part of the W1 gap; that is why the full harness and scripts are in the repository.</li>
+<li>One Laravel Rust W1 repetition was noticeably slower (3,771 req/s, 150 non-302 responses out of 245,271 — about 0.06%), consistent with noise from other workloads sharing the node; the median of the three interleaved runs was used throughout.</li>
+</ul>
+<h2 id="what-the-community-is-saying">What the community is saying</h2>
+<p>The reception was enthusiastic and skeptical in the same breath. On r/rust, one highly voted comment captured the hopeful side: Laravel is one of the very few frameworks that genuinely compete with Rails, most ecosystems have no equivalent, and a Rust version is a big deal. On Hacker News the debate split along familiar lines: Laravel developers who feel PHP holds the framework back versus Rust developers who assemble Axum, SQLx and Redis themselves and do not want a container and a full-stack convention set. Others read the release as a strategic move for Laravel Cloud — which now also runs Rails, Django, Go and Node — and as a bet on agent-written code.</p>
+<p>Two critiques deserve a straight answer:</p>
+<ul>
+<li><strong>“The code was written by AI agents.”</strong> A git-history analysis published on DEV and summarized by Rubén Rangel found that roughly <strong>76% of commits</strong> in the Laravel Rust repositories were authored by an AI agent. Otwell’s response is that he curated every API and that it is not a “slop fork”, with the framework built in about two months with cloud agents. That claim has not been independently audited, and the first serious security review of authentication, encryption and session code is still pending. Treat it as a reason to review before shipping to production, not as a verdict.</li>
+<li><strong>“18× is marketing.”</strong> The number is real for Laravel’s workload and honest in its caveats, but it was run by Laravel, on Laravel Cloud, on a read-only API. A few days after launch, an independent Show HN project called Larust reported roughly 80,875 versus 3,025 requests per second on SQLite reads with a single dedicated SQLite writer — and 158 ms versus 5.18 s p99 on writes. That test was narrow (no sessions, CSRF or caching), the framework was one day old, and Laravel Rust hit SQLite locking errors under concurrent writers. Neither benchmark is wrong; both are answering narrower questions than the headlines suggest.</li>
+</ul>
+<p>The most useful signal from the community is not who is right. It is that people instantly asked about workload, fairness, code quality and security — the questions this lab tries to answer with code instead of opinion.</p>
+<h2 id="rust-in-2026-the-numbers-behind-the-moment">Rust in 2026: the numbers behind the moment</h2>
+<p>Laravel Rust did not appear in a vacuum. Rust’s position in the 2026 data is the strongest it has ever been, with caveats worth stating.</p>
+<ul>
+<li><strong>Stack Overflow Developer Survey 2026</strong> (14,099 respondents to the language question): <strong>18.0%</strong> used Rust extensively in the past year, up from 14.8% in 2025, moving Rust to <strong>12th place — ahead of PHP (17.7%) and Go (16.5%)</strong>, still behind C++ (24.3%). Among Rust users, <strong>67.4%</strong> want to keep using it, and <strong>26.3%</strong> of respondents want to work with it next year (6th, behind Python, SQL, HTML/CSS, JavaScript and TypeScript). The 2025 survey had a much larger language response pool (31,771 versus 14,099), so the year-over-year jump deserves a caveat, but the relative ordering in 2026 is clear.</li>
+<li><strong>TIOBE Index, November 2026:</strong> Rust is <strong>11th with 1.63%</strong>, up 0.25 points year over year (from 14th); C++ remains 4th at 8.35%. TIOBE measures search-engine chatter, not code or jobs.</li>
+<li><strong>GitHub Octoverse 2026:</strong> monthly participating accounts in Rust repositories grew <strong>162% year over year</strong> (September 2025 to September 2026), the fastest growth among the languages GitHub compared.</li>
+<li><strong>State of Rust Survey 2025</strong> (published March 2026, 7,156 responses): hiring demand keeps growing, while a persistent concern is the language becoming more complex. The 2025 compiler-performance survey rated build-speed satisfaction <strong>6 out of 10</strong> — every Rust developer’s complaint is measurable.</li>
+<li><strong>Rust Hiring Report Q3 2026</strong> (rustjobs.dev, snapshot September 16, 2026, 1,737 careers pages): <strong>753 open ads required Rust</strong> at 305 companies out of 2,898 that mentioned it (26% of mentions are requirements). US senior Rust ads advertised a median base of <strong>$205,000</strong> (147 ads); staff roles, $228,500. Rust ads stayed open longer (68.4% after 45 days) than other ads (56.3%). For context, Go had 2,581 ads requiring it and Scala 350.</li>
+</ul>
+<p>Read together: Rust is no longer a niche curiosity — it is used by nearly one in five surveyed developers, it is the language people most want to keep using, and its job ads pay a premium — but the absolute job market is still a fraction of PHP’s or Go’s, and the complexity complaint is real. That is exactly the gap a framework like Laravel Rust is trying to bridge: bring the conventions and the employment adjacency of the PHP ecosystem to a language the industry takes seriously.</p>
+<h2 id="verdict-pick-the-stack-for-the-workload">Verdict: pick the stack for the workload</h2>
+<p>After building the same app three times and benchmarking it under equal limits, my decision rules look like this:</p>
+<ul>
+<li><strong>Pick Laravel Rust</strong> if you are a Laravel-shaped team (or an agent-driven team) that wants the Laravel mental model, compile-time typed models and validation, a single binary, and much more throughput per core than PHP — and you accept 0.x churn, a beta, and reviewing security-critical code yourself until an independent review exists.</li>
+<li><strong>Stay on Laravel PHP</strong> if the ecosystem, package maturity, hiring pool and developer familiarity matter more than CPU cost. Laravel 13 on PHP 8.4 is stable and predictable, and this benchmark does not make a rewrite pay for itself by default.</li>
+<li><strong>Pick Axum + SQLx</strong> if you want maximum control, minimum memory, no framework conventions and you have Rust fluency — and you are willing to write the validation, pagination, queue worker and error shapes yourself. It beat Laravel Rust on the redirect hot path, tied it on admin writes and used a fraction of the memory — and it is the baseline that keeps Laravel Rust honest.</li>
+</ul>
+<p>What I would not do is rewrite a working service because a chart said 18×. The useful lesson from this lab is procedural: <strong>measure your own hot path with your own limits</strong>. The repository includes the application, the Helm chart and the k6 suite precisely so you can change the workload and re-run it.</p>
+<h2 id="what-you-can-do-next">What you can do next</h2>
+<ul>
+<li>Clone the lab, run the benchmark, or open an issue with a workload you want measured: <strong>https://github.com/andreclaudino/laravel-rust-url-shortener</strong> — stars and pull requests are welcome; the admin UI, extra workloads and more frameworks are good first contributions.</li>
+<li>If you are evaluating Laravel Rust for a real service, start with a side project and check how the beta handles your authentication and authorization flow.</li>
+</ul>
+<p><strong>Poll:</strong> <em>Would you move a Laravel application to Laravel Rust today?</em> - Yes, for new services - Only after 1.0 and an independent security review - Only for hot-path services next to a PHP app - No — 18× is not worth the ecosystem gap</p>
+<p><strong>CTA:</strong> React if this saved you from a benchmark argument, <strong>comment with the workload you would have picked</strong> and what you would have measured differently, <strong>save</strong> this for the next “rewrite it in Rust” conversation, and <strong>share</strong> it with the Laravel developer on your team who is curious about Rust. If you are weighing a migration or need a second pair of eyes on a backend performance problem, that is the kind of work D²x Ideias does.</p>
+<h2 id="sources">Sources</h2>
+<ol type="1">
+<li>Taylor Otwell, “Introducing Laravel Rust”, Laravel Blog, 01/12/2026 — https://laravel.com/blog/introducing-laravel-for-rust</li>
+<li>Laravel, “Laravel Rust: the full-stack Rust framework” — https://laravel.com/rust</li>
+<li>Laravel, “Laravel Rust: 18× the throughput of Laravel PHP” (edited 03/12/2026) — https://laravel.com/blog/laravel-rust-benchmark</li>
+<li>Aaron Francis, “Laravel Rust and Cloud for Rails, Django, Go and more”, Laravel Blog, 01/12/2026 — https://laravel.com/blog/laravel-rust-and-laravel-cloud-for-every-framework</li>
+<li>Laravel News, “Laravel Rust: A New Rust Web Framework From Laravel”, 01/12/2026 — https://laravel-news.com/laravel-rust</li>
+<li>SiliconANGLE, “Laravel launches Rust framework in beta and opens Laravel Cloud to Rails, Django and Go”, 01/12/2026 — https://siliconangle.com/2026/12/01/laravel-launches-rust-framework-in-beta-and-opens-laravel-cloud-to-rails-django-and-go/</li>
+<li>GitHub <code>laravel/rust</code> and <code>laravel/rust-framework</code> (v0.3.0, 08/12/2026) — https://github.com/laravel/rust</li>
+<li>Hacker News discussion: “Laravel, reimagined in Rust” (item 50718151), “Laravel Go” (item 50733083), “Show HN: I benchmarked Larust against Laravel Rust” (item 50774087, 05/12/2026) — https://news.ycombinator.com/item?id=50718151</li>
+<li>Laura Esteves, “Laravel now has a Rust version (and it’s in beta)”, 03/12/2026 — https://lauraesteves.com/programming/laravel-rust-framework-beta</li>
+<li>Rubén Rangel, “Laravel Is No Longer Just PHP: Why I’m Learning Rust and Go”, 03/12/2026 — https://rubenrangel.org/en/blog/laravel-is-no-longer-just-php-why-im-learning-rust-and-go</li>
+<li>Roberto Gallea, “Why Laravel for Rust and Go: motives, risks and opportunities” — https://robertogallea.com/posts/development/why-laravel-for-rust-and-go</li>
+<li>Stack Overflow Developer Survey 2026, Technology — Languages — https://survey.stackoverflow.co/2026/technology/data/languages and admired/desired — https://survey.stackoverflow.co/2026/technology/data/da-language</li>
+<li>Rust Survey Team, “2025 State of Rust Survey Results”, Rust Blog, 02/03/2026 — https://blog.rust-lang.org/2026/03/02/2025-State-Of-Rust-Survey-results</li>
+<li>TIOBE Index, November 2026 — https://tiobe.com/tiobe-index/</li>
+<li>GitHub Octoverse 2026 — https://github.blog/news-insights/octoverse/</li>
+<li>rustjobs.dev, “The Rust Hiring Report Q3 2026”, 16/09/2026 — https://rustjobs.dev/hiring-report-q3-2026</li>
+<li>Serokell, “100+ Rust Statistics for 2027”, 07/12/2026 (index of the primary sources above, including the GitHub Octoverse growth figure) — https://serokell.io/blog/100-rust-statistics-for-2027-adoption-jobs-and-trends</li>
+</ol>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item prevnext__item--right" href="/articles/llm-eval-before-ship/"><span>Older</span><strong>Your LLM Demo Is Not a System. The Difference Is an Eval Set.</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/contact/">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+          <p class="article__elsewhere">Open source: <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a> · <a href="https://neurono-ml.github.io/typed-lm/" target="_blank" rel="noopener">typed-lm</a> · <a href="https://neurono-ml.github.io/sciencekit/" target="_blank" rel="noopener">sciencekit</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-15a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. No cookies or personal identifiers are stored until you
+      accept; before that, only anonymous cookieless traffic counts are sent. No ads, no
+      profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>
