@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your Recommender Is Not Broken. Your Features Are.</title>
+  <meta name="description" content="The model lifted AUC from 0.74 to 0.81 offline; fourteen days of A/B testing later the lift was zero. The features were lying four ways — freshness, exposure bias, leakage and train/serve skew — and the fixes live in the data layer, not in the model." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/recommender-data-layer/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Your Recommender Is Not Broken. Your Features Are." />
+  <meta property="og:description" content="The model lifted AUC from 0.74 to 0.81 offline; fourteen days of A/B testing later the lift was zero. The features were lying four ways — freshness, exposure bias, leakage and train/serve skew — and the fixes live in the data layer, not in the model." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/recommender-data-layer/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. gtag.js loads on every page so Google receives only
+       cookieless, aggregate pings before consent; cookies are written only after
+       the visitor accepts. Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Loads gtag.js on every page. With consent denied Google only gets
+         cookieless aggregate pings; accepting upgrades the session to cookies. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Your Recommender Is Not Broken. Your Features Are.",
+    "description": "An offline lift that vanished online, traced to four data-layer failures \u2014 freshness, exposure bias, leakage and train/serve skew. The debugging playbook, the parity tests and the snapshot design that finally made the model behave.",
+    "image": "https://andreclaudino.com/assets/articles/recommender-data-layer-cover.png",
+    "datePublished": "2026-12-15",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/recommender-data-layer/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/about/">About</a>
+        <a class="nav__link" href="/work/">Work</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/contact/">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>ML Engineering</span></nav>
+      <header class="article__head">
+        <span class="pill">ML Engineering</span>
+        <h1 class="article__title">Your Recommender Is Not Broken. Your Features Are.</h1>
+        <p class="article__lead">An offline lift that vanished online, traced to four data-layer failures — freshness, exposure bias, leakage and train/serve skew. The debugging playbook, the parity tests and the snapshot design that finally made the model behave.</p>
+        <p class="article__meta">15 Dec 2026 · 11 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/your-recommender-broken-features-andr%C3%A9-claudino-6kccf/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/your-recommender-is-not-broken-your-features-are-c8f5b3685f9f" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/recommender-data-layer-cover.png" alt="Your Recommender Is Not Broken. Your Features Are." loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<h2 id="the-experiment-that-won-offline-and-lost-online">The experiment that won offline and lost online</h2>
+<p>The backtest was beautiful. A new ranking model lifted offline AUC from 0.74 to 0.81, held up across three months of holdout data, and beat the incumbent on every slice the team cared about. We shipped it as an A/B test with a 10 percent treatment.</p>
+<p>Fourteen days later the lift was zero. Not negative, not noisy — flat, with confidence intervals tight enough to be embarrassing. The model was not broken. It loaded, it scored, it returned rankings. It was simply ranking with a different world model than the one it had learned.</p>
+<p>That was the third time in two years I had watched a “model problem” turn out to be a data-layer problem, so I stopped treating it as a mystery and started treating it as a checklist. This is the story of that investigation, the four layers where recommenders actually fail, and the code and tests that now go in before any ranking model gets an experiment slot.</p>
+<p>For context: the platform in question was a fashion resale marketplace, and the same patterns showed up later on a gaming platform serving roughly ten million requests per minute at peak. Different scale, same four failure modes.</p>
+<figure>
+<img src="/assets/articles/recommender-data-layer-diagram.png" alt="Four layers, one debugging order" />
+<figcaption aria-hidden="true">Four layers, one debugging order</figcaption>
+</figure>
+<h2 id="why-the-model-is-bad-is-almost-never-the-diagnosis">Why “the model is bad” is almost never the diagnosis</h2>
+<p>A ranking model is a function of features. If the features at training time are not the features at serving time, you have trained a model for a world that does not exist. The model has no way to know; it will be confidently wrong, and your offline metric will be confidently good.</p>
+<p>The four layers, in the order I now debug them:</p>
+<ol type="1">
+<li><strong>Freshness.</strong> Serving sees features from a different point in time than training assumed.</li>
+<li><strong>Sampling and exposure.</strong> The training set describes what was shown, not what could have been shown, and the negatives are a fiction.</li>
+<li><strong>Leakage.</strong> A feature encodes information from the future, so the offline score is a time-travel story.</li>
+<li><strong>Skew.</strong> The same feature is computed twice, by two code paths, and they disagree.</li>
+</ol>
+<p>Each one is detectable. None of them are detectable by looking at the model.</p>
+<h2 id="layer-1-freshness-the-feature-that-is-40-minutes-old">Layer 1: freshness — the feature that is 40 minutes old</h2>
+<p>Our first finding was embarrassingly simple. The item-embedding feature was refreshed by a scheduled job every hour. The model had been trained on snapshots where the embedding was computed <em>after</em> the interaction label, because the backfill job joined on item id and took the latest partition. In training, the embedding “knew” about the sale. In production, it was up to an hour stale.</p>
+<p>We found it by logging the feature timestamp next to the prediction and comparing distributions. The training distribution peaked at “0 to 5 minutes before the label”. Serving peaked at “30 to 60 minutes”. That gap was the entire offline lift.</p>
+<p>The fix was not “refresh more often”. Refresh frequency is a cost dial, and making it faster without fixing the join just moves the problem. The fix was to make time explicit:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- feature_snapshot.sql — as-of join, never &quot;latest&quot;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  e.item_id,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  e.label_ts,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  f.embedding,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  f.feature_ts,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  TIMESTAMP_DIFF(e.label_ts, f.feature_ts, <span class="dt">SECOND</span>) <span class="kw">AS</span> feature_age_s</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> <span class="kw">events</span> e</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> feature_history f</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="kw">ON</span> f.item_id <span class="op">=</span> e.item_id</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a> <span class="kw">AND</span> f.feature_ts <span class="op">&lt;=</span> e.label_ts                    <span class="co">-- as-of, never future</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a> <span class="kw">AND</span> f.feature_ts <span class="op">&gt;</span>  TIMESTAMP_SUB(e.label_ts, <span class="dt">INTERVAL</span> <span class="dv">48</span> <span class="kw">HOUR</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>QUALIFY <span class="fu">ROW_NUMBER</span>() <span class="kw">OVER</span> (</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="kw">PARTITION</span> <span class="kw">BY</span> e.item_id, e.label_ts <span class="kw">ORDER</span> <span class="kw">BY</span> f.feature_ts <span class="kw">DESC</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>) <span class="op">=</span> <span class="dv">1</span></span></code></pre></div>
+<p>And then a hard rule: <strong>the freshness distribution in training must match the freshness distribution in serving.</strong> We added <code>feature_age_s</code> as a monitored column, with an alert when the p95 age at serving exceeded the training p95 by more than 20 percent. It has caught two regressions since, including a scheduler change nobody thought was risky.</p>
+<h2 id="layer-2-exposure-and-negatives-the-training-set-is-a-history-of-what-we-showed">Layer 2: exposure and negatives — the training set is a history of what we showed</h2>
+<p>The second layer is subtler and, in my experience, the most common reason recommenders look great offline.</p>
+<p>Your logs contain positives (clicks, adds, purchases) and everything else. “Everything else” is not a negative sample of the item universe; it is a sample of the <em>exposure policy</em>. Items the old model never showed have no chance of being clicked. If you sample negatives uniformly from the catalogue, you teach the model that unpopular items are bad, which is true only because you never showed them.</p>
+<p>We had three symptoms:</p>
+<ul>
+<li>The model over-ranked items that were already popular, which inflated offline metrics and made the feed boring.</li>
+<li>New items never ranked, so the cold-start slice was flat.</li>
+<li>The A/B test showed a novelty penalty the offline eval never predicted.</li>
+</ul>
+<p>The practical fix has two parts. First, log the exposure: every impression, with position and policy version. Second, correct the training distribution for it. Full inverse propensity weighting is the textbook answer; a pragmatic version that survived our review process was propensity-aware negative sampling plus a position feature at training time:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sample_negatives(impressions, catalogue, n_per_positive, alpha<span class="op">=</span><span class="fl">0.75</span>):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    counts <span class="op">=</span> impressions.groupby(<span class="st">&quot;item_id&quot;</span>).size()</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    weights <span class="op">=</span> (counts <span class="op">/</span> counts.<span class="bu">sum</span>()) <span class="op">**</span> alpha          <span class="co"># alpha&lt;1 flattens popularity</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    weights <span class="op">=</span> weights.reindex(catalogue).fillna(<span class="fl">1e-6</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> catalogue.sample(n<span class="op">=</span>n_per_positive, weights<span class="op">=</span>weights, replace<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>features <span class="op">=</span> [<span class="st">&quot;user_id&quot;</span>, <span class="st">&quot;item_id&quot;</span>, <span class="st">&quot;position&quot;</span>, <span class="st">&quot;policy_version&quot;</span>, <span class="st">&quot;feature_age_s&quot;</span>]</span></code></pre></div>
+<p>The <code>alpha</code> is not a magic number; it is a knob you tune against an online metric. Ours ended up at 0.75 after two iterations, and the cold-start slice went from flat to a measurable lift. The important part is not the formula — it is that the negative distribution became a documented decision instead of an accident of <code>random.sample</code>.</p>
+<h2 id="layer-3-leakage-the-feature-that-knows-the-future">Layer 3: leakage — the feature that knows the future</h2>
+<p>Leakage is the failure that makes everyone feel stupid afterwards, because the signal is always obvious in hindsight.</p>
+<p>Our worst case was a “recent views” feature. It was computed from the same event table as the label, and the backfill window included the label event itself. The model learned to predict a purchase from the fact that the purchase had happened. Offline AUC looked like a breakthrough. Online it was noise, because at serving time the feature could not contain the future.</p>
+<p>The detector is mechanical, and I now run it on every feature before it enters a model:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> check_feature(events, feature_table, label_col<span class="op">=</span><span class="st">&quot;label_ts&quot;</span>, feature_ts_col<span class="op">=</span><span class="st">&quot;feature_ts&quot;</span>):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    joined <span class="op">=</span> events.merge(feature_table, on<span class="op">=</span>[<span class="st">&quot;item_id&quot;</span>, <span class="st">&quot;user_id&quot;</span>], how<span class="op">=</span><span class="st">&quot;inner&quot;</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    future <span class="op">=</span> joined[joined[feature_ts_col] <span class="op">&gt;</span> joined[label_col]]</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span>(future):</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>            <span class="ss">f&quot;</span><span class="sc">{</span><span class="bu">len</span>(future)<span class="sc">}</span><span class="ss"> rows have features newer than the label &quot;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>            <span class="ss">f&quot;(</span><span class="sc">{</span>future[feature_ts_col]<span class="sc">.</span><span class="bu">min</span>()<span class="sc">}</span><span class="ss"> &gt; </span><span class="sc">{</span>future[label_col]<span class="sc">.</span><span class="bu">max</span>()<span class="sc">}</span><span class="ss">)&quot;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># second signal: a single feature that predicts the label almost perfectly</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    auc <span class="op">=</span> univariate_auc(joined, feature<span class="op">=</span><span class="st">&quot;value&quot;</span>, label<span class="op">=</span><span class="st">&quot;label&quot;</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> auc <span class="op">&gt;</span> <span class="fl">0.95</span>:</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f&quot;suspicious univariate AUC </span><span class="sc">{</span>auc<span class="sc">:.3f}</span><span class="ss"> — check for leakage&quot;</span>)</span></code></pre></div>
+<p>That second check is crude and it saved us twice. A feature with 0.97 univariate AUC is either a genuine breakthrough or a leak, and in my experience it is a leak about ninety-five times out of a hundred.</p>
+<h2 id="layer-4-skew-one-definition-two-materializations">Layer 4: skew — one definition, two materializations</h2>
+<p>The fourth layer is the one that comes back after you fix the first three: the same feature, computed by the batch pipeline and by the online service, disagreeing in the fourth decimal and occasionally in the first.</p>
+<p>Our marketplace had exactly this. The offline job computed an embedding from a 768-float model and reduced it to 32 features with ONNX. The serving path loaded a pinned snapshot from object storage. Two code paths, two versions of the reduction, one of them slightly stale. For weeks the difference was invisible because the ranking was robust to it. Then a model update made the scores sharper, and the parity gap became a ranking difference.</p>
+<p>The structural answer is the one I now insist on: <strong>one definition, two materializations, one parity test.</strong> Compute the feature once, persist it as a versioned snapshot with a manifest, and make serving load that snapshot rather than recompute it.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json, hashlib, os</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> datetime <span class="im">import</span> datetime, timezone</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> write_snapshot(df, base_uri, partition):</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    path <span class="op">=</span> <span class="ss">f&quot;</span><span class="sc">{</span>base_uri<span class="sc">}</span><span class="ss">/date=</span><span class="sc">{</span>partition<span class="sc">}</span><span class="ss">/part-0.parquet&quot;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    df.to_parquet(path, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    manifest <span class="op">=</span> {</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;partition&quot;</span>: partition,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;rows&quot;</span>: <span class="bu">len</span>(df),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;cols&quot;</span>: <span class="bu">sorted</span>(df.columns),</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;null_rate&quot;</span>: {c: <span class="bu">float</span>(df[c].isna().mean()) <span class="cf">for</span> c <span class="kw">in</span> df.columns},</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;schema_hash&quot;</span>: hashlib.sha256(<span class="bu">str</span>(df.dtypes.to_dict()).encode()).hexdigest()[:<span class="dv">16</span>],</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;written_at&quot;</span>: datetime.now(timezone.utc).isoformat(),</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    tmp <span class="op">=</span> <span class="ss">f&quot;</span><span class="sc">{</span>path<span class="sc">}</span><span class="ss">.manifest.tmp&quot;</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> <span class="bu">open</span>(tmp, <span class="st">&quot;w&quot;</span>) <span class="im">as</span> f:</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>        json.dump(manifest, f)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    os.replace(tmp, <span class="ss">f&quot;</span><span class="sc">{</span>path<span class="sc">}</span><span class="ss">.manifest.json&quot;</span>)          <span class="co"># atomic publish</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> manifest</span></code></pre></div>
+<p>Serving loads the pinned partition once at boot, and a rollout orchestrator advances instances only after <code>/ready</code> confirms the snapshot loaded. That design — feature production on a schedule, serving reading a pinned snapshot — removed an entire class of incidents from the platform, and it is also the reason a model rollout became a boring operation instead of a Friday event.</p>
+<p>The parity test is the part teams skip. It runs the online feature path against the offline snapshot on a sample and fails the build on drift:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_online_offline_parity(sample_ids, tol<span class="op">=</span><span class="fl">1e-5</span>):</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    offline <span class="op">=</span> load_snapshot_partition(PARTITION).loc[sample_ids]</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    online <span class="op">=</span> fetch_online_features(sample_ids)          <span class="co"># same call serving uses</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    joined <span class="op">=</span> offline.join(online, lsuffix<span class="op">=</span><span class="st">&quot;_off&quot;</span>, rsuffix<span class="op">=</span><span class="st">&quot;_on&quot;</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> col <span class="kw">in</span> NUMERIC_FEATURES:</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        diff <span class="op">=</span> (joined[<span class="ss">f&quot;</span><span class="sc">{</span>col<span class="sc">}</span><span class="ss">_off&quot;</span>] <span class="op">-</span> joined[<span class="ss">f&quot;</span><span class="sc">{</span>col<span class="sc">}</span><span class="ss">_on&quot;</span>]).<span class="bu">abs</span>().<span class="bu">max</span>()</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> diff <span class="op">&lt;=</span> tol, <span class="ss">f&quot;</span><span class="sc">{</span>col<span class="sc">}</span><span class="ss">: max |diff|=</span><span class="sc">{</span>diff<span class="sc">:.2e}</span><span class="ss"> (partition </span><span class="sc">{</span>PARTITION<span class="sc">}</span><span class="ss">)&quot;</span></span></code></pre></div>
+<h2 id="the-debugging-order-that-actually-works">The debugging order that actually works</h2>
+<p>When a recommender underperforms online, I no longer start with the model. I start with a timeline and four questions:</p>
+<ol type="1">
+<li><strong>When did the metric move?</strong> If it moved at deploy time, suspect skew. If it moved gradually, suspect freshness or drift.</li>
+<li><strong>Does the offline set reproduce the online population?</strong> Compare freshness age, exposure counts and label rates between the two, per slice.</li>
+<li><strong>Is any single feature suspiciously predictive?</strong> Run the univariate AUC check before you run anything else.</li>
+<li><strong>Do the two materializations agree?</strong> Parity test on a sample, per feature, with a tolerance.</li>
+</ol>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Most likely layer</th>
+<th>First check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Offline lift, flat online</td>
+<td>leakage or skew</td>
+<td>univariate AUC, parity test</td>
+</tr>
+<tr>
+<td>Gradual decay over weeks</td>
+<td>freshness or drift</td>
+<td>feature-age p95, label rate</td>
+</tr>
+<tr>
+<td>Popularity collapse / boring feed</td>
+<td>exposure bias</td>
+<td>impression logs, position feature</td>
+</tr>
+<tr>
+<td>Cold start never ranks</td>
+<td>sampling</td>
+<td>negative distribution by item age</td>
+</tr>
+<tr>
+<td>Spiky errors after deploy</td>
+<td>skew / schema</td>
+<td>manifest schema hash, <code>/ready</code></td>
+</tr>
+</tbody>
+</table>
+<p>That table is not exhaustive, but it has been right often enough that I print it before opening a notebook.</p>
+<h2 id="what-broke-while-fixing-it">What broke while fixing it</h2>
+<p>I would be lying if I presented this as a clean sequence. The fixes had costs.</p>
+<ul>
+<li><strong>The first snapshot rollout took ranking down for eleven minutes.</strong> Serving pods started before the snapshot job finished, because the orchestrator watched pod readiness but not manifest completeness. The manifest check is now part of <code>/ready</code>, and the rollout is gated on it.</li>
+<li><strong>Leader election bit us once.</strong> Two replicas refreshed the feature cache simultaneously after a network partition, doubling warehouse spend for an hour. The lock now has a TTL shorter than the refresh interval, and duplicate refreshes are idempotent by partition.</li>
+<li><strong>Backfills became the expensive part.</strong> Recomputing three months of features for a leakage fix cost more than a month of serving. We now budget backfills per quarter and keep a cheap “recompute one week” path for validation before committing to the full run.</li>
+<li><strong>Freshness and cost are in tension.</strong> Moving from hourly to fifteen-minute refresh tripled warehouse cost on that job. We settled at thirty minutes plus a targeted refresh for items in the candidate set, which recovered most of the lift for a fraction of the cost.</li>
+<li><strong>The parity tolerance is a decision, not a truth.</strong> <code>1e-5</code> was right for normalized embeddings; it was too strict for counts and too loose for prices. Tolerances are now per feature type, documented in the test file.</li>
+</ul>
+<h2 id="what-i-would-do-differently">What I would do differently</h2>
+<p>I would treat the feature layer as the product and the model as a consumer. Concretely:</p>
+<ul>
+<li><strong>Log exposure from day one.</strong> Impressions, position, policy version. Without it, every sampling decision is a guess.</li>
+<li><strong>Make time a first-class column.</strong> <code>feature_ts</code> and <code>feature_age_s</code> on every row, in training and in serving logs.</li>
+<li><strong>One definition, two materializations, one parity test.</strong> If a feature must be computed twice, the test is not optional.</li>
+<li><strong>Run the leakage detector before the model review.</strong> It takes an hour and it has never been wrong to run it.</li>
+<li><strong>Pick one online metric before the experiment starts.</strong> For us it was not CTR; it was conversion per session with a novelty guardrail. Choosing it after the results is how flat experiments get narrated into wins.</li>
+</ul>
+<h2 id="the-question-before-the-next-model">The question before the next model</h2>
+<p>Not “is the model better?” Offline, it usually is. The question is: <strong>which feature in this model would look different if I computed it at the moment the prediction is made?</strong></p>
+<p>If you cannot answer for every feature, the next experiment is a data project wearing a model’s clothes. That is not a bad thing to discover — it is much cheaper to discover it before the A/B test than after fourteen flat days.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Kohavi, Tang and Xu, “Trustworthy Online Controlled Experiments” (2020): why offline metrics and online experiments diverge, and the guardrail-metric discipline.</li>
+<li>Joachims, Swaminathan and Schnabel, “Unbiased Learning-to-Rank with Biased Feedback” (2017): position bias and inverse propensity weighting for exposure.</li>
+<li>Sculley et al., “Hidden Technical Debt in Machine Learning Systems” (2015): glue code, pipeline jungles and the train/serve skew class of failures.</li>
+<li>Google Cloud BigQuery and Cloud Storage documentation (2026): partitioned Parquet snapshots, manifest patterns and atomic publish via rename.</li>
+<li>Own consulting experience through D²x Ideias, 2023–2026, anonymized at client request: the fashion resale marketplace ranking and pricing platform (pinned feature snapshots, health-gated rollout, ONNX embedding reduction from 768 to 32 features) and the gaming platform serving roughly ten million requests per minute at peak. The 0.81 offline AUC versus flat online result, the eleven-minute rollout incident and the 0.75 sampling exponent are from the engagement records of those projects.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Sibling articles:</strong> <a href="/articles/infra-realtime-features-lakehouse/">Real-Time Feature Engineering in the Lakehouse: Consistency and Cost</a> · <a href="/articles/mlops-continuous-training/">Continuous Training for ML</a> · <a href="/articles/llm-eval-before-ship/">How I Evaluate an LLM System Before It Ships</a>.</li>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/kapot">kapot</a> (distributed query engine on DataFusion) and <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a> (serde-first ONNX IR for optimized serving).</li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/laravel-rust-url-shortener/"><span>Newer</span><strong>Laravel Rust: I Benchmarked the 18× Claim on a Real App</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/llm-eval-before-ship/"><span>Older</span><strong>Your LLM Demo Is Not a System. The Difference Is an Eval Set.</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/contact/">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+          <p class="article__elsewhere">Open source: <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a> · <a href="https://neurono-ml.github.io/typed-lm/" target="_blank" rel="noopener">typed-lm</a> · <a href="https://neurono-ml.github.io/sciencekit/" target="_blank" rel="noopener">sciencekit</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-15a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. No cookies or personal identifiers are stored until you
+      accept; before that, only anonymous cookieless traffic counts are sent. No ads, no
+      profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

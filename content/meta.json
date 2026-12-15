@@ -248,5 +248,15 @@
     "medium": "",
     "date": "2026-12-15",
     "pillar": "Performance Engineering"
+  },
+  {
+    "slug": "recommender-data-layer",
+    "title": "Your Recommender Is Not Broken. Your Features Are.",
+    "description": "An offline lift that vanished online, traced to four data-layer failures — freshness, exposure bias, leakage and train/serve skew. The debugging playbook, the parity tests and the snapshot design that finally made the model behave.",
+    "summary": "The model lifted AUC from 0.74 to 0.81 offline; fourteen days of A/B testing later the lift was zero. The features were lying four ways — freshness, exposure bias, leakage and train/serve skew — and the fixes live in the data layer, not in the model.",
+    "linkedin": "https://www.linkedin.com/pulse/your-recommender-broken-features-andr%C3%A9-claudino-6kccf/",
+    "medium": "https://medium.com/@andrelgcclaudino/your-recommender-is-not-broken-your-features-are-c8f5b3685f9f",
+    "date": "2026-12-15",
+    "pillar": "ML Engineering"
   }
 ]
