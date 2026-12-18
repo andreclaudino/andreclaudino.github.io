@@ -20,14 +20,14 @@ import subprocess
 import datetime
 
 ROOT = pathlib.Path(__file__).resolve().parent
-BUILD = "2026-12-15b"
+BUILD = "2026-12-18a"
 SITE = "https://andreclaudino.com"
 KB = pathlib.Path.home() / "Documentos" / "Curriculos" / "database" / "content" / "articles"
 ASSETS_OUT = ROOT / "assets" / "articles"
 
-PILLARS = ["ML Engineering", "MLOps", "Rust+ML", "GenAI/LLMs", "Infra/Data", "AIOps", "FinOps", "Performance Engineering"]
+PILLARS = ["ML Engineering", "Backend/Architecture", "MLOps", "Rust+ML", "GenAI/LLMs", "Infra/Data", "AIOps", "FinOps", "Performance Engineering"]
 ICONS = {
-    "ML Engineering": "🧪", "MLOps": "⚙️", "Rust+ML": "🦀", "GenAI/LLMs": "💬",
+    "ML Engineering": "🧪", "Backend/Architecture": "🏗️", "MLOps": "⚙️", "Rust+ML": "🦀", "GenAI/LLMs": "💬",
     "Infra/Data": "☸️", "AIOps": "🔭", "FinOps": "💸", "Performance Engineering": "⚡",
 }
 
@@ -407,7 +407,7 @@ def update_home(articles):
     latest = [a for a in articles if a.get("published", True)][:6]
     grid = '      <div class="grid grid--2" style="margin-top:26px">\n' + "\n".join(card(a) for a in latest) + '\n      </div>\n'
     s = s[:start] + "<!-- ARTICLES:START -->\n" + grid + "      <!-- ARTICLES:END -->" + s[end + len("<!-- ARTICLES:END -->"):]
-    s = s.replace('<span class="footer__build">build 2026-12-04a</span>', f'<span class="footer__build">build {BUILD}</span>')
+    s = re.sub(r'<span class="footer__build">build [0-9a-z-]+</span>', f'<span class="footer__build">build {BUILD}</span>', s)
     s = s.replace(
         '<p class="section__lead">Field notes on building and operating AI systems in production. Full versions live on LinkedIn Pulse; mirrored on Medium.</p>',
         '<p class="section__lead">Field notes on machine learning engineering, LLM systems and the infrastructure that makes them survive production. Full versions live here; mirrored on LinkedIn and Medium.</p>\n      <p><a class="btn btn--secondary btn--sm" href="/articles/">All articles →</a></p>'

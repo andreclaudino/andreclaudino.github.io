@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The 18× Was Never the Point: How to Read a Framework Benchmark</title>
+  <meta name="description" content="Laravel says Laravel Rust is 18× faster than PHP. I benchmarked the same URL shortener in Laravel Rust, Laravel 13 on PHP 8.4 and Axum + SQLx on Kubernetes with equal limits: ~38× on the redirect hot path, ~3× on the database-bound admin list, and a click-queue bottleneck the multiplier hides." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/backend-benchmark-claims/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="The 18× Was Never the Point: How to Read a Framework Benchmark" />
+  <meta property="og:description" content="Laravel says Laravel Rust is 18× faster than PHP. I benchmarked the same URL shortener in Laravel Rust, Laravel 13 on PHP 8.4 and Axum + SQLx on Kubernetes with equal limits: ~38× on the redirect hot path, ~3× on the database-bound admin list, and a click-queue bottleneck the multiplier hides." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/backend-benchmark-claims/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. gtag.js loads on every page so Google receives only
+       cookieless, aggregate pings before consent; cookies are written only after
+       the visitor accepts. Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Loads gtag.js on every page. With consent denied Google only gets
+         cookieless aggregate pings; accepting upgrades the session to cookies. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "The 18\u00d7 Was Never the Point: How to Read a Framework Benchmark",
+    "description": "When Laravel Rust launched with an 18\u00d7 throughput claim, I rebuilt the benchmark on a real URL shortener across three stacks and equal limits.",
+    "image": "https://andreclaudino.com/assets/articles/backend-benchmark-claims-cover.png",
+    "datePublished": "2026-12-18",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/backend-benchmark-claims/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/about/">About</a>
+        <a class="nav__link" href="/work/">Work</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/contact/">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>Backend/Architecture</span></nav>
+      <header class="article__head">
+        <span class="pill">Backend/Architecture</span>
+        <h1 class="article__title">The 18× Was Never the Point: How to Read a Framework Benchmark</h1>
+        <p class="article__lead">When Laravel Rust launched with an 18× throughput claim, I rebuilt the benchmark on a real URL shortener across three stacks and equal limits.</p>
+        <p class="article__meta">18 Dec 2026 · 6 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/18-never-point-how-read-framework-benchmark-andr%C3%A9-claudino-9wnyc/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/the-18-was-never-the-point-how-to-read-a-framework-benchmark-8b2aa1fc0c68" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/backend-benchmark-claims-cover.png" alt="The 18× Was Never the Point: How to Read a Framework Benchmark" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<h2 id="the-number-that-traveled-and-the-question-it-left-behind">The number that traveled, and the question it left behind</h2>
+<p>On December 1, 2026, Laravel announced <strong>Laravel Rust</strong>, a full-stack web framework built on Axum and Tokio. The headline number was <strong>1,774 requests per second against 97 for Laravel PHP</strong> — roughly <strong>18×</strong> — measured in a ramping-load test on Laravel Cloud (Laravel, 2026). Within a day that number was in threads, in hot takes, and in at least one planning meeting where someone said “so Rust is eighteen times faster.”</p>
+<p>Eighteen times faster <em>at what</em>, though? The fine print says: a read-only API, a load ramp from 1 to 2,000 requests per second over 20 minutes, the best 10-second window, no database in the read path. Against Rocket — another Rust framework — the same benchmark shows a gap of about <strong>9%</strong>. The dramatic separation appears only when a Rust framework is compared against dynamic languages near saturation.</p>
+<p>I did not trust the number, and I did not dismiss it either. I rebuilt it. This is the methodology-first version of that story: what a claim like 18× can and cannot tell you, how to design the experiment that answers your actual question, and the three findings that mattered more to me than any single multiplier.</p>
+<p>The full application, charts and raw results are public: <strong>https://github.com/andreclaudino/laravel-rust-url-shortener</strong> (my repo, 2026). The build report is a separate article: <a href="https://andreclaudino.com/articles/laravel-rust-url-shortener/">Laravel Rust: I Benchmarked the 18× Claim on a Real App</a>.</p>
+<h2 id="benchmarks-measure-the-workload-not-the-framework">Benchmarks measure the workload, not the framework</h2>
+<p>A framework benchmark is a claim about one application shape: route dispatch, serialization, little I/O. Your production service is a different shape: it validates input, writes to a database, queues work, caches, paginates, retries. When the shapes differ, the multiplier does not transfer — and the interesting engineering question is <em>which part of the gap is the runtime and which part is the work</em>.</p>
+<p>That is why I benchmarked the same URL shortener three times — <strong>Laravel Rust 0.3</strong>, <strong>Laravel 13 on PHP 8.4</strong>, and <strong>Axum 0.8 + SQLx</strong> — under conditions I controlled:</p>
+<ul>
+<li><strong>One contract.</strong> The three applications expose identical endpoints, identical JSON envelopes, identical validation errors. If the 422 shapes differ, you are benchmarking implementations, not stacks.</li>
+<li><strong>Equal resources.</strong> Every application pod runs with the same limits — 1 CPU, 512 MiB — with its own PostgreSQL 17 and Redis 7. Equal limits make the comparison about efficiency per resource, which is the thing a team actually buys.</li>
+<li><strong>Production-shaped workloads.</strong> Not a read-only loop. Three workloads: the redirect hot path (which also enqueues a click event per request), a paginated admin list with <code>ILIKE</code> search, and a four-write CRUD cycle.</li>
+<li><strong>Medians of three interleaved repetitions</strong>, 60 seconds each, with the first and last seconds of the CPU/RAM window discarded. One run is an anecdote; three interleaved runs start to be evidence.</li>
+<li><strong>A stated environment.</strong> One Kubernetes node, 12 vCPU, no ingress or TLS in the path. Anyone reading the results knows exactly what the numbers are conditioned on.</li>
+</ul>
+<h2 id="what-my-numbers-said-and-why-they-differ-from-18">What my numbers said (and why they differ from 18×)</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th>Workload</th>
+<th style="text-align: right;">Laravel Rust</th>
+<th style="text-align: right;">Laravel PHP</th>
+<th style="text-align: right;">Axum + SQLx</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Redirect hot path</td>
+<td style="text-align: right;"><strong>4,718 req/s</strong>, p50 5.2 ms</td>
+<td style="text-align: right;"><strong>124 req/s</strong>, p50 334 ms</td>
+<td style="text-align: right;"><strong>6,967 req/s</strong>, p50 2.5 ms</td>
+</tr>
+<tr>
+<td>Admin list (paginated + search)</td>
+<td style="text-align: right;"><strong>63.9 req/s</strong>, p50 495 ms</td>
+<td style="text-align: right;"><strong>22.4 req/s</strong>, p50 1,194 ms</td>
+<td style="text-align: right;"><strong>42.8 req/s</strong>, p50 600 ms</td>
+</tr>
+<tr>
+<td>Admin CRUD (4 writes/iter)</td>
+<td style="text-align: right;"><strong>425.6 req/s</strong></td>
+<td style="text-align: right;"><strong>40.0 req/s</strong></td>
+<td style="text-align: right;"><strong>420.2 req/s</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>(medians of 3 reps; equal 1-CPU/512-MiB limits; single 12-vCPU node — full methodology in the repo, my benchmark, 2026)</em></p>
+<p>Three findings, none of which fit inside an 18×:</p>
+<p><strong>1. The gap is real, but it moves.</strong> On the redirect hot path my spread was about <strong>38×</strong> with equal CPU limits — bigger than Laravel’s 18×, because my workload, tuning and hardware differ. On the database-bound admin list, the spread collapsed to roughly <strong>3×</strong>, and all three stacks sat at 0.02–0.29 CPU cores: PostgreSQL was the bottleneck, not the framework. Same frameworks, same test harness, completely different multipliers per workload. If I had quoted one number in a design review, whatever number I chose would have been wrong on the other two rows.</p>
+<p><strong>2. The “winner” is workload-dependent in the other direction too.</strong> Raw Axum beat Laravel Rust on the hot path — <strong>1.48×</strong>, at 0.37 cores against 0.51 — while the two were effectively tied on CRUD (425.6 vs 420.2 req/s). Laravel Rust’s conventions cost per-request plumbing on the hottest path, and buy back a week of hand-written pagination, validation and cache invalidation. That is a great trade for most teams and a poor one for a bare redirector at 10,000 req/s. No framework benchmark headline would have told me where the crossover sits.</p>
+<p><strong>3. The asynchronous win creates its own bottleneck.</strong> The Rust stacks redirected ~283k–418k requests in 60 seconds — and each redirect enqueues a click event. Both workers drained about <strong>200 persisted clicks per second</strong> at their 0.5-CPU limit and never cleared the backlog within 120 s, while PHP “drained instantly” only because it could not produce clicks fast enough to get behind. Fast producers and a slow consumer is a <em>sizing</em> property of the design, not a framework scorecard — and it is the kind of finding you only get by making the benchmark resemble the system.</p>
+<h2 id="a-checklist-for-reading-any-performance-claim">A checklist for reading any performance claim</h2>
+<p>Before repeating a multiplier in a planning meeting, run through these:</p>
+<ol type="1">
+<li><strong>Workload shape.</strong> Read-only or write-heavy? Serialization-dominated or I/O-dominated? A benchmark that does not say is a benchmark that measured nothing you run.</li>
+<li><strong>Best window vs steady state.</strong> “Best 10-second window” is a marketing number; medians of repeated runs are an engineering number.</li>
+<li><strong>Hardware and environment.</strong> Same instance size? Shared host? Container CPU limits? Network path in or out of the measurement?</li>
+<li><strong>Mean or tail.</strong> At capacity, p99 diverges long before the mean does. A claim without tail data hides the latency your users actually feel.</li>
+<li><strong>The comparable baseline.</strong> An 18× against PHP is real; 9% against Rocket is also real. Both numbers are the same benchmark. Pick the baseline that resembles your system, not the one that flatters the claim.</li>
+<li><strong>Cost framing.</strong> Throughput per CPU core is what your bill sees. Rust at 9,300 req/s/core versus Axum at 19,100 req/s/core (my run) is a different decision input than either raw number alone.</li>
+<li><strong>Reproducibility.</strong> Can you run it? A benchmark with a public repo and raw results is an argument; a screenshot is a vibe.</li>
+</ol>
+<h2 id="the-deliverable-is-the-methodology">The deliverable is the methodology</h2>
+<p>The multiplier I measured — 38× on the hot path, 3× on the database-bound list — matters less than the fact that I can now answer the next question in an afternoon: re-run the same harness against a different workload, a different limit, or a different candidate stack. That asset — the contract, the workloads, the k6 jobs, the drain-time collection, the raw JSON — is what survives the framework news cycle.</p>
+<p>Vendor benchmarks are not dishonest; they are <em>scoped</em>. The scope is usually the demo workload of the announcement. The failure mode is not believing a scoped number — it is repeating it without its scope. The fix is not cynicism; it is a harness you own.</p>
+<p><strong>What was the last benchmark claim you repeated without checking its workload?</strong> If this was useful, react, share it with the person who sent you the 18× screenshot, and star the repo if you want to re-run it against your own workload.</p>
+<h2 id="sources">Sources</h2>
+<ol type="1">
+<li>Taylor Otwell, “Introducing Laravel Rust”, Laravel Blog, 01/12/2026 — https://laravel.com/blog/introducing-laravel-for-rust</li>
+<li>Laravel, “Laravel Rust: 18× the throughput of Laravel PHP” (edited 03/12/2026) — https://laravel.com/blog/laravel-rust-benchmark</li>
+<li>My benchmark repo, results and charts (2026) — https://github.com/andreclaudino/laravel-rust-url-shortener</li>
+<li>My companion build report, “Laravel Rust: I Benchmarked the 18× Claim on a Real App” (15/12/2026) — https://andreclaudino.com/articles/laravel-rust-url-shortener/</li>
+<li>Grafana k6, load testing tool used for the harness — https://k6.io/</li>
+</ol>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="https://andreclaudino.com/articles/laravel-rust-url-shortener/">Laravel Rust: I Benchmarked the 18× Claim on a Real App</a></li>
+<li><a href="https://andreclaudino.com/articles/recommender-data-layer/">Your Recommender Is Not Broken. Your Features Are.</a></li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item prevnext__item--right" href="/articles/laravel-rust-url-shortener/"><span>Older</span><strong>Laravel Rust: I Benchmarked the 18× Claim on a Real App</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/contact/">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+          <p class="article__elsewhere">Open source: <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a> · <a href="https://neurono-ml.github.io/typed-lm/" target="_blank" rel="noopener">typed-lm</a> · <a href="https://neurono-ml.github.io/sciencekit/" target="_blank" rel="noopener">sciencekit</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-18a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. No cookies or personal identifiers are stored until you
+      accept; before that, only anonymous cookieless traffic counts are sent. No ads, no
+      profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

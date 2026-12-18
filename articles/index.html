@@ -115,11 +115,20 @@
       <p class="section__lead">Field notes on machine learning engineering, LLM systems, data and the infrastructure that makes them survive production. Every piece is published here and mirrored on LinkedIn and Medium.</p>
       <div class="filterbar">
         <button class="chip chip--filter is-active" type="button" data-filter="all">All</button>
-        <button class="chip chip--filter" type="button" data-filter="ML Engineering">ML Engineering</button><button class="chip chip--filter" type="button" data-filter="MLOps">MLOps</button><button class="chip chip--filter" type="button" data-filter="Rust+ML">Rust+ML</button><button class="chip chip--filter" type="button" data-filter="GenAI/LLMs">GenAI/LLMs</button><button class="chip chip--filter" type="button" data-filter="Infra/Data">Infra/Data</button><button class="chip chip--filter" type="button" data-filter="AIOps">AIOps</button><button class="chip chip--filter" type="button" data-filter="FinOps">FinOps</button><button class="chip chip--filter" type="button" data-filter="Performance Engineering">Performance Engineering</button>
+        <button class="chip chip--filter" type="button" data-filter="ML Engineering">ML Engineering</button><button class="chip chip--filter" type="button" data-filter="Backend/Architecture">Backend/Architecture</button><button class="chip chip--filter" type="button" data-filter="MLOps">MLOps</button><button class="chip chip--filter" type="button" data-filter="Rust+ML">Rust+ML</button><button class="chip chip--filter" type="button" data-filter="GenAI/LLMs">GenAI/LLMs</button><button class="chip chip--filter" type="button" data-filter="Infra/Data">Infra/Data</button><button class="chip chip--filter" type="button" data-filter="AIOps">AIOps</button><button class="chip chip--filter" type="button" data-filter="FinOps">FinOps</button><button class="chip chip--filter" type="button" data-filter="Performance Engineering">Performance Engineering</button>
       </div>
     </section>
     <section class="section">
       <div class="grid grid--2" id="post-grid">
+        <article class="card card--post" data-pillar="Backend/Architecture">
+          <img class="card__cover" src="/assets/articles/thumbs/backend-benchmark-claims-cover.png" alt="" loading="lazy" width="720" height="376" />
+          <div class="card__body">
+            <span class="pill pill--sm">Backend/Architecture</span>
+            <h3 class="card__title"><a class="card__link" href="/articles/backend-benchmark-claims/">The 18× Was Never the Point: How to Read a Framework Benchmark</a></h3>
+            <p>Laravel says Laravel Rust is 18× faster than PHP. I benchmarked the same URL shortener in Laravel Rust, Laravel 13 on PHP 8.4 and Axum + SQLx on Kubernetes with equal limits: ~38× on the redirect hot path, ~3× on the database-bound admin list, and a click-queue bottleneck the multiplier hides.</p>
+            <p class="card__foot"><a href="/articles/backend-benchmark-claims/">Read the article →</a> · Dec 2026</p>
+          </div>
+        </article>
         <article class="card card--post" data-pillar="Performance Engineering">
           <img class="card__cover" src="/assets/articles/thumbs/laravel-rust-url-shortener-cover.png" alt="" loading="lazy" width="720" height="376" />
           <div class="card__body">
@@ -379,7 +388,7 @@
   </main>
   <footer class="footer">
     <div class="container footer__inner">
-      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-15b</span></span>
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-18a</span></span>
       <span class="footer__links">
         <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>

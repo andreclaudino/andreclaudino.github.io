@@ -258,5 +258,15 @@
     "medium": "https://medium.com/@andrelgcclaudino/your-recommender-is-not-broken-your-features-are-c8f5b3685f9f",
     "date": "2026-12-15",
     "pillar": "ML Engineering"
+  },
+  {
+    "slug": "backend-benchmark-claims",
+    "title": "The 18× Was Never the Point: How to Read a Framework Benchmark",
+    "description": "When Laravel Rust launched with an 18× throughput claim, I rebuilt the benchmark on a real URL shortener across three stacks and equal limits.",
+    "summary": "Laravel says Laravel Rust is 18× faster than PHP. I benchmarked the same URL shortener in Laravel Rust, Laravel 13 on PHP 8.4 and Axum + SQLx on Kubernetes with equal limits: ~38× on the redirect hot path, ~3× on the database-bound admin list, and a click-queue bottleneck the multiplier hides.",
+    "linkedin": "https://www.linkedin.com/pulse/18-never-point-how-read-framework-benchmark-andr%C3%A9-claudino-9wnyc/",
+    "medium": "https://medium.com/@andrelgcclaudino/the-18-was-never-the-point-how-to-read-a-framework-benchmark-8b2aa1fc0c68",
+    "date": "2026-12-18",
+    "pillar": "Backend/Architecture"
   }
 ]
