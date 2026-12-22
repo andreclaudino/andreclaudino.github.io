@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bigger Context Windows Don&#x27;t Fix Context Pollution</title>
+  <meta name="description" content="Datadog&#x27;s telemetry shows tokens per request doubled for the median team and quadrupled at the p90. Chroma found 18 models degrade as context grows, and Redis found 21% of teams admit critical decisions run on stale data. The fix is a context envelope, not a bigger window." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/context-engineering/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Bigger Context Windows Don&#x27;t Fix Context Pollution" />
+  <meta property="og:description" content="Datadog&#x27;s telemetry shows tokens per request doubled for the median team and quadrupled at the p90. Chroma found 18 models degrade as context grows, and Redis found 21% of teams admit critical decisions run on stale data. The fix is a context envelope, not a bigger window." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/context-engineering/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. gtag.js loads on every page so Google receives only
+       cookieless, aggregate pings before consent; cookies are written only after
+       the visitor accepts. Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Loads gtag.js on every page. With consent denied Google only gets
+         cookieless aggregate pings; accepting upgrades the session to cookies. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Bigger Context Windows Don't Fix Context Pollution",
+    "description": "Context windows grew from 128K to 2M tokens while agents got less reliable. The window is not a bucket: context engineering decides what enters it, when, and with which permission \u2014 and stale or noisy context is a correctness bug, not a token bill.",
+    "image": "https://andreclaudino.com/assets/articles/context-engineering-cover.png",
+    "datePublished": "2026-12-22",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/context-engineering/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/about/">About</a>
+        <a class="nav__link" href="/work/">Work</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/contact/">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>ML Engineering</span></nav>
+      <header class="article__head">
+        <span class="pill">ML Engineering</span>
+        <h1 class="article__title">Bigger Context Windows Don&#x27;t Fix Context Pollution</h1>
+        <p class="article__lead">Context windows grew from 128K to 2M tokens while agents got less reliable. The window is not a bucket: context engineering decides what enters it, when, and with which permission — and stale or noisy context is a correctness bug, not a token bill.</p>
+        <p class="article__meta">22 Dec 2026 · 11 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/bigger-context-windows-dont-fix-pollution-andr%C3%A9-claudino-q6zjf/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/bigger-context-windows-dont-fix-context-pollution-1d19c8f0959c" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/context-engineering-cover.png" alt="Bigger Context Windows Don&#x27;t Fix Context Pollution" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<h2 id="the-demo-read-everything.-production-could-not-afford-it">The demo read everything. Production could not afford it</h2>
+<p>The most expensive sentence in AI engineering right now is “just put it all in the context.” It sounds like a simplification. It is a decision to stop designing.</p>
+<p>I learned the difference on a GenAI analytics platform I worked on through D²x Ideias. The first version of the agent was impressive because it could read anything: the warehouse schema, the dashboards, the definitions, the last ten conversations. The version that survived production was impressive for the opposite reason. We scoped what entered the window, kept the context small on purpose, and let a typed router send easy questions to small domain models. Analytics and LLM cost dropped by roughly <strong>77 percent</strong>, and executive reporting that had taken around <strong>three weeks</strong> became immediate access (my project records, D²x Ideias, 2025–2026).</p>
+<p>None of that came from a bigger context window. It came from treating context as an engineering surface with a budget, a source, a timestamp and a permission.</p>
+<p>This is the uncomfortable part of the current industry data: context windows grew by an order of magnitude, and context failures grew with them. A larger window does not make a model better at ignoring noise, stale records or a poisoned document. It gives the noise somewhere to sit.</p>
+<figure>
+<img src="/assets/articles/context-engineering-diagram.png" alt="How context pollution breaks an agent: a bigger window does not filter what enters it" />
+<figcaption aria-hidden="true">How context pollution breaks an agent: a bigger window does not filter what enters it</figcaption>
+</figure>
+<h2 id="the-window-grew.-the-failures-did-not-shrink">The window grew. The failures did not shrink</h2>
+<p>The numbers from production telemetry are hard to argue with. Datadog’s <em>State of AI Engineering 2026</em> analysed traces from more than a thousand customers and found that leading models moved from <strong>128,000 to as high as 2 million tokens</strong> of context in some pricing tiers. Teams responded the way teams do: they sent more. Average tokens per request <strong>more than doubled</strong> for the median customer year over year and <strong>quadrupled</strong> for 90th-percentile power users (Datadog, April 2026).</p>
+<p>Redis surveyed IT and AI infrastructure leaders for its <em>State of Context Engineering 2026</em> and found the same tension from the other side. <strong>79 percent</strong> say context is very important to their data and AI goals, and <strong>78 percent</strong> say proving context is fresh before inference is very important. Yet <strong>21 percent admit their systems frequently or usually run critical decisions on stale or batch-synchronised data</strong>, and <strong>69 percent of the most mature organisations</strong> still feed critical decisions with stale data (Redis, vendor survey, 2026). The survey is self-reported and sponsored by a vendor that sells real-time data infrastructure — read it as a map of where teams admit pain, not as an independent benchmark.</p>
+<p>InfoQ’s <em>AI, ML and Data Engineering Trends Report 2026</em> put the problem bluntly in its editorial discussion: context pollution is “the biggest problem, the problem worth emphasizing now,” because bigger windows do not help a system that cannot tell “what’s useful, what’s current, what is authoritative information from irrelevant, stale, adversarial material.” More context, in their words, can make an agent slower, more expensive and less reliable (InfoQ, October 2026).</p>
+<p>That is the thesis I want to defend here: <strong>the context window is not a bucket. It is a working memory with an attention budget, and context engineering is the decision of what enters it, when, and with which permission.</strong></p>
+<h2 id="context-rot-is-measured-not-metaphorical">Context rot is measured, not metaphorical</h2>
+<p>It is tempting to treat context pollution as a prompt-quality nuisance. The evidence says otherwise.</p>
+<p>Chroma’s <em>Context Rot</em> report evaluated <strong>18 LLMs</strong>, including GPT-4.1, Claude 4, Gemini 2.5 and Qwen3, and held task complexity constant while varying only input length. Across every experiment, performance <strong>degraded as input got longer</strong>, even on tasks as simple as copying a list of repeated words (Chroma, July 2025). Three findings deserve to be framed on a wall:</p>
+<ul>
+<li><strong>Similarity matters.</strong> When the question only loosely matched the evidence, accuracy fell faster as the input grew.</li>
+<li><strong>Distractors compound.</strong> A single topically related but wrong passage lowered accuracy against the baseline; four lowered it further. Models fail differently — some abstain, some answer confidently and wrongly.</li>
+<li><strong>Focused beats full.</strong> On 306 LongMemEval questions, a focused prompt of roughly <strong>300 tokens</strong> beat a full history of roughly <strong>113,000 tokens</strong> for every model tested, even with thinking modes enabled.</li>
+</ul>
+<p>Anthropic’s engineering note gives the mechanism a name: models have an <strong>attention budget</strong>. Every token added spends some of it. Transformers let every token attend to every other token, which is n² pairwise relationships for n tokens, and models see fewer very long sequences in training than short ones. The practical instruction that follows is one sentence: find the <strong>smallest possible set of high-signal tokens</strong> that maximises the likelihood of the desired outcome (Anthropic, September 2025).</p>
+<p>The cost side rhymes with the accuracy side. In Datadog’s traces, <strong>69 percent of all input tokens</strong> were system prompts — instructions, policies and tool guidance — and even among models that support prompt caching, only <strong>28 percent of LLM call spans</strong> showed any cached input tokens (Datadog, 2026). Datadog’s own conclusion is the sentence this whole article exists to explain: <strong>context quality, not volume, is the new limiting factor for LLM agents.</strong></p>
+<h2 id="stale-context-is-a-correctness-bug-not-a-token-bill">Stale context is a correctness bug, not a token bill</h2>
+<p>There are two kinds of context failure and teams usually optimise the wrong one.</p>
+<p>The first is <strong>pollution</strong>: irrelevant, contradictory or adversarial material inside the window. It costs tokens and attention, and it shows up as a slow degradation that is easy to blame on the model.</p>
+<p>The second is <strong>staleness</strong>: context that was true when it was retrieved or cached and is no longer true when the agent acts. This is not a quality gradient. It is a correctness bug. An agent acting on stale data will act confidently and wrongly, and Redis reports that <strong>69 percent of enterprises</strong> now consider an agent that cannot navigate across systems more dangerous than one that hallucinates (Redis, 2026).</p>
+<p>The latency picture splits cleanly along maturity lines in the same survey: <strong>92 percent of ad hoc organisations</strong> report latency risk in multi-agent workflows, against <strong>12 percent of compounding organisations</strong> (Redis, 2026). And governance is not a policy binder bolted on at the end — <strong>60 percent</strong> of respondents admit they are ineffective at governing who and what can reach context, while only <strong>58 percent</strong> are confident their context is well governed. <strong>81 percent</strong> of organisations still sit at the two earliest maturity stages.</p>
+<p>In practice, stale context is a data-engineering problem wearing an AI costume. At the analytics platform, the rag-in-production work that mattered was not a cleverer prompt. It was retrieval that returned fewer, better passages; an eval set that gated deploys; source timestamps and permissions attached to every chunk; and a design that kept enough context out of the prompt that cheaper models could still do the job. If the retrieved text was wrong or out of date, no model upgrade was going to save the answer.</p>
+<h2 id="the-four-questions-before-a-token-enters">The four questions before a token enters</h2>
+<p>InfoQ’s panel reduced context engineering to four questions, and they are the best review checklist I have found:</p>
+<ol type="1">
+<li><strong>What enters the context?</strong></li>
+<li><strong>From which source?</strong></li>
+<li><strong>With which permission?</strong></li>
+<li><strong>For which step of the workflow?</strong></li>
+</ol>
+<p>Answer those for every block of context and the architecture starts to look like a data pipeline rather than a prompt. In my systems I now make each block carry its own envelope: where it came from, when the fact was true, how long that class of fact may be trusted, which workflow step and subject may load it, and what it costs in tokens.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode rust"><code class="sourceCode rust"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">pub</span> <span class="kw">enum</span> Source <span class="op">{</span> SystemPolicy<span class="op">,</span> KnowledgeBase<span class="op">,</span> LiveRecord<span class="op">,</span> SessionHistory<span class="op">,</span> ToolOutput <span class="op">}</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">pub</span> <span class="kw">struct</span> ContextBlock <span class="op">{</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">pub</span> source<span class="op">:</span> Source<span class="op">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">pub</span> as_of<span class="op">:</span> DateTime<span class="op">&lt;</span>Utc<span class="op">&gt;,</span>   <span class="co">// when the fact was true at the source</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">pub</span> ttl<span class="op">:</span> Duration<span class="op">,</span>          <span class="co">// how long this class may be trusted</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">pub</span> step<span class="op">:</span> <span class="bu">Step</span><span class="op">,</span>             <span class="co">// workflow step allowed to load it</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">pub</span> subject<span class="op">:</span> Subject<span class="op">,</span>       <span class="co">// whose data this is</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">pub</span> token_cost<span class="op">:</span> <span class="dt">usize</span><span class="op">,</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="kw">pub</span> <span class="kw">fn</span> admits(block<span class="op">:</span> <span class="op">&amp;</span>ContextBlock<span class="op">,</span> step<span class="op">:</span> <span class="bu">Step</span><span class="op">,</span> subject<span class="op">:</span> <span class="op">&amp;</span>Subject<span class="op">,</span> now<span class="op">:</span> DateTime<span class="op">&lt;</span>Utc<span class="op">&gt;</span>) <span class="op">-&gt;</span> <span class="dt">bool</span> <span class="op">{</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    block<span class="op">.</span>step <span class="op">==</span> step</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="op">&amp;&amp;</span> block<span class="op">.</span>subject<span class="op">.</span>allows(subject)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        <span class="op">&amp;&amp;</span> now<span class="op">.</span>signed_duration_since(block<span class="op">.</span>as_of) <span class="op">&lt;=</span> block<span class="op">.</span>ttl</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The admission check is deliberately boring. Anything stale, out of step or unauthorised never reaches the ranking step, and the ranked candidates are cut to a token budget instead of being appended until the window is full. The same envelope is what makes the decision table below work per class of context.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Context class</th>
+<th>Example</th>
+<th>Freshness window</th>
+<th>Permission</th>
+<th>Budget rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System policy</td>
+<td>tool schemas, guardrails</td>
+<td>versioned per deploy</td>
+<td>organisation-wide</td>
+<td>stable prefix, cacheable</td>
+</tr>
+<tr>
+<td>Retrieved documents</td>
+<td>knowledge base, tickets</td>
+<td>source-defined TTL</td>
+<td>requester-scoped</td>
+<td>rerank, keep 3 not 10</td>
+</tr>
+<tr>
+<td>Live state</td>
+<td>balance, order status, inventory</td>
+<td>seconds</td>
+<td>record-scoped</td>
+<td>fetch just-in-time, never across turns</td>
+</tr>
+<tr>
+<td>Session history</td>
+<td>conversation turns</td>
+<td>session lifetime</td>
+<td>same user</td>
+<td>compact after N turns</td>
+</tr>
+<tr>
+<td>Tool output</td>
+<td>search results, code execution</td>
+<td>the step that consumed it</td>
+<td>step-scoped</td>
+<td>clear once used</td>
+</tr>
+</tbody>
+</table>
+<p>This table is not exhaustive, but it is the part that makes “just put it all in the context” impossible by construction. Each class has a different owner, a different freshness clock and a different failure mode. A system prompt that changes every request is a cache miss; a balance that is cached across turns is a future incident; a document with no source timestamp is an untrusted claim.</p>
+<h2 id="what-changed-in-my-systems">What changed in my systems</h2>
+<p>Three changes did most of the work, and none of them required a larger model.</p>
+<p><strong>First, shrink the context until a small model can do the job.</strong> On the analytics platform, retrieval was scoped, grounded and traceable, and the prompt was kept small enough that routing and small domain models could serve most questions. That is where the <strong>~77 percent</strong> cost reduction came from. The same principle is why <a href="https://github.com/neurono-ml/typed-lm">typed-lm</a> routes requests with a single forward pass instead of a frontier call: a router and a small model only stay cheap if the context they receive is small.</p>
+<p><strong>Second, treat prompt layout as a performance decision.</strong> Datadog found <strong>69 percent of input tokens</strong> in system prompts and only <strong>28 percent of call spans</strong> with cached reads. The common culprit is layout: dynamic content injected too early, or stable blocks reordered between requests, breaks prefix reuse. In typed-lm I kept an LRU session prefix cache for exactly this reason. Put the stable scaffolding first, keep it byte-stable, and let the volatile facts arrive just in time. Prompt caching is not a billing trick; it is what makes a long, carefully engineered prefix affordable.</p>
+<p><strong>Third, isolate context by dividing the work.</strong> When I build coding agents such as <a href="https://github.com/andreclaudino/rust-dev-agents">rust-dev-agents</a>, long tasks run in sub-agents with their own context and return a compact result instead of pouring their whole transcript into the parent window. Anthropic describes the same levers for long-horizon tasks: compaction, structured note-taking and sub-agent architectures. It is memory management for an AI system, and the goal is the same as in any allocator: keep live, high-signal state close and reclaim what is no longer needed.</p>
+<p>One more rule survived every review: <strong>treat retrieved context as untrusted input.</strong> A document can contain instructions, contradictions or an old policy. Provenance, permission and a freshness check are what let you argue about an answer after the fact instead of guessing why the agent did something strange.</p>
+<h2 id="what-breaks-while-you-fix-it">What breaks while you fix it</h2>
+<p>I would not present any of this as free.</p>
+<ul>
+<li><strong>Filtering trades recall for precision.</strong> A strict admission policy will sometimes drop the one document that mattered. Evals need a “missing context” bucket, not only a “wrong answer” bucket.</li>
+<li><strong>Freshness costs money.</strong> Moving a feature from an hourly batch to event-driven sync reduces staleness and raises infrastructure and coordination cost. Choose the freshness window per class of fact, not globally.</li>
+<li><strong>Compaction loses detail.</strong> Summaries are lossy by design. Keep the raw trace addressable for debugging even when it leaves the window.</li>
+<li><strong>Permissions add latency.</strong> Checking who may see each block is part of the request path; cache the decision, never the entitlement.</li>
+<li><strong>Caching and freshness pull in opposite directions.</strong> A stable prefix is cheap and can go stale; a volatile block is fresh and can poison the cache. The split between stable scaffolding and just-in-time facts is the design decision.</li>
+<li><strong>A context product needs an owner.</strong> Redis found governance tooling named as the single biggest barrier by <strong>37 percent</strong> of respondents, and <strong>56 percent</strong> of the least mature organisations said reaching production took longer than expected. A context layer with no owner becomes everyone’s prompt problem.</li>
+</ul>
+<h2 id="a-six-question-review-for-your-next-agent">A six-question review for your next agent</h2>
+<p>Before any agent gets a production slot, I ask:</p>
+<ol type="1">
+<li>What is the smallest set of high-signal tokens that can answer this step?</li>
+<li>Which source does each block come from, and is that source authoritative?</li>
+<li>How old is each fact at the moment the model acts, and what is its freshness window?</li>
+<li>Who is allowed to see this block, and is that enforced at retrieval time?</li>
+<li>Which blocks are stable enough to cache, and is the prompt laid out so the cache hits?</li>
+<li>What happens when a block is missing or stale — does the agent degrade, refuse or guess?</li>
+</ol>
+<p>If a team cannot answer those six questions, the next model upgrade will not help. They do not have a context window problem. They have a context engineering problem.</p>
+<p><strong>What is still entering your agent’s context by default rather than by decision?</strong> React if this matches something you have debugged, tell me in the comments which context class bit you first, and save this checklist for the next agent design review.</p>
+<h2 id="sources">Sources</h2>
+<ol type="1">
+<li>Datadog, “State of AI Engineering 2026” (telemetry from more than 1,000 customers), 21/04/2026 — https://www.datadoghq.com/state-of-ai-engineering/</li>
+<li>Redis, “The State of Context Engineering 2026” (vendor survey of IT and AI infrastructure leaders), report 2026 — https://redis.io/resources/state-of-context-engineering-2026/</li>
+<li>InfoQ, “AI, ML and Data Engineering Trends Report 2026”, 30/10/2026 — https://www.infoq.com/articles/ai-ml-data-engineering-trends-2026 · podcast https://www.infoq.com/podcasts/ai-ml-data-engineering-trends-2026</li>
+<li>Kelly Hong, Anton Troynikov, Jeff Huber (Chroma), “Context Rot: How Increasing Input Tokens Impacts LLM Performance”, 14/07/2025 — https://www.trychroma.com/research/context-rot</li>
+<li>Anthropic, “Effective context engineering for AI agents”, 29/09/2025 — https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents</li>
+<li>Own production experience through D²x Ideias, 2025–2026, client anonymised: the GenAI analytics platform (retrieval scoped to keep context small, ~77 percent analytics/LLM cost reduction, executive reporting from ~3 weeks to immediate access) and the open-source typed-lm and rust-dev-agents projects.</li>
+</ol>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Sibling articles:</strong> <a href="/articles/genai-rag-in-production/">RAG in Production: The Retrieval Data Problem</a> · <a href="/articles/llm-eval-before-ship/">How I Evaluate an LLM System Before It Ships</a> · <a href="/articles/rust-typed-llm-routing/">Typed LLM Routing in Rust</a>.</li>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/typed-lm">typed-lm</a> · <a href="https://github.com/andreclaudino/rust-dev-agents">rust-dev-agents</a> · <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a>.</li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item prevnext__item--right" href="/articles/backend-hot-path-modernization/"><span>Older</span><strong>Modernize the Hot Path, Not the Monolith</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/contact/">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+          <p class="article__elsewhere">Open source: <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a> · <a href="https://neurono-ml.github.io/typed-lm/" target="_blank" rel="noopener">typed-lm</a> · <a href="https://neurono-ml.github.io/sciencekit/" target="_blank" rel="noopener">sciencekit</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-22a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. No cookies or personal identifiers are stored until you
+      accept; before that, only anonymous cookieless traffic counts are sent. No ads, no
+      profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

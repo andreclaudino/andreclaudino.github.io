@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modernize the Hot Path, Not the Monolith</title>
+  <meta name="description" content="A big-bang rewrite averages $2.65M, 24.5 months and a 66.7% overrun rate in one consultancy&#x27;s own 47 engagements. Two serving ports — a gRPC pricing service and an NLP inference core that went from ~10 minutes to ~10 ms — show the alternative: keep the monolith, freeze the contract, port the hot path." />
+  <link rel="canonical" href="https://andreclaudino.com/articles/backend-hot-path-modernization/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Modernize the Hot Path, Not the Monolith" />
+  <meta property="og:description" content="A big-bang rewrite averages $2.65M, 24.5 months and a 66.7% overrun rate in one consultancy&#x27;s own 47 engagements. Two serving ports — a gRPC pricing service and an NLP inference core that went from ~10 minutes to ~10 ms — show the alternative: keep the monolith, freeze the contract, port the hot path." />
+  <meta property="og:url" content="https://andreclaudino.com/articles/backend-hot-path-modernization/" />
+  <meta property="og:image" content="https://andreclaudino.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    (function () { try { var t = localStorage.getItem("ac-theme"); if (t !== "light" && t !== "dark") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <!-- =================== Analytics (Google Analytics 4) ===================
+       Consent Mode v2: everything is denied until the visitor opts in through
+       the cookie banner. gtag.js loads on every page so Google receives only
+       cookieless, aggregate pings before consent; cookies are written only after
+       the visitor accepts. Replace GA4_ID in one place to point at another property. -->
+  <script>
+    (function () {
+      window.GA4_ID = "G-N0STBT71P9";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      var stored = null;
+      try { stored = localStorage.getItem("ac-consent"); } catch (e) {}
+      var granted = stored === "granted";
+
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+
+      if (granted) {
+        gtag("consent", "update", {
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+          analytics_storage: "granted"
+        });
+      }
+
+      gtag("js", new Date());
+      gtag("config", window.GA4_ID, { anonymize_ip: true, send_page_view: true });
+
+      /* Loads gtag.js on every page. With consent denied Google only gets
+         cookieless aggregate pings; accepting upgrades the session to cookies. */
+      window.loadAnalytics = function () {
+        if (window.__gaLoaded || !window.GA4_ID || window.GA4_ID.indexOf("X") !== -1) return;
+        window.__gaLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(window.GA4_ID);
+        document.head.appendChild(s);
+      };
+      window.loadAnalytics();
+    })();
+  </script>
+  <noscript>
+    <img src="https://www.googletagmanager.com/ns.html?id=G-N0STBT71P9" height="1" width="1" style="display:none" alt="" />
+  </noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Modernize the Hot Path, Not the Monolith",
+    "description": "Most legacy modernizations should be a hexagonal port of the hot path behind a stable contract, not a rewrite. Two anonymized serving ports, a contract-first playbook and the trade-offs nobody puts in the deck.",
+    "image": "https://andreclaudino.com/assets/articles/backend-hot-path-modernization-cover.png",
+    "datePublished": "2026-12-22",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "André Claudino", "url": "https://andreclaudino.com/"},
+    "mainEntityOfPage": "https://andreclaudino.com/articles/backend-hot-path-modernization/"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="/" aria-label="André Claudino, home">
+        <span class="brand__mark">AC</span>
+        <span class="brand__name">André Claudino</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a class="nav__link" href="/articles/">Articles</a>
+        <a class="nav__link" href="/about/">About</a>
+        <a class="nav__link" href="/work/">Work</a>
+        <a class="nav__link" href="/resume/">Resume</a>
+        <a class="nav__link" href="/contact/">Contact</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/articles/">Articles</a> <span>/</span> <span>Backend/Architecture</span></nav>
+      <header class="article__head">
+        <span class="pill">Backend/Architecture</span>
+        <h1 class="article__title">Modernize the Hot Path, Not the Monolith</h1>
+        <p class="article__lead">Most legacy modernizations should be a hexagonal port of the hot path behind a stable contract, not a rewrite. Two anonymized serving ports, a contract-first playbook and the trade-offs nobody puts in the deck.</p>
+        <p class="article__meta">22 Dec 2026 · 11 min read · André Claudino</p>
+        <div class="btn-row"><a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/pulse/modernize-hot-path-monolith-andr%C3%A9-claudino-6q5of/" target="_blank" rel="noopener">Read on LinkedIn</a> <a class="btn btn--ghost btn--sm" href="https://medium.com/@andrelgcclaudino/modernize-the-hot-path-not-the-monolith-333ff60aeeef" target="_blank" rel="noopener">Read on Medium</a></div>
+      </header>
+      <figure class="article__cover"><img src="/assets/articles/backend-hot-path-modernization-cover.png" alt="Modernize the Hot Path, Not the Monolith" loading="lazy" width="1200" height="627" /></figure>
+      <div class="prose">
+<h2 id="the-wrong-unit-of-modernization">The wrong unit of modernization</h2>
+<p>The most expensive architecture decision I see teams make is not “which framework” or “which cloud.” It is choosing the wrong <strong>unit</strong> of modernization.</p>
+<p>The slide usually says some version of “rewrite the monolith in Rust” or “break it into microservices.” Six months later the team has written a beautiful new platform, the old system is still serving every request, and the migration has consumed the roadmap. I have seen the alternative work twice, on two very different systems: keep the monolith alive, and port only the <strong>hot path</strong> — the handful of synchronous operations that dominate latency, cost and failure blast radius — behind a stable contract, a hexagonal core and a health-gated rollout.</p>
+<p>At a luxury consignment marketplace, the hot path was one gRPC pricing call backed by a Triton model and a warehouse query. We ported that call to a Rust workspace, hexagonal and cache-only, while keeping the <strong>proto v2 contract</strong> untouched for every client. At a recruitment-tech platform, the hot path was a legacy multi-threaded NLP inference engine inside an event pipeline. We rewrote the serving core in Rust and ONNX on CPU: inference latency went from roughly <strong>10 minutes to about 10 milliseconds</strong>, with roughly <strong>87 percent lower operating cost</strong> (first-person engagement record, client anonymized). In neither case did the rest of the monolith need to be rewritten to get the win.</p>
+<figure>
+<img src="/assets/articles/backend-hot-path-modernization-diagram.png" alt="Modernize the hot path, not the monolith: scope the operation, freeze the contract, port behind ports and adapters, gate the rollout" />
+<figcaption aria-hidden="true">Modernize the hot path, not the monolith: scope the operation, freeze the contract, port behind ports and adapters, gate the rollout</figcaption>
+</figure>
+<h2 id="why-the-full-rewrite-loses">Why the full rewrite loses</h2>
+<p>The public evidence against big-bang rewrites is consistent, even accounting for who is publishing it. A 2026 legacy modernization study from the consultancy Code Ninety tracked 47 completed engagements between 2022 and 2025. The average complete big-bang rewrite came in at <strong>$2.65 million and 24.5 months</strong>, with a <strong>66.7 percent schedule overrun rate</strong> — two in three ran late. An incremental strangler-fig migration averaged <strong>$780,000, 13.2 months and a 15.8 percent overrun rate</strong>. That is roughly <strong>3.4 times the cost</strong> and more than <strong>4 times the overrun rate</strong> (Code Ninety, January 2026). The sample is the firm’s own project history, not an industry-wide survey, so treat the ratios as directional. The direction is still useful.</p>
+<p>The pattern matters more than the exact multiplier. A rewrite concentrates all the risk at a single cutover: the new system is worth nothing until it is complete, feature work freezes or duplicates in the meantime, and the business has to wait months to see value. An incremental migration spreads the risk across small releases and can pause with a working, partly modernized system.</p>
+<p>But “strangler fig” is not a magic word either. Scott Logic’s 2025 write-up on legacy modernization makes the uncomfortable point: the pattern assumes clean architectural boundaries, and monoliths that would benefit most from gradual replacement often lack exactly those interfaces (Scott Logic, July 2025). That is why the hot path, not the whole monolith, is the right first target. You do not need to decompose the entire system to find the one operation that hurts. You need traces, a contract and a seam around that operation. Microsoft’s Azure architecture guidance describes the same mechanics: route a slice to the new implementation, verify it, move more traffic, and retire the legacy path when nothing calls it (Microsoft Learn).</p>
+<h2 id="how-to-find-the-hot-path">How to find the hot path</h2>
+<p>A hot path is an <strong>operation</strong>, not a service and not a module. It is the synchronous call that sits on the request’s critical path and dominates one or more of: latency, unit cost, CPU footprint, failure blast radius, or change frequency. I scope it with a short table:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Signal</th>
+<th>What to look for</th>
+<th>Typical evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Latency</td>
+<td>one call accounts for most of p50 and p99</td>
+<td>distributed traces, span waterfall</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>high volume × high CPU or memory per call</td>
+<td>container CPU profile, cost per 1k requests</td>
+</tr>
+<tr>
+<td>Failure</td>
+<td>a timeout here degrades the user-visible path</td>
+<td>incident reviews, dependency graph</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>a warehouse or slow store queried in the request path</td>
+<td>query logs inside request traces</td>
+</tr>
+<tr>
+<td>Coupling</td>
+<td>small logic change forces a monolith deploy</td>
+<td>release history, change failure rate</td>
+</tr>
+</tbody>
+</table>
+<p>In the pricing service, the hot path was <code>GetPriceEstimation</code>: one gRPC call that had to load model outputs, assemble features and return launch and sale price estimates for consignment items. In the recruitment platform, it was the NLP inference call inside the event pipeline that turned role and candidate text into tags and summaries. Same method, different domain: find the operation, then ask whether a port around it can carry a meaningful slice of the traffic.</p>
+<h2 id="case-1-porting-one-grpc-pricing-call">Case 1: porting one gRPC pricing call</h2>
+<p>The pricing platform on GCP served a <code>PriceEstimationService</code> (v2) gRPC API backed by a Python service and Triton Inference Server, with feature data refreshed inside the serving process from BigQuery. The design worked, but the request path held a warehouse client, a refresh path and a large runtime footprint. Clients depended only on the protobuf contract.</p>
+<p>The modernization was three moves, none of which required rewriting the training pipelines, the pricing models or the downstream orchestration.</p>
+<p><strong>1. Separate the data plane from the serving plane.</strong> A scheduled Cloud Run job queries BigQuery and writes Hive-partitioned Parquet snapshots to GCS, with a partition-local manifest and an atomic root pointer. Serving pods load the pinned snapshot once at boot. There is no BigQuery client and no in-process refresh in the request path.</p>
+<p><strong>2. Put a hexagonal core behind the unchanged contract.</strong> The Rust workspace (<code>tonic</code> for gRPC, <code>actix</code> for the health endpoint) keeps the domain core independent of gRPC, GCS and BigQuery. Clients keep calling the same <code>PriceEstimationService</code> v2. Segment-based model routing, launch and sold-price models together, optional image-embedding variants and the strict-versus-lenient degradation modes all sit under that single contract.</p>
+<p><strong>3. Gate the rollout on readiness.</strong> An orchestrator pins the Deployment to a new snapshot partition and drives a per-instance rolling update gated on <code>/ready</code>, with automatic rollback if a pod cannot load the snapshot. Config-as-data (TOML to Pub/Sub) decides which models run without redeploying the service.</p>
+<p>We reduced runtime footprint and dependency surface for the serving path. The honest caveat: we had not yet measured latency and cost deltas when the port went live. The case for the port was footprint, dependency isolation and operational safety, and measurement was the next step. I would rather say that plainly than borrow a number from a benchmark that was not run.</p>
+<h2 id="case-2-rewriting-the-inference-engine-not-the-platform">Case 2: rewriting the inference engine, not the platform</h2>
+<p>The recruitment-tech platform was an event-driven, multi-model system on Kubernetes: fine-tuned NLP models for summarization and tagging, feeding conversion-based candidate matching. The legacy hot path was a multi-threaded NLP inference engine with roughly ten-minute latency and heavy operating cost.</p>
+<p>We rewrote <strong>the serving core</strong>, not the platform: Rust plus ONNX Runtime on CPU. The event stream, the multi-model architecture and the matching models stayed. The result was the orders-of-magnitude win — about <strong>10 minutes to about 10 milliseconds</strong>, roughly <strong>87 percent lower operating cost</strong> — from changing the runtime and data path of one synchronous call. That is the trade the hot-path strategy offers: the blast radius of a rewrite without the rewrite’s calendar.</p>
+<h2 id="the-contract-is-the-hard-part">The contract is the hard part</h2>
+<p>Porting code is the easy part. Keeping the contract stable while two implementations and multiple client versions run side by side is the discipline that makes the migration safe.</p>
+<p>For protobuf, the wire contract is the <strong>field number</strong>. Numbers cannot change once a message type is in use and must never be reused; deleting a field means declaring the number and name <code>reserved</code> so nobody assigns them later. Adding a new field with a new number is safe because old readers skip unknown fields; renaming a service or method is a breaking change because gRPC builds the call path from package, service and method names (Protocol Buffers documentation; Microsoft Learn, gRPC versioning). A minimal versioned contract looks like this:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode proto"><code class="sourceCode protobuf"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>syntax <span class="op">=</span> <span class="st">&quot;proto3&quot;</span>;</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">package</span> pricing.v2;</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">service</span> PriceEstimationService {</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">rpc</span> GetPriceEstimation(PriceRequest) <span class="kw">returns</span> (PriceResponse);</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">message</span> PriceRequest {</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">string</span> item_id <span class="op">=</span> <span class="dv">1</span>;</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  PriceChannel channel <span class="op">=</span> <span class="dv">2</span>;</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="co">// retired in v2.1: keep the numbers reserved so nobody reuses them</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="kw">reserved</span> <span class="dv">3</span>, <span class="dv">4</span>;</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="kw">reserved</span> <span class="st">&quot;legacy_margin&quot;</span>;</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The hexagonal core is what makes the port testable without a network. The domain core does not import gRPC or storage types; adapters implement the ports:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode rust"><code class="sourceCode rust"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Domain core: no gRPC, no GCS, no BigQuery types in scope.</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">pub</span> <span class="kw">trait</span> PricingModel<span class="op">:</span> <span class="bu">Send</span> <span class="op">+</span> <span class="bu">Sync</span> <span class="op">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">fn</span> estimate(<span class="op">&amp;</span><span class="kw">self</span><span class="op">,</span> request<span class="op">:</span> <span class="op">&amp;</span>PriceRequest<span class="op">,</span> snapshot<span class="op">:</span> <span class="op">&amp;</span>Snapshot) <span class="op">-&gt;</span> PriceEstimate<span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">pub</span> <span class="kw">trait</span> SnapshotStore<span class="op">:</span> <span class="bu">Send</span> <span class="op">+</span> <span class="bu">Sync</span> <span class="op">{</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">fn</span> load(<span class="op">&amp;</span><span class="kw">self</span><span class="op">,</span> partition<span class="op">:</span> <span class="op">&amp;</span>PartitionId) <span class="op">-&gt;</span> <span class="dt">Result</span><span class="op">&lt;</span>Snapshot<span class="op">,</span> LoadError<span class="op">&gt;;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co">// Adapter: tonic implements the v2 service on top of the ports.</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="kw">pub</span> <span class="kw">struct</span> GrpcPricingService <span class="op">{</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    model<span class="op">:</span> Arc<span class="op">&lt;</span><span class="kw">dyn</span> PricingModel<span class="op">&gt;,</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    store<span class="op">:</span> Arc<span class="op">&lt;</span><span class="kw">dyn</span> SnapshotStore<span class="op">&gt;,</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Alistair Cockburn’s ports-and-adapters pattern is older than the current microservices wave, and that is the point: the stable business core is surrounded by replaceable adapters, so the transport or the storage can change without rewriting the rules (Cockburn, 2005).</p>
+<h2 id="a-contract-first-playbook">A contract-first playbook</h2>
+<ol type="1">
+<li><strong>Name the operation.</strong> Pick one synchronous call with trace evidence for latency, cost or failure impact. If you cannot point to the span, it is not the hot path.</li>
+<li><strong>Freeze the contract.</strong> Write the current request and response down, version it, and add compatibility checks to CI (<code>buf breaking</code> or schema diffs). Treat every field as permanent until reserved.</li>
+<li><strong>Separate data production from serving.</strong> Produce versioned snapshots out of band; load a pinned snapshot at boot; expose readiness that proves the load succeeded. Cache-only serving is a feature, not a limitation.</li>
+<li><strong>Write the core before the adapters.</strong> Domain types and port traits first; gRPC, storage and health endpoints are adapters around them. Test the core without a cluster.</li>
+<li><strong>Compare before cutover.</strong> Run the new implementation against recorded or replayed requests and compare outputs per field with an explicit tolerance. Do not discover a rounding or margin difference in production.</li>
+<li><strong>Roll out by instance, gated on health, with rollback.</strong> Pin the data partition, advance per pod on <code>/ready</code>, and make rollback automatic. Only after this works ask whether the next slice deserves the same treatment.</li>
+</ol>
+<p>When does each strategy fit?</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Hot-path port</th>
+<th>In-place refactor</th>
+<th>Full rewrite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One sync call dominates p99 or cost</td>
+<td><strong>Best fit</strong></td>
+<td>possible</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Warehouse query inside the request path</td>
+<td><strong>Best fit</strong> (decouple + snapshot)</td>
+<td>partial</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Unclear boundaries, no stable contract</td>
+<td>no — fix the seam first</td>
+<td><strong>Best fit</strong></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Every request touches every module</td>
+<td>risky</td>
+<td><strong>Best fit</strong></td>
+<td>last resort</td>
+</tr>
+<tr>
+<td>Small system, full test coverage, hard cutoff</td>
+<td>possible</td>
+<td>possible</td>
+<td><strong>possible</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-breaks-while-you-fix-it">What breaks while you fix it</h2>
+<ul>
+<li><strong>Two systems cost more before they cost less.</strong> You run the legacy path and the new path during migration. Budget the overlap instead of pretending it is free.</li>
+<li><strong>Freshness becomes an explicit trade-off.</strong> A pinned snapshot loaded at boot is safe and fast, but new data requires a new partition and a rollout. That lag must be a documented freshness window, not a surprise.</li>
+<li><strong>Contract discipline slows you down.</strong> Reserving fields and deprecating instead of deleting is friction. It is also what lets old and new binaries coexist during a rolling deploy.</li>
+<li><strong>Hexagonal architecture can be over-applied.</strong> One port with one adapter and no tests is ceremony. The abstraction earns its keep where a transport, storage or rollout boundary really needs to be swapped or tested.</li>
+<li><strong>Orchestration is part of the product.</strong> Partition pointers, manifest checks, <code>/ready</code> gating and rollback are code that has to be owned. The first snapshot rollout I ran nearly took ranking down because readiness watched pods, not manifest completeness — the manifest check now belongs in <code>/ready</code>.</li>
+<li><strong>Measurement debt is real.</strong> At the pricing service we shipped the port before measuring latency and cost deltas. Do not let “the footprint looks smaller” stand in for a before-and- after measurement.</li>
+</ul>
+<h2 id="the-question-to-ask-before-the-rewrite">The question to ask before the rewrite</h2>
+<p>Not “how do we replace the monolith?” Ask: <strong>which operation on the request path, if it were ten times faster and a fraction of the cost, would change the business?</strong> That operation is the modernization project. Everything else can wait until the hot path has paid for it.</p>
+<p><strong>What is the hot path in your legacy system, and which contract would you have to freeze first?</strong> If you have lived through a rewrite that should have been a port (or the reverse), tell me the detail in the comments. React if this matches your roadmap, share it with the person proposing the big-bang rewrite, and save the playbook for the next architecture review. Backend architecture and serving-path modernization are part of what D²x Ideias does.</p>
+<h2 id="sources">Sources</h2>
+<ol type="1">
+<li>Code Ninety, “Legacy Modernization Cost &amp; Duration Study” (47 completed engagements, 2022–2025; consultancy’s own project data), 28/01/2026 — https://codeninety.com/research/legacy-modernization-cost-and-duration-study</li>
+<li>Martin Fowler, “StranglerFigApplication”, 2004 — https://martinfowler.com/bliki/StranglerFigApplication.html</li>
+<li>Microsoft Azure Architecture Center, “Strangler Fig Pattern” — https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig</li>
+<li>Scott Logic, “Legacy Systems: Beyond the Modernisation Hype”, 22/07/2025 — http://blog.scottlogic.com/2025/07/22/legacy-systems-beyond-the-modernisation-hype.html</li>
+<li>Protocol Buffers, “Language Guide (proto 3)” — field numbers, reserved fields and compatibility rules — https://protobuf.dev/programming-guides/proto3</li>
+<li>Microsoft Learn, “Versioning gRPC services”, updated 2026 — https://learn.microsoft.com/en-us/aspnet/core/grpc/versioning</li>
+<li>Alistair Cockburn, “Hexagonal Architecture (Ports and Adapters)”, 2005 — https://alistair.cockburn.us/hexagonal-architecture/</li>
+<li>Own consulting experience through D²x Ideias, 2023–2026, clients anonymized: the luxury consignment marketplace pricing gRPC port (hexagonal Rust, pinned GCS snapshots, proto v2 unchanged; latency and cost deltas not yet measured at publication) and the recruitment-tech NLP inference rewrite (Rust + ONNX on CPU, ~10 minutes to ~10 ms, ~87 percent lower operating cost, from the engagement record). Benchmark context: my public <a href="https://github.com/andreclaudino/laravel-rust-url-shortener">Laravel Rust URL shortener benchmark</a>.</li>
+</ol>
+<h2 id="related">Related</h2>
+<ul>
+<li><strong>Sibling articles:</strong> <a href="/articles/backend-benchmark-claims/">The 18× Was Never the Point: How to Read a Framework Benchmark</a> · <a href="/articles/laravel-rust-url-shortener/">Laravel Rust: I Benchmarked the 18× Claim on a Real App</a> · <a href="/articles/finetuning-70b-vs-distill-3b/">You Fine-Tuned a 70B. Now Pay for It Forever.</a>.</li>
+<li><strong>Open source I maintain:</strong> <a href="https://github.com/neurono-ml/serde-onnx">serde-onnx</a> · <a href="https://github.com/andreclaudino/k8s-maestro">k8s-maestro</a>.</li>
+</ul>
+
+      </div>
+      <footer class="article__foot">
+        <nav class="prevnext"><a class="prevnext__item" href="/articles/context-engineering/"><span>Newer</span><strong>Bigger Context Windows Don&#x27;t Fix Context Pollution</strong></a><a class="prevnext__item prevnext__item--right" href="/articles/backend-benchmark-claims/"><span>Older</span><strong>The 18× Was Never the Point: How to Read a Framework Benchmark</strong></a></nav>
+        <div class="article__cta">
+          <h2>Building something like this?</h2>
+          <p>I consult on AI/ML platforms, LLM systems and the cost and reliability work around them.</p>
+          <p><a class="btn btn--primary" href="/contact/">Start a conversation</a> <a class="btn btn--ghost" href="/articles/">More articles</a></p>
+          <p class="article__elsewhere">Open source: <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a> · <a href="https://neurono-ml.github.io/typed-lm/" target="_blank" rel="noopener">typed-lm</a> · <a href="https://neurono-ml.github.io/sciencekit/" target="_blank" rel="noopener">sciencekit</a></p>
+        </div>
+      </footer>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> André Claudino · AI/ML Engineer <span class="footer__build">build 2026-12-22a</span></span>
+      <span class="footer__links">
+        <a href="https://github.com/andreclaudino" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/neurono-ml" target="_blank" rel="noopener">neurono-ml</a>
+        <a href="https://www.linkedin.com/in/andreclaudino" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </div>
+  </footer>
+  <div class="consent" id="consent" role="dialog" aria-labelledby="consent-text" aria-live="polite" hidden>
+    <p class="consent__text" id="consent-text">
+      <strong>Analytics cookies.</strong> I use Google Analytics to see which articles and
+      sections people actually read. No cookies or personal identifiers are stored until you
+      accept; before that, only anonymous cookieless traffic counts are sent. No ads, no
+      profiling, no data sold.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent="denied">Reject</button>
+      <button type="button" class="btn btn--primary btn--sm" data-consent="granted">Accept</button>
+      <a class="consent__link" href="/privacy.html">Privacy</a>
+    </div>
+  </div>
+  <script src="/assets/vendor/mermaid.min.js"></script>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>
